@@ -1,6 +1,6 @@
 # סול קולאז' של עירא — מדריך מרכזי / Central Handout
 
-**גרסה / Version:** v75 · **עודכן / Updated:** 12 באוגוסט 2026
+**גרסה / Version:** v78 · **עודכן / Updated:** 13 באוקטובר 2026
 
 *עברית למטה בחלק הראשון · English in the second half*
 
@@ -24,10 +24,10 @@
 
 | | |
 |---|---|
-| סה"כ קלפים | 1,344 |
+| סה"כ קלפים | 1,435 |
 | יומנים | 13 |
-| קלפים עם הערה | 1,288 |
-| תמונות | 1,314 — לכל קלף יש תמונה, ולכל תמונה יש קלף |
+| קלפים עם הערה | 1,406 |
+| תמונות | 1,435 — לכל קלף יש תמונה, ולכל תמונה יש קלף |
 
 ### קלפים לפי יומן
 
@@ -45,14 +45,14 @@
 | 10 | 89 | 1076–1164 | 83 |
 | 11 | 104 | 1165–1268 | 100 |
 | 12 | 98 | 1269–1366 | 97 |
-| 13 | 2 | 1367–1368 | 0 |
+| 13 | 93 | 1367–1459 | 93 |
 
 ### הסדרות (Suits)
 
 | סדרה | קלפים | משמעות |
 |---|---|---|
-| ועדה | 1,069 | ברירת המחדל |
-| בני לוויה | 118 | קלפים שבתמונה שלהם יש **רק בעלי חיים** |
+| ועדה | 1,152 | ברירת המחדל |
+| בני לוויה | 126 | קלפים שבתמונה שלהם יש **רק בעלי חיים** |
 | שקט | 81 | |
 | קהילה | 68 | |
 | מועצה | 8 | |
@@ -83,7 +83,7 @@
 
 יש **שתי שכבות**:
 
-1. **`data/data.json` במאגר** — המקור הרשמי של האוסף. משם מגיעים כל 1,314
+1. **`data/data.json` במאגר** — המקור הרשמי של האוסף. משם מגיעים כל 1,435
    הקלפים. שינוי כאן מגיע לכל מי שפותח את האפליקציה.
 2. **הזיכרון המקומי של המכשיר** — כל עריכה או הוספה שנעשית **בתוך האפליקציה**
    נשמרת רק במכשיר הזה. היא מוצגת מעל הנתונים מהקובץ, אבל אינה מגיעה לאף אחד
@@ -139,10 +139,10 @@ offline from its local cache.
 
 | | |
 |---|---|
-| Total cards | 1,344 |
+| Total cards | 1,435 |
 | Journals | 13 |
-| Cards with a note | 1,288 |
-| Images | 1,314 — every card has one, every image has a card |
+| Cards with a note | 1,406 |
+| Images | 1,435 — every card has one, every image has a card |
 
 ### Cards per journal
 
@@ -160,14 +160,14 @@ offline from its local cache.
 | 10 | 89 | 1076–1164 | 83 |
 | 11 | 104 | 1165–1268 | 100 |
 | 12 | 98 | 1269–1366 | 97 |
-| 13 | 2 | 1367–1368 | 0 |
+| 13 | 93 | 1367–1459 | 93 |
 
 ### The suits
 
 | Suit | Cards | Meaning |
 |---|---|---|
-| ועדה | 1,069 | the default |
-| בני לוויה | 118 | cards whose picture shows **animals only** |
+| ועדה | 1,152 | the default |
+| בני לוויה | 126 | cards whose picture shows **animals only** |
 | שקט | 81 | |
 | קהילה | 68 | |
 | מועצה | 8 | |
@@ -200,7 +200,7 @@ under "עריכה במכשיר זה".
 
 There are **two layers**:
 
-1. **`data/data.json` in the repository** — the official source. All 1,314
+1. **`data/data.json` in the repository** — the official source. All 1,435
    cards come from here. A change here reaches everyone who opens the app.
 2. **The device's local storage** — any edit or addition made **inside the app**
    is saved on that device only. It is layered on top of the file data, but it

@@ -1,6 +1,6 @@
 # סול קולאז' של עירא — ידע הפרויקט / Project Knowledge
 
-**עודכן / Last updated:** 12 באוגוסט 2026 · **גרסת אפליקציה / App version:** v75
+**עודכן / Last updated:** 13 באוקטובר 2026 · **גרסת אפליקציה / App version:** v78
 
 מסמך זה הוא מקור האמת היחיד לפרויקט. החלק הראשון בעברית, החלק השני באנגלית —
 שני החלקים מכסים את אותו תוכן.
@@ -15,7 +15,7 @@ English second — both halves cover the same material.*
 
 ## 1. מה זה הפרויקט
 
-אפליקציית סול־קולאז' אישית בעברית. שנים־עשר יומנים של קלפי קולאז'. לכל קלף
+אפליקציית סול־קולאז' אישית בעברית. שלושה־עשר יומנים של קלפי קולאז'. לכל קלף
 תמונה, שם, והערה בקולה של הבעלים — רובן פותחות ב"אני זו ש…".
 
 זו אפליקציית PWA: קובץ HTML אחד עצמאי, מוגש כאתר סטטי מ־GitHub Pages, וניתן
@@ -72,11 +72,11 @@ soulcollage-ira/
 סך הקלפים, הספירה לכל יומן ומספר הקלפים עם הערה מחושבים בזמן ריצה מתוך
 `data.json`. **אין להצמיד מספרים קבועים בקוד** — הוספת קלפים מעדכנת הכול מעצמה.
 
-## 4. מצב נוכחי (v62)
+## 4. מצב נוכחי (v78)
 
-1,344 קלפים ב־13 יומנים, 953 עם הערה ב־data.json (ועוד 343 ליומנים 7–9 בתוך index.html). לכל קלף יש תמונה ולכל תמונה יש קלף.
+1,435 קלפים ב־13 יומנים, 1,406 מהם עם הערה (כפי שהאפליקציה סופרת, כולל הטקסטים של יומנים 7–9 שיושבים ב־index.html). לכל קלף יש תמונה ולכל תמונה יש קלף.
 
-חלוקת הסדרות: ועדה 1,043 · בני לוויה 114 · שקט 81 · קהילה 68 · מועצה 8.
+חלוקת הסדרות: ועדה 1,152 · בני לוויה 126 · שקט 81 · קהילה 68 · מועצה 8.
 
 **סדרת בני לוויה** נקבעת לפי התמונה ולא לפי הטקסט: רק אם בקולאז' יש בעלי חיים
 ותו לא. נוף מותר, כמה חיות יחד מותר, אדם או חפץ מעשה ידי אדם — פוסלים.
@@ -84,7 +84,10 @@ soulcollage-ira/
 ### הערות ריקות ידועות
 יומן 1: 49, 76, 89, 103, 111, 113, 137 · יומן 2: 218, 228, 243, 262 ·
 יומן 3: 350 · יומן 4: 430 · יומן 5: 563 · יומן 7: 788 · יומן 8: 901 ·
-יומן 10: 1134, 1135, 1137, 1149, 1150, 1154 · יומן 11: 1222, 1253, 1258, 1268.
+יומן 10: 1134, 1135, 1137, 1149, 1150, 1154 · יומן 11: 1222, 1253, 1258, 1268 ·
+יומן 12: 1345.
+
+**הבעלים אישר שקלפים ללא הערה הם בכוונה, ושאין לגעת בנתונים הקיימים.**
 
 ### מספרי קלפים שאינם קיימים בכוונה
 132, 135, 138, 161, 165, 177, 215, 220, 272, 324, 391–399, 408–409, 625, 688, 730.
@@ -93,9 +96,12 @@ soulcollage-ira/
 לשמות קבצי התמונות וליומנים הפיזיים של הבעלים.
 
 ### עבודה פתוחה
-- יומן 12 הושלם: 30 קלפים חדשים (1339–1368). שלושה ללא הערה: 1345, 1367, 1368.
-- ההערות של יומנים 7–9 יושבות ב־`index.html` בתוך `CARD_TEXTS_7_9` במקום
-  ב־`data.json` — אי־עקביות שכדאי לתקן.
+- שורת 1460 ב־Word ריקה לגמרי וכנראה מציין מקום — אין קלף כזה.
+- **ארבעה קלפים ביומן 13 הגיעו ללא כותרת נפרדת:** 1415, 1416, 1420, 1425. לפי
+  הכלל (הפסקה הראשונה היא השם) המשפט הראשון שלהם משמש גם ככותרת. אם הבעלים יספק
+  כותרות קצרות — לעדכן.
+- ההערות של יומנים 7–9 נשארות ב־`index.html` בתוך `CARD_TEXTS_7_9`. הבעלים הורה
+  שלא לגעת בהן; אין לפרסם אותן ל־`data.json` ללא בקשה מפורשת.
 - קבצים מיותרים למחיקה מהמאגר: `soulcollage-ira-v52/`,
   `soulcollage-ira-v55-complete.zip`, `pwa_files_v24.zip`,
   `soulcollage-index-v55.zip`, `guide-full.md`, `guide-short.md`.
@@ -185,6 +191,14 @@ user-agent, מסך צר ומגע, ו־`editingAllowed()` מחזיר false כשל
 **חשוב:** `applyCardTexts()` תוקן כך שימלא רק שם או הערה **ריקים**. קודם הוא
 דרס תמיד, ולכן עריכה לקלף מיומנים 7–9 הייתה נמחקת בטעינה הבאה גם אחרי פרסום.
 
+### קישור שיתוף (לצפייה בלבד)
+הקישור שנשלח לחברים הוא `https://erabengiat.github.io/soulcollage-ira/view.html`.
+`view.html` הוא כעת **דף הפניה קטן** שמעביר אל `index.html?view=1` — מצב הצפייה
+המובנה של האפליקציה. בעבר הוא היה עותק מלא ונפרד של האפליקציה, ונשאר בגרסה v51:
+הוא הציג 12 יומנים ו־1,342 קלפים ולא ראה את יומן 13. עכשיו יש רק בסיס קוד אחד,
+והקישור תמיד מציג את האוסף העדכני. `viewerURL()` ממשיך להפיק את אותו קישור.
+במצב `?view=1` מוסתרים הוספה, הגדרות, עיפרון ומחיקה, ומוצג באנר "תצוגה בלבד".
+
 ### מוזיקה
 **Beloved** מאת **Sakura Girl**, מוזיקה חופשית לשימוש מ-chosic.com, שמורה
 ב-`music/beloved.mp3`. הקובץ המקורי היה 11.85MB ב-320kbps וקודד מחדש ל-96kbps
@@ -233,6 +247,10 @@ user-agent, מסך צר ומגע, ו־`editingAllowed()` מחזיר false כשל
 **תמיד קובץ ZIP אחד** שמבנה התיקיות שבתוכו זהה לשורש המאגר, כדי שאפשר יהיה
 לחלץ ולהעתיק ישירות. לכלול רק קבצים שהשתנו.
 
+**מסירה מול מה שבאמת חי, לא מול ה־ZIP הקודם.** לפני מסירה: לשכפל את המאגר מחדש,
+לחלץ את ה־ZIP מעליו, ולוודא שלכל קלף יש תמונה ולכל תמונה יש קלף. בגרסה v77 נשלחה
+רק תמונה אחת ו־90 תמונות לא הגיעו לאוויר.
+
 **לאמת לפני מסירה.** יש דפדפן ללא ממשק, והוא תפס באגים אמיתיים שקריאת ה־CSS
 פספסה. להגיש קובץ סטטי, לפתוח, לחכות ל־`books.length>0`, ולמדוד את התוצאה
 בפועל.
@@ -254,7 +272,7 @@ user-agent, מסך צר ומגע, ו־`editingAllowed()` מחזיר false כשל
 
 ## 1. What the project is
 
-A personal SoulCollage® app in Hebrew. It holds twelve journals (יומנים) of
+A personal SoulCollage® app in Hebrew. It holds thirteen journals (יומנים) of
 collage cards. Each card has a picture, a name, and a written note in the
 owner's own voice — almost all of them begin with "אני זו ש…".
 
@@ -297,7 +315,7 @@ soulcollage-ira/
 
 ```json
 {
-  "books": [ { "id": 1, "name": "יומן 1" }, ... twelve entries ... ],
+  "books": [ { "id": 1, "name": "יומן 1" }, ... thirteen entries ... ],
   "cards": [
     {
       "no":   283,
@@ -312,7 +330,7 @@ soulcollage-ira/
 
 Rules that must be preserved:
 
-- **`no` is globally unique** across all twelve journals, never per-book.
+- **`no` is globally unique** across all thirteen journals, never per-book.
 - **`cards` is sorted ascending by `no`.**
 - **Every card has all five keys** — `no`, `book`, `name`, `note`, `suit`.
 - **`name`** is the card's title (the first paragraph of the Word cell).
@@ -332,7 +350,7 @@ Rules that must be preserved:
 Assigned by what the **picture** shows, not what the note says: a card is a
 Companion only if the collage shows animals and nothing else. Landscape and
 any number of animals are fine; a person anywhere in the image, or a man-made
-object as a subject, disqualifies it. 114 cards currently carry it.
+object as a subject, disqualifies it. 126 cards currently carry it.
 
 ### Counters are automatic
 Total cards, per-journal counts, and the "cards with a note" figure in the
@@ -342,7 +360,7 @@ anywhere.** Adding cards updates every counter by itself.
 
 ---
 
-## 4. Current state (v58)
+## 4. Current state (v79)
 
 | Journal | Cards | Number range | With notes | Blank notes |
 |---|---|---|---|---|
@@ -358,9 +376,9 @@ anywhere.** Adding cards updates every counter by itself.
 | 10 | 89 | 1076–1164 | 83 | 6 |
 | 11 | 104 | 1165–1268 | 100 | 4 |
 | 12 | 98 | 1269–1366 | 97 |
-| 13 | 2 | 1367–1368 | 0 | 0 |
+| 13 | 93 | 1367–1459 | 93 | 0 |
 
-**Total: 1,344 cards.**
+**Total: 1,435 cards, 1,406 with a note.**
 
 Journals 7, 8 and 9 now have their notes, but they live in a `CARD_TEXTS_7_9`
 constant inside `index.html` rather than in `data.json` — an inconsistency that
@@ -370,8 +388,13 @@ Every card has an image, and every image has a card. No orphans in either
 direction.
 
 ### Outstanding work
-- Journal 12 is due ~30 new cards; images and a Word file are coming.
-- Journals 7–9 notes should be migrated from `index.html` into `data.json`.
+- Row 1460 in the journal 13 Word file is completely empty — a placeholder; there is no such card.
+- **Four journal-13 cards arrived without a separate title:** 1415, 1416, 1420,
+  1425. Under the documented rule (first paragraph = title) their first sentence
+  doubles as the name. If the owner supplies short titles, update them.
+- Journals 7–9 notes stay in `index.html` as `CARD_TEXTS_7_9`. The owner
+  instructed that they are not to be touched; do not publish them into
+  `data.json` unless asked.
 - Repo clutter to delete: `soulcollage-ira-v52/`, `soulcollage-ira-v55-complete.zip`,
   `pwa_files_v24.zip`, `soulcollage-index-v55.zip`, `guide-full.md`,
   `guide-short.md`. The `הכנת אפליקציה שלי/` folder holds the owner's source
@@ -551,6 +574,12 @@ images/1332.jpg …
 Include only files that actually changed. Name it after the new version, e.g.
 `soulcollage-v58.zip`.
 
+### Deliver against what is live, not against the previous zip
+The owner often applies only the latest zip. Before delivering, `git clone` the
+repo fresh, extract the zip over it, and check that every card in `data.json`
+has an `images/<no>.jpg` and every image has a card. v77 shipped one picture
+and left 90 cards without theirs.
+
 ### Verify before delivering — do not skip this
 A headless browser is available and it has caught real bugs that reading the CSS
 did not:
@@ -590,6 +619,15 @@ before replacing it.
 
 ## 11. History
 
+- **8 Nov 2026** — **v79 (share link).** Friends opening the shared link still saw an old
+  version: the repo's `view.html` was the stale v51 copy (12 journals, no journal 13)
+  because the v78 delivery had been applied only partly — `index.html`, `sw.js` and the
+  pictures reached GitHub, but `view.html`, `README.md` and `PROJECT_KNOWLEDGE.md` did not
+  (checked against `raw.githubusercontent.com` on 8 Nov: no commit after 13 Oct). The
+  redirect `view.html` (→ `index.html?view=1`) is delivered again, with version bumped to
+  v79 so the owner can confirm the push. Docs corrected: images count 1,435, thirteen
+  journals, Companions 126. **Lesson: after the owner pushes, check each changed file
+  against raw.githubusercontent.com — not only the version number in `index.html`.**
 - **27 Jul 2026** — Journal 3 notes imported (107 cards) from
   `תאור_קלפים_3.docx`.
 - **28 Jul 2026** — Journals 4, 5, 6 and 12 imported (385 cards). Journal 4's
@@ -630,6 +668,40 @@ before replacing it.
   78; 1360 a tiger, 1363 a fairground ride, 1366 a snake). Image 1445 → card
   1359; images 1446–1447 became cards 1367–1368 with no note. Journal 12 is now
   100 cards, 1269–1368.
+- **6 Oct 2026** — **v77.** Card 1458 added to journal 13 once its picture arrived
+  (`1458.jpg`: a torn lace doily across a coral-like form, matching the note
+  "הקרע שנפער"). It had been held back in v76 because a card without a picture
+  renders broken. Not animals-only, so it keeps the default suit. Journal 13 is
+  now 93 cards, 1367–1459 with no gaps; 1,435 in total.
+- **13 Oct 2026** — **v78 (picture fix).** The v77 zip was built as a delta on top
+  of v76 and shipped only `images/1458.jpg`. The owner applied v77 alone, so the
+  90 pictures for cards 1369–1459 never reached GitHub and those cards showed
+  broken pictures on the live site until v78. **Rule: a delivery zip must be
+  correct against what is actually live, not against the previous zip.** Before
+  delivering, clone the live repo fresh, extract the zip over it, and confirm
+  that every card has a picture and every picture a card.
+- **13 Oct 2026** — **v78.** The shared link was found to be stale: `view.html` was an
+  independent copy of the app stuck at v51 (12 journals, 1,342 cards), so friends
+  could not see journal 13 or any card added since. It is now a redirect to
+  `index.html?view=1`, which keeps old links working and leaves one codebase.
+  Testing the real read-only mode exposed a bug from v72: `applyEditLock()`
+  re-showed the "Add card" tile on a **computer** even in view mode (phones were
+  hidden anyway because they are locked by default). `editingAllowed()` now
+  returns false whenever `READONLY` is set, on every device. Verified in all four
+  combinations: shared link on computer and Android (locked), owner's computer
+  (full editing), owner's Android (read-only).
+- **6 Oct 2026** — **v76.** Journal 13 filled: 90 new cards (1369–1459 except 1458)
+  and the two missing notes for 1367 and 1368, from `תאור_יומן_13.docx` +
+  `1431.zip`. Unlike the journal 12 delivery, **numbering matched exactly** —
+  images and notes both ran 1367–1459 — and every pairing was still checked
+  picture against note, which confirmed it. Pictures resized to 1400px/q85.
+  The export diff is minimal: `data.json` round-trips byte-for-byte through
+  `json.dumps(ensure_ascii=False, indent=2)`, so only 92 cards differ from v75.
+  Eight new cards are animals-only and set to `בני לוויה` (1424, 1425, 1426,
+  1430, 1431, 1454, 1455, 1456); 1430 was zoomed to confirm that a dark shape
+  was an antler, not a hand. Judged and left out: 1387 (tapir among drawn
+  figures), 1392 (panda with cartoon creatures), 1395, 1399, 1435, 1450 (bear
+  beside Winnie the Pooh), 1453. Held back: card 1458, note but no picture.
 - **23 Aug 2026** — **v75.** The synthesised music was replaced with a real
   royalty-free track the owner supplied — "Beloved" by Sakura Girl from
   chosic.com — re-encoded from 320kbps/11.85MB to 96kbps/3.6MB and stored at

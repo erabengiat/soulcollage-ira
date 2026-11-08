@@ -13,7 +13,7 @@ https://github.com/erabengiat/soulcollage-ira
 (חי בכתובת https://erabengiat.github.io/soulcollage-ira/).
 
 קרא את `PROJECT_KNOWLEDGE.md` בידע הפרויקט לפני כל פעולה. הוא מתאר את מודל
-הנתונים, מצב שנים־עשר היומנים, מבנה קובצי ה־Word, מוסכמות התמונות והמלכודות
+הנתונים, מצב שלושה־עשר היומנים, מבנה קובצי ה־Word, מוסכמות התמונות והמלכודות
 ב־`index.html`.
 
 בתחילת מפגש, שכפל את המאגר בעצמך במקום לבקש העלאות:
@@ -47,7 +47,7 @@ https://github.com/erabengiat/soulcollage-ira
 (live at https://erabengiat.github.io/soulcollage-ira/).
 
 Read `PROJECT_KNOWLEDGE.md` in the project knowledge before doing anything. It
-describes the data model, the current state of all twelve journals, the Word
+describes the data model, the current state of all thirteen journals, the Word
 file format, the image conventions, and the traps in `index.html`.
 
 At the start of a session, clone the repo yourself rather than asking for
