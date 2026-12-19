@@ -426,10 +426,13 @@
   #slideMenu .add-form, #settings .add-form, #help .add-form,
   #search .add-form, #addCard .add-form, #cardEdit .add-form{flex:1 1 auto;}
 
-  /* the slideshow chooser: roomy, centred buttons */
-  #slideMenu .add-form{display:flex;flex-direction:column;justify-content:center;align-items:stretch;
-    padding:20px 12px 60px;}
-  #slideMenu .btn{padding:24px 16px;font-size:24px;margin-bottom:18px;width:100%;border-radius:16px;}
+  /* Center the slideshow title and choices on the same horizontal axis. */
+  #slideMenu > .subhead{justify-content:center;padding-inline:20px;}
+  #slideMenu > .subhead > h2{flex:1;text-align:center;}
+  #slideMenu > .add-form{display:flex;flex-direction:column;justify-content:center;align-items:center;
+    width:100%;padding:20px 16px 60px;margin-inline:auto;}
+  #slideMenu > .add-form > :is(.note-box,.btn){width:100%;max-width:320px;margin-inline:auto;text-align:center;}
+  #slideMenu .btn{padding:24px 16px;font-size:24px;margin-bottom:18px;border-radius:16px;}
   .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal);color:var(--cream);padding:11px 20px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:50;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .edit-btn{margin-inline-start:auto;background:none;border:none;cursor:pointer;padding:6px;display:flex;}
@@ -999,8 +1002,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.1';
-const APP_VERSION_LABEL = 'גרסה 80.1 · 12/26';
+const APP_VERSION = 'v80.2';
+const APP_VERSION_LABEL = 'גרסה 80.2 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
