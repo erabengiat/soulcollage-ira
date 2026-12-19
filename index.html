@@ -72,9 +72,8 @@
   .g-read  .tile:nth-child(1) .disc{--key-base:#D9A441;--key-hi:#F0C56B;--key-lo:#B5842C;--key-edge:#8C641F;}
   .g-read  .tile:nth-child(2) .disc{--key-base:#6E5A8A;--key-hi:#9481AE;--key-lo:#54426B;--key-edge:#3E3050;}
   /* third frame - dark keys */
-  .g-cards .tile:nth-child(1) .disc{--key-base:#22414D;--key-hi:#3A6472;--key-lo:#152A33;--key-edge:#0D1B21;}
-  .g-cards .tile:nth-child(2) .disc{--key-base:#6E4A18;--key-hi:#96692A;--key-lo:#4E3410;--key-edge:#38250A;}
-  .g-cards .tile:nth-child(3) .disc{--key-base:#31441F;--key-hi:#4C6634;--key-lo:#212F13;--key-edge:#16200C;}
+  .g-cards .tile:nth-child(1) .disc{--key-base:#6E4A18;--key-hi:#96692A;--key-lo:#4E3410;--key-edge:#38250A;}
+  .g-cards .tile:nth-child(2) .disc{--key-base:#31441F;--key-hi:#4C6634;--key-lo:#212F13;--key-edge:#16200C;}
   .bottom-row .tile:nth-child(1) .disc{--key-base:#3E6E5E;--key-hi:#5E9483;--key-lo:#2C5245;--key-edge:#1F3D33;}
   .bottom-row .tile:nth-child(2) .disc{--key-base:#A84B6B;--key-hi:#C77190;--key-lo:#853A53;--key-edge:#642A3E;}
   #cover{align-items:center;justify-content:center;min-height:100vh;padding:0;}
@@ -567,6 +566,101 @@
   .toast{font-size:16px;font-weight:600;}
   .footer{font-size:12px;font-weight:600;padding:2px 0 8px;}
   #roBanner{font-size:13px;font-weight:600;}
+  /* v80 compact opening screen and version month. */
+  #cover {min-height:100dvh;}
+  .app:has(#cover.active) {min-height:100dvh;}
+  #cover .cover-wrap {min-height:100dvh; justify-content:center;gap:clamp(7px,1.5dvh,16px);padding:clamp(10px,2dvh,20px) 15px;}
+  body.readonly #cover, body.readonly #cover .cover-wrap {min-height:calc(100dvh - 24px);}
+  #cover .cover-mark {width:clamp(62px,17dvh,130px);height:clamp(62px,17dvh,130px);flex-shrink:0;}
+  #cover .cover-title {font-size:clamp(20px,4dvh,26px);}
+  #cover .cover-thanks {padding:clamp(7px,1.5dvh,13px) 12px;}
+  #cover .cover-thanks-h {font-size:15px;margin-bottom:4px;}
+  #cover .cover-thanks p {font-size:clamp(12px,2.2dvh,15px);line-height:1.24;margin-bottom:4px;}
+  #cover .cover-enter {margin-top:0;min-height:44px;padding:8px 21px;}
+  #cover .cover-version {font-size:12px;color:var(--teal);}
+  @media(max-height:490px) {
+    #cover .cover-wrap{gap:6px}
+    #cover .cover-mark{width:52px;height:52px}
+    #cover .cover-thanks p{font-size:12px}
+  }
+  @media(max-height:410px) and (min-width:480px) {
+    .app:has(#cover.active){max-width:670px}
+    #cover .cover-wrap{max-width:650px;display:grid;grid-template-columns:minmax(140px,1fr) minmax(210px,1.55fr);grid-template-rows:auto auto auto auto;align-content:center;align-items:center;justify-items:center;column-gap:18px}
+    #cover .cover-thanks{grid-column:2;grid-row:1/5}
+    #cover .cover-title,#cover .cover-mark,#cover .cover-count,#cover .cover-enter{grid-column:1}
+    #cover .cover-version{grid-column:1/-1}
+  }
+  /* v80: compact home; keep other screens unchanged */
+  #home {min-height:100dvh; gap:clamp(7px,1.45dvh,15px); padding-bottom:env(safe-area-inset-bottom,0px);}
+  .app:has(#home.active) {min-height:100dvh;}
+  body.readonly #home {min-height:calc(100dvh - 24px);}
+  #home .topbar {padding:clamp(10px,2.2dvh,22px) 16px 2px;}
+  #home .home-logo {width:clamp(54px,11dvh,100px); height:clamp(54px,11dvh,100px);}
+  #home :is(.group,.bottom-row) {flex:0 0 auto;}
+  #home .tile {gap:4px; min-height:44px;}
+  #home .disc, #home .tile.small .disc {width:clamp(42px,8dvh,62px);height:clamp(42px,8dvh,62px);}
+  #home .home-meta {display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-top:auto;padding:4px 15px 9px;font-size:12px;color:var(--teal);}
+  body:has(#home.active) #homeFab {display:none !important;}
+  @media(max-height:410px) and (min-width:480px) {
+    #home {display:none;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;align-items:start;gap:6px;}
+    #home.active {display:grid;}
+    #home :is(.topbar,.home-meta) {grid-column:1/-1;}
+    #home .group-row {padding-inline:2px;}
+    #home .tile-label {font-size:11px;}
+    #home .home-meta {align-self:end;}
+  }
+  .sc-card-num{margin:5px auto 0;text-align:center;color:#244F5E;font:700 16px/1.3 sans-serif;font-variant-numeric:tabular-nums;}
+  /* Ira's proposed home order and symmetrical icon rows. */
+  #home .group-row {margin-inline:auto; max-width:360px; column-gap:0;}
+  #home .group-row.two {max-width:292px; grid-template-columns:repeat(2,minmax(0,1fr));}
+  #home .group-row.two > .tile:nth-child(n) {grid-column:auto;}
+  #home .disc, #home .tile.small .disc {width:clamp(40px,7.2dvh,50px);height:clamp(40px,7.2dvh,50px);}
+  /* Keep equal space above, between and below all four home rows. */
+  #home {gap:0;}
+  #home .home-menu {display:flex; flex:1 0 auto; flex-direction:column; justify-content:space-evenly; align-items:center;}
+  #home .home-menu > * {width:100%; flex:0 0 auto;}
+  #home .home-meta {margin-top:0;}
+  @media(max-height:410px) and (min-width:480px) {
+    #home.active {display:flex;}
+    #home .home-menu {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:space-evenly; justify-content:center;}
+    #home .home-meta {align-self:stretch;}
+  }
+  /* Consistent Home shortcut, with safe room for the original screen controls. */
+  #home .group-row.two {max-width:258px;}
+  #homeFab {display:none; bottom:auto; inset-inline-start:auto; right:max(12px,calc((100vw - 430px)/2 + 12px),env(safe-area-inset-right,0px)); top:calc(12px + env(safe-area-inset-top,0px)); width:56px;height:56px;}
+  #homeFab svg {width:28px;height:28px;}
+  body.readonly #homeFab {top:calc(36px + env(safe-area-inset-top,0px));}
+  .screen.active:not(:is(#cover,#home,#slideshow)) {padding-top:calc(78px + env(safe-area-inset-top,0px));}
+  /* Card detail only: compact read view, original separate edit form unchanged. */
+  #cardDetail.active {padding-top:0;}
+  #cardDetail .subhead {position:relative;justify-content:center;min-height:48px;padding:2px 76px 2px 76px;}
+  #cardDetail #detailHead {font-size:13px;font-weight:600;margin:0;}
+  #cardDetail .detail {padding:0 14px 12px;}
+  #cardDetail .detail-img.is-wide {margin-top:22px;}
+  #cardDetail .detail-img {display:block;width:auto;height:auto;max-width:100%;max-height:44dvh;object-fit:contain;margin:0 auto 9px;}
+  #cardDetail .detail-meta-line {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 4px;padding:1px 0;}
+  #cardDetail .detail-meta-line :is(.fld-label,.fld-name,.fld-suit-txt) {font-size:14px;line-height:1.2;margin:0;padding:0;}
+  #cardDetail .detail-meta-line .fld-label {white-space:nowrap;}
+  #cardDetail .detail-meta-line .fld-name {font-weight:600;min-width:0;overflow-wrap:anywhere;}
+  #cardDetail .detail-meta-line .edit-btn-inline {margin-inline-start:auto;}
+  #cardDetail .fld-note-label {font-size:14px;margin:5px 0 3px;}
+  #cardDetail .note-box {margin:0 0 7px;padding:8px 9px;font-size:14px;line-height:1.36;}
+  #cardDetail .del-card-btn {margin-top:3px;}
+  #cardDetail .subhead {min-height:54px;}
+  #cardDetail .detail-title-group {min-width:0;text-align:center;}
+  #cardDetail .detail-page-label {display:block;font-size:11px;font-weight:500;line-height:1.15;color:var(--teal);}
+  #cardDetail #detailHead {font-size:clamp(15px,4.5vw,20px);font-weight:800;overflow-wrap:anywhere;line-height:1.12;}
+  #cardDetail #detailCardId {position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--teal);}
+  #cardDetail .detail-card-number {margin-top:auto;padding:5px 14px 8px;text-align:right;font-size:12px;color:var(--teal);}
+  #cardDetail .detail > .edit-btn-inline {display:block;margin:0 0 2px auto;}
+  #cardDetail .detail-meta-line #detailSuit {
+    width:auto;max-width:100%;min-height:30px;margin:0;padding:2px 8px;
+    font-size:14px;line-height:1.2;vertical-align:baseline;
+  }
+  #cardDetail .detail {padding-top:17px;}
+  #cardDetail .detail-img {margin-bottom:17px;}
+  #cardDetail #detailSuit {font-weight:400;}
+  #cardDetail .fld-note-label {margin-top:11px;}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -616,16 +710,26 @@ if ('serviceWorker' in navigator) {
 
       <div class="cover-count"><b id="coverCount">0</b> קלפים</div>
       <button class="cover-enter" onclick="showScreen('home')">כניסה לאוסף</button>
+      <div class="cover-version" id="coverVersion"></div>
     </div>
   </div>
 
   <div class="screen" id="home">
     <div class="topbar"><div class="home-logo"></div></div>
+    <div class="home-menu">
     <div class="group g-view">
       <div class="group-title">צפייה</div>
       <div class="group-row two">
         <button class="tile" onclick="openSlideshowMenu()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><polygon points="10.5 8 15.5 10.8 10.5 13.6" fill="#F3EAD8" stroke="none"/><line x1="8" y1="20.5" x2="16" y2="20.5"/></svg></span><span class="tile-label">מצגת הקלפים</span></button>
         <button class="tile" onclick="showScreen('books')"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg></span><span class="tile-label">היומנים</span></button>
+      </div>
+    </div>
+
+    <div class="group g-cards">
+      <div class="group-title">קלפים</div>
+      <div class="group-row two">
+        <button class="tile small" onclick="openSearch()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="21" y1="21" x2="15.2" y2="15.2"/></svg></span><span class="tile-label">חיפוש קלף</span></button>
+        <button class="tile small" onclick="drawOne()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg></span><span class="tile-label">שליפת קלף</span></button>
       </div>
     </div>
 
@@ -637,21 +741,16 @@ if ('serviceWorker' in navigator) {
       </div>
     </div>
 
-    <div class="group g-cards">
-      <div class="group-title">קלפים</div>
-      <div class="group-row three">
-        <button class="tile small" onclick="showAddCard()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="1.5"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg></span><span class="tile-label">הוספת קלף</span></button>
-        <button class="tile small" onclick="openSearch()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="21" y1="21" x2="15.2" y2="15.2"/></svg></span><span class="tile-label">חיפוש קלף</span></button>
-        <button class="tile small" onclick="drawOne()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg></span><span class="tile-label">שליפת קלף</span></button>
-      </div>
-    </div>
-
     <div class="group-row two bottom-row">
       <button class="tile small" onclick="openSettings()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span><span class="tile-label">הגדרות</span></button>
       <button class="tile small" onclick="openHelp()"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.6" stroke-linecap="round"><line x1="5" y1="6" x2="16" y2="6"/><line x1="5" y1="10" x2="16" y2="10"/><line x1="5" y1="14" x2="13" y2="14"/><line x1="5" y1="18" x2="13" y2="18"/></svg></span><span class="tile-label">עזרה וגיבוי</span></button>
     </div>
+    </div>
+    <footer class="home-meta">
+      <span id="appVersion"></span>
+      <time datetime="2026-07">מאז יולי 2026</time>
+    </footer>
   </div>
-    <div class="footer" id="appVersion"></div>
 
   <!-- BOOKS -->
   <div class="screen" id="books">
@@ -668,8 +767,9 @@ if ('serviceWorker' in navigator) {
 
   <!-- CARD DETAIL -->
   <div class="screen" id="cardDetail">
-    <div class="subhead"><button class="back" id="detailBack" title="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="detailHead"></h2></div>
+    <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div></div>
     <div class="detail" id="detailBody"></div>
+    <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi></footer>
   </div>
   <!-- CARD EDIT -->
   <div class="screen" id="cardEdit">
@@ -782,8 +882,8 @@ if ('serviceWorker' in navigator) {
     <div class="slideshow-body" id="slideBody" onclick="exitSlideshow()"></div>
   </div>
 
-<button id="homeFab" onclick="showScreen('home')" title="מסך הבית">
-  <svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+<button id="homeFab" aria-label="מסך הבית" onclick="showScreen('home')" title="מסך הבית">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
 </button>
 <div id="bigView" onclick="closeBig()"><img id="bigImg" src=""></div>
 
@@ -899,7 +999,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v79';
+const APP_VERSION = 'v80';
+const APP_VERSION_LABEL = 'גרסה 80 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1144,7 +1245,7 @@ async function loadData(){
   books.forEach(b=>b.cards.sort((x,y)=>x.no-y.no));
   restoreCustomBooks();
   restoreCardChanges();
-  const _ver=document.getElementById('appVersion'); if(_ver) _ver.textContent='גרסה '+APP_VERSION;
+  for (const id of ['appVersion','coverVersion']) { const el=document.getElementById(id); if(el) el.textContent=APP_VERSION_LABEL; }
   const _cc=document.getElementById('coverCount'); if(_cc) _cc.textContent=totalCards();
   applyReadOnly();
   applyEditLock();
@@ -1248,6 +1349,14 @@ function openBook(id){
       '</div>'+
       '<div style="font-family:\'Varela Round\',sans-serif;font-size:14px;text-align:center;color:#244F5E;margin-top:7px;">'+c.name+'</div>';
 
+    if (id === 14) {
+      const cardNo = document.createElement('div');
+      cardNo.className = 'sc-card-num';
+      cardNo.dir = 'ltr';
+      cardNo.textContent = String(c.no);
+      el.insertBefore(cardNo, el.lastElementChild);
+    }
+
     // one tap opens the card straight away (with its note)
     el.onclick=function(){ openCard(id,c.no,'bookCards'); };
     return el;
@@ -1278,21 +1387,25 @@ function openCard(bookId,no,fromScreen){
   const noteHtml=c.note?`<div class="note-box">${c.note}</div>`:`<div class="note-box note-empty">אין עדיין הערה לקלף זה</div>`;
   const imgHtml=c.img?`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
-    <div class="fld">
-      <div class="fld-top"><span class="fld-label">שם הקלף</span>${READONLY?'':`<button class="edit-btn-inline" id="editBtn" title="עריכה"><svg viewBox="0 0 24 24" fill="none" stroke="#C0673B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}</div>
-      <div class="fld-name">${c.name||"—"}</div>
+${READONLY?'':`<button class="edit-btn-inline" id="editBtn" title="עריכה"><svg viewBox="0 0 24 24" fill="none" stroke="#C0673B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
+    <div class="fld detail-meta-line">
+      <span class="fld-label">סדרה:</span>
+      ${READONLY?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<select class="suit-select" id="detailSuit" aria-label="סדרה"></select>'}
     </div>
-    <div class="fld fld-row">
-      <span class="fld-label">סדרה</span>
-      ${READONLY
-        ? `<span class="fld-suit-txt">${c.suit||'—'}</span>`
-        : `<select class="suit-select" id="detailSuit" onchange="changeSuitInline(this.value)">${SUITS.map(s=>`<option value="${s}" ${c.suit===s?'selected':''}>${s}</option>`).join('')}</select>`}
-    </div>
-    <div class="fld-label fld-note-label">תאור הקלף</div>
+    <div class="fld-label fld-note-label">תיאור הקלף:</div>
     ${noteHtml}
     ${READONLY?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}`;
-  const _db=document.getElementById('detailBack'); if(_db) _db.onclick=()=>showScreen(fromScreen||'bookCards');
-  const _dh=document.getElementById('detailHead'); if(_dh) _dh.textContent=b.id+'- '+c.no;
+  document.getElementById('detailHead').textContent=c.name||'—';
+  document.getElementById('detailCardNumber').textContent=b.id+'-'+c.no;
+  renderDetailSuit(c);
+  const detailImg=document.querySelector('#detailBody .detail-img');
+  if(detailImg){
+    const fitCardHeading=()=>{ if(!detailImg.naturalHeight)return;
+      detailImg.classList.toggle('is-wide', detailImg.naturalWidth/detailImg.naturalHeight * window.innerHeight * .44 > detailImg.parentElement.clientWidth-132);
+    };
+    detailImg.addEventListener('load',fitCardHeading,{once:true});
+    if(detailImg.complete)requestAnimationFrame(fitCardHeading);
+  }
   attachImgLoaders(document.getElementById('detailBody'));
   showScreen('cardDetail');
   const _eb=document.getElementById('editBtn'); if(_eb) _eb.onclick=openEdit;
@@ -1300,12 +1413,48 @@ function openCard(bookId,no,fromScreen){
   applyEditLock();
 }
 
+function renderDetailSuit(c){
+  const readonlySuit=document.getElementById('detailCardSuit');
+  if(readonlySuit)readonlySuit.textContent=c.suit||'—';
+  const menu=document.getElementById('detailSuit');
+  if(!menu)return;
+  const current=c.suit||DEFAULT_SUIT;
+  const values=SUITS.includes(current)?SUITS:[...SUITS,current];
+  for(const suit of values){
+    const option=document.createElement('option');
+    option.value=suit;option.textContent=suit;
+    menu.appendChild(option);
+  }
+  menu.value=current;
+  menu.addEventListener('change',()=>changeSuitInline(menu.value));
+}
+
+function persistDetailSuit(no,suit){
+  const added=readStore(ADDED_KEY,[]);
+  const ix=added.findIndex(row=>row.no===no);
+  if(ix>=0){
+    added[ix]={...added[ix],suit};
+    return writeStore(ADDED_KEY,added);
+  }
+  const edits=readStore(EDITS_KEY,{});
+  const key=String(no);
+  edits[key]={...(edits[key]||{}),suit};
+  return writeStore(EDITS_KEY,edits);
+}
+
 function changeSuitInline(val){
-  if(!currentCard)return;
-  const b=books.find(x=>x.id===currentCard.bookId);
-  const c=b.cards.find(x=>x.no===currentCard.no);
+  if(!currentCard||!editingAllowed())return;
+  const book=books.find(x=>x.id===currentCard.bookId);
+  const c=book?.cards.find(x=>x.no===currentCard.no);
+  const menu=document.getElementById('detailSuit');
+  if(!c||!menu||![...menu.options].some(x=>x.value===val)||val===c.suit)return;
+  if(!persistDetailSuit(c.no,val)){
+    menu.value=c.suit||DEFAULT_SUIT;
+    tap('לא ניתן לשמור את הסדרה במכשיר');
+    return;
+  }
   c.suit=val;
-  tap(val?('הסדרה עודכנה: '+val):'הסדרה הוסרה');
+  tap('הסדרה נשמרה במכשיר');
 }
 
 /* ---- EDIT CARD ---- */
@@ -2389,7 +2538,7 @@ function resetScroll(){
   setTimeout(scrollTopNow,0);                            // after the grid is built
   setTimeout(scrollTopNow,120);                          // after the fade animation
 }
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='books')renderBooks();resetScroll();var _fab=document.getElementById('homeFab');if(_fab)_fab.style.display=(id==='slideshow')?'none':'flex';if(id==='cardDetail'){setTimeout(attachCardImageListener,100);}if(MUSIC_SCREENS.indexOf(id)>=0){startAmbient();updateMusicBtn();}else{stopAmbient();}}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='books')renderBooks();resetScroll();var _fab=document.getElementById('homeFab');if(_fab)_fab.style.display=(['cover','home','slideshow'].includes(id))?'none':'flex';if(id==='cardDetail'){setTimeout(attachCardImageListener,100);}if(MUSIC_SCREENS.indexOf(id)>=0){startAmbient();updateMusicBtn();}else{stopAmbient();}}
 
 function attachCardImageListener(){
   const img=document.querySelector('.detail-img');
