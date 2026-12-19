@@ -636,11 +636,18 @@
   body.readonly #homeFab {top:calc(36px + env(safe-area-inset-top,0px));}
   .screen.active:not(:is(#cover,#home,#slideshow)) {padding-top:calc(78px + env(safe-area-inset-top,0px));}
   /* Card detail only: compact read view, original separate edit form unchanged. */
-  body:has(#cardDetail.active),body:has(#cardDetail.active) .app {min-height:100dvh;}
-  body:has(#cardDetail.active){height:auto;}
-  #cardDetail.screen.active {padding-top:0;min-height:100dvh;}
-  body.readonly #cardDetail.screen.active {min-height:calc(100dvh - 24px);}
-  #cardDetail .detail:not(.fullscreen) .detail-img {max-height:var(--card-fit-photo,44dvh);}
+  html:has(#cardDetail.active),body:has(#cardDetail.active){height:100dvh;min-height:0;overflow:hidden;}
+  body:has(#cardDetail.active) .app {height:100dvh;min-height:0;}
+  #cardDetail.screen.active {padding-top:0;flex:0 0 auto;min-height:0;height:100dvh;overflow:hidden;}
+  body.readonly #cardDetail.screen.active {height:calc(100dvh - 24px);}
+  #cardDetail > :is(.subhead,.detail-card-number){flex:0 0 auto;}
+  #cardDetail .detail:not(.fullscreen){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+  #cardDetail .detail:not(.fullscreen) > :not(#detailNote){flex:0 0 auto;}
+  #cardDetail .detail:not(.fullscreen) .detail-img{max-height:var(--card-fit-photo,44dvh);}
+  #cardDetail .detail:not(.fullscreen) #detailNote{
+    flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:var(--clay-soft) var(--cream-deep);scrollbar-gutter:stable;
+  }
   #cardDetail .subhead {position:relative;justify-content:center;min-height:48px;padding:2px 76px 2px 76px;}
   #cardDetail #detailHead {font-size:13px;font-weight:600;margin:0;}
   #cardDetail .detail {padding:0 14px 12px;}
@@ -1023,8 +1030,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.10';
-const APP_VERSION_LABEL = 'גרסה 80.10 · 12/26';
+const APP_VERSION = 'v80.11';
+const APP_VERSION_LABEL = 'גרסה 80.11 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1428,20 +1435,29 @@ function fitCardDetailPage(){
   const page=document.querySelector('#cardDetail.active');
   if(!page)return;
   fitCardDetailTitle();
-  const img=page.querySelector('.detail:not(.fullscreen) .detail-img');
-  const footer=page.querySelector('.detail-card-number');
-  if(!img||!footer||!img.naturalWidth)return;
+  const body=page.querySelector('.detail:not(.fullscreen)');
+  const img=body?.querySelector('.detail-img');
+  const note=body?.querySelector('#detailNote');
+  if(!body||!note)return;
   page.style.removeProperty('--card-fit-photo');
-  const top=page.getBoundingClientRect().top;
-  const viewport=window.visualViewport?.height||window.innerHeight;
-  const available=viewport-Math.max(0,top+(window.scrollY||0));
-  const excess=Math.ceil(footer.getBoundingClientRect().bottom-top-available);
-  if(excess<=0)return;
-  const imageHeight=img.getBoundingClientRect().height;
-  // Keep the full text and a useful image even on very short screens.
-  const floor=Math.min(imageHeight,Math.max(82,Math.min(135,available*.24)));
-  if(imageHeight<=floor)return;
-  page.style.setProperty('--card-fit-photo',Math.max(floor,Math.floor(imageHeight-excess-2))+'px');
+  if(img?.naturalWidth){
+    const imageHeight=img.getBoundingClientRect().height;
+    const bodyBottom=body.getBoundingClientRect().bottom;
+    const lastBottom=body.lastElementChild.getBoundingClientRect().bottom;
+    const spill=Math.max(0,Math.ceil(lastBottom+5-bodyBottom));
+    const client=note.clientHeight, full=note.scrollHeight;
+    const preferred=Math.min(full,Math.max(54,Math.floor(body.clientHeight*.47)));
+    const minimum=Math.min(full,Math.max(34,Math.min(70,Math.floor(body.clientHeight*.24))));
+    const noteDeficit=Math.max(0,preferred-client);
+    if(spill+noteDeficit>1){
+      const floor=Math.min(imageHeight,Math.max(60,Math.min(135,body.clientHeight*.24)));
+      const ideal=Math.max(floor,imageHeight-spill-noteDeficit-2);
+      const withReadableNote=imageHeight-spill-Math.max(0,minimum-client)-2;
+      const cap=Math.max(0,Math.min(imageHeight,ideal,withReadableNote));
+      page.style.setProperty('--card-fit-photo',Math.floor(cap)+'px');
+    }
+  }
+  note.tabIndex=note.scrollHeight>note.clientHeight+1?0:-1;
 }
 window.addEventListener('resize',fitCardDetailPage);
 if(document.fonts)document.fonts.ready.then(fitCardDetailPage);
@@ -1451,7 +1467,7 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   const c=live||snapshot;
   if(!c)return;
   currentCard=live?{bookId,no,from:fromScreen||'bookCards',drawn,position}:null;
-  const noteHtml='<div class="note-box'+(c.note?'':' note-empty')+'" id="detailNote"></div>';
+  const noteHtml='<div class="note-box'+(c.note?'':' note-empty')+'" id="detailNote" role="region" aria-label="תיאור הקלף" tabindex="0"></div>';
   const imgHtml=c.img?`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
     ${position?'<div class="detail-meta" id="detailPosition"></div>':''}
