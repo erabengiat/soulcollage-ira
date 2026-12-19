@@ -311,7 +311,7 @@
   .fld-row .suit-select{max-width:210px;flex:1;}
   .fld-suit-txt{font-size:19px;color:var(--teal);}
   .fld-note-label{display:block;margin:16px 4px 10px;}
-  #cardDetail .subhead h2{font-family:'Varela Round',sans-serif;font-size:22px;color:var(--clay);}
+  :is(#cardDetail,#cardSymbols) .subhead h2{font-family:'Varela Round',sans-serif;font-size:22px;color:var(--clay);}
   #cardDetail .detail-img{max-height:38vh;max-width:62%;border-radius:0;}
   /* ---------- form styling (Add / Edit card) ---------- */
   #addCard .field, #cardEdit .field{margin-bottom:20px;}
@@ -659,8 +659,8 @@
     flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
     scrollbar-width:thin;scrollbar-color:var(--clay-soft) var(--cream-deep);scrollbar-gutter:stable;
   }
-  #cardDetail .subhead {position:relative;justify-content:center;min-height:48px;padding:2px 76px 2px 76px;}
-  #cardDetail #detailHead {font-size:15px;font-weight:600;margin:0;}
+  #cardDetail .subhead {position:relative;}
+  :is(#cardDetail,#cardSymbols) .subhead {justify-content:center;min-height:54px;padding:2px 76px;}
   #cardDetail .detail {padding:0 14px 12px;}
   #cardDetail .detail-img {display:block;width:auto;height:auto;max-width:100%;max-height:44dvh;object-fit:contain;margin:0 auto 9px;}
   #cardDetail .detail-meta-line {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 4px;padding:1px 0;}
@@ -671,12 +671,11 @@
   #cardDetail .fld-note-label {font-size:16px;margin:5px 0 3px;}
   #cardDetail .note-box {margin:0 0 7px;padding:8px 9px;font-size:16px;line-height:1.36;}
   #cardDetail .del-card-btn {margin-top:3px;}
-  #cardDetail .subhead {min-height:54px;}
-  #cardDetail .detail-title-group {flex:1;min-width:0;text-align:center;}
+  :is(#cardDetail,#cardSymbols) .detail-title-group {flex:1;min-width:0;text-align:center;}
   #cardDetail .detail-page-label {display:block;font-size:13px;font-weight:500;line-height:1.15;color:var(--teal);}
-  #cardDetail #detailHead {font-size:calc(clamp(15px,4.5vw,20px) + 2px);font-weight:800;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.12;}
-  #cardDetail .subhead.title-wide {padding:68px 14px 2px;}
-  body.readonly #cardDetail .subhead.title-wide {padding-top:92px;}
+  :is(#detailHead,#symbolsCardTitle) {margin:0;font-size:calc(clamp(15px,4.5vw,20px) + 2px);font-weight:800;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.12;}
+  :is(#cardDetail,#cardSymbols) .subhead.title-wide {padding:68px 14px 2px;}
+  body.readonly :is(#cardDetail,#cardSymbols) .subhead.title-wide {padding-top:92px;}
   #cardDetail #detailCardId {position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:var(--teal);}
   #cardDetail .detail-card-number {margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:6px;padding:5px 14px 8px;text-align:right;font-size:14px;color:var(--teal);}
   #cardDetail #detailCardNumber{grid-column:1;}
@@ -709,8 +708,6 @@
   #cardEdit .add-preview{object-fit:contain;max-height:30dvh;}
   #cardDetail .fld-note-label {margin-top:4px;}
   #cardDetail #openCardSymbols{align-self:center;min-height:36px;border:0;background:transparent;color:var(--clay);font:inherit;font-size:15px;padding:3px 8px;cursor:pointer;}
-  #cardSymbols .subhead{justify-content:center;padding-inline:76px;text-align:center;min-height:54px;}
-  #cardSymbols .subhead h2{min-width:0;overflow-wrap:anywhere;}
   #cardSymbols .symbol-body{width:100%;max-width:430px;margin-inline:auto;padding:8px 14px 26px;}
   #cardSymbols .symbol-photo{display:block;width:auto;height:auto;max-width:100%;max-height:46dvh;object-fit:contain;margin:0 auto 14px;}
   #cardSymbols .symbol-photo[hidden]{display:none;}
@@ -840,7 +837,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   </div>
   <!-- SYMBOLS FOR THE CURRENT CARD -->
   <div class="screen" id="cardSymbols">
-    <div class="subhead"><h2 id="symbolsCardTitle"></h2></div>
+    <div class="subhead"><div class="detail-title-group"><h2 id="symbolsCardTitle"></h2></div></div>
     <div class="symbol-body">
       <img class="symbol-photo" id="symbolsCardImage" alt="" hidden>
       <h3 class="symbol-heading" id="symbolsHeading">רשימת הסמלים בקלף</h3>
@@ -1194,8 +1191,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.29';
-const APP_VERSION_LABEL = 'גרסה 80.29 · 12/26';
+const APP_VERSION = 'v80.30';
+const APP_VERSION_LABEL = 'גרסה 80.30 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1617,8 +1614,8 @@ function updateCardNavigation(id){
   arrow.setAttribute('aria-label',label);
   arrow.title=label;
 }
-function fitCardDetailTitle(){
-  const head=document.getElementById('detailHead');
+function fitCardTitle(id){
+  const head=document.getElementById(id);
   const bar=head?.parentElement?.parentElement;
   if(!bar||!head.clientWidth)return;
   bar.classList.remove('title-wide');
@@ -1639,7 +1636,7 @@ function fitCardDetailTitle(){
 function fitCardDetailPage(){
   const page=document.querySelector('#cardDetail.active');
   if(!page)return;
-  fitCardDetailTitle();
+  fitCardTitle('detailHead');
   const body=page.querySelector('.detail:not(.fullscreen)');
   const img=body?.querySelector('.detail-img');
   const note=body?.querySelector('#detailNote');
@@ -1664,8 +1661,12 @@ function fitCardDetailPage(){
   }
   note.tabIndex=note.scrollHeight>note.clientHeight+1?0:-1;
 }
-window.addEventListener('resize',fitCardDetailPage);
-if(document.fonts)document.fonts.ready.then(fitCardDetailPage);
+function fitActiveCardScreen(){
+  fitCardDetailPage();
+  if(document.querySelector('#cardSymbols.active'))fitCardTitle('symbolsCardTitle');
+}
+window.addEventListener('resize',fitActiveCardScreen);
+if(document.fonts)document.fonts.ready.then(fitActiveCardScreen);
 function showLupaPage(bookId,no){
   const wrap=document.getElementById('detailCardPage');
   const text=document.getElementById('detailCardPageValue');
@@ -1826,7 +1827,7 @@ function showCardSymbols(card){
   const title=document.getElementById('symbolsCardTitle');
   const photo=document.getElementById('symbolsCardImage');
   const status=document.getElementById('symbolsStatus');
-  title.textContent=card.name||'הקלף';
+  title.textContent=card.name||'—';
   const img=document.querySelector('#detailBody .detail-img');
   const source=img?.currentSrc||card.img;
   photo.hidden=!source;
@@ -3026,6 +3027,8 @@ function showScreen(id,track=true,journalTile=null){
   updateCardNavigation(id);
   if(id==='cardDetail'){
     requestAnimationFrame(fitCardDetailPage);
+  }else if(id==='cardSymbols'){
+    requestAnimationFrame(()=>fitCardTitle('symbolsCardTitle'));
   }
   if(MUSIC_SCREENS.includes(id)){startAmbient();updateMusicBtn();}else{stopAmbient();}
 }
