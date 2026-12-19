@@ -644,7 +644,11 @@
   body:has(#cardDetail.active) .app {height:100dvh;min-height:0;}
   #cardDetail.screen.active {padding-top:0;flex:0 0 auto;min-height:0;height:100dvh;overflow:hidden;}
   body.readonly #cardDetail.screen.active {height:calc(100dvh - 24px);}
-  #cardDetail > :is(.subhead,.detail-card-number){flex:0 0 auto;}
+  #cardDetail > :is(.subhead,.detail-card-number,.detail-journal-nav){flex:0 0 auto;}
+  #cardDetail .detail-journal-nav:not([hidden]){display:flex;justify-content:space-between;gap:8px;padding:0 14px;}
+  #cardDetail .detail-journal-nav button{min-height:44px;padding:4px 8px;border:0;background:none;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;}
+  #cardDetail .detail-journal-nav button:disabled{opacity:.45;text-decoration:none;cursor:default;}
+  #cardDetail .detail-journal-nav button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px;}
   #cardDetail .detail:not(.fullscreen){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
   #cardDetail .detail:not(.fullscreen) > :not(#detailNote){flex:0 0 auto;}
   #cardDetail .detail:not(.fullscreen) .detail-img{max-height:var(--card-fit-photo,44dvh);}
@@ -810,6 +814,10 @@ if ('serviceWorker' in navigator) {
   <div class="screen" id="cardDetail">
     <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div><button id="cardEditPencil" type="button" onclick="openEdit()" aria-label="עריכת קלף" title="עריכת קלף" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
     <div class="detail" id="detailBody"></div>
+    <nav class="detail-journal-nav" id="detailJournalNav" aria-label="ניווט בין קלפי היומן" hidden>
+      <button type="button" onclick="returnToJournal()">חזרה לרשימת הקלפים</button>
+      <button type="button" id="detailNextCard" onclick="moveInJournal(1)">לקלף הבא</button>
+    </nav>
     <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi><span id="detailCardPage" title="מספר עמוד בלופה" hidden><bdi id="detailCardPageValue" dir="ltr"></bdi></span><span id="detailCardDate" hidden><bdi dir="ltr"><time id="detailCardDateValue"></time></bdi></span></footer>
   </div>
   <!-- CARD EDIT -->
@@ -1171,8 +1179,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.18';
-const APP_VERSION_LABEL = 'גרסה 80.18 · 12/26';
+const APP_VERSION = 'v80.19';
+const APP_VERSION_LABEL = 'גרסה 80.19 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1530,6 +1538,7 @@ function openBook(id){
     }
 
     // one tap opens the card straight away (with its note)
+    el.dataset.journalCardNo=c.no;
     el.onclick=function(){ openCard(id,c.no,'bookCards'); };
     return el;
   }
@@ -1543,6 +1552,7 @@ function openBook(id){
         if(probe.naturalWidth > probe.naturalHeight){
           wideWrap.appendChild(el);          // move to the wide group
           wideTitle.style.display='block';
+          if(document.getElementById('cardDetail').classList.contains('active'))updateCardNavigation('cardDetail');
         }
       };
       probe.src=c.img;
@@ -1551,8 +1561,45 @@ function openBook(id){
 
   showScreen('bookCards');
 }
-let currentCard=null; // {bookId,no}
-function goBackFromCard(){ showScreen((currentCard&&currentCard.from)||'books'); }
+let currentCard=null; // {bookId,no,from,drawn,position}
+function currentJournalCards(){
+  if(currentCard?.from!=='bookCards')return null;
+  const tiles=Array.from(document.querySelectorAll('#cardsGrid [data-journal-card-no]'));
+  const index=tiles.findIndex(el=>el.dataset.journalCardNo===String(currentCard.no));
+  return index<0?null:{tiles,index};
+}
+function moveInJournal(offset){
+  const journal=currentJournalCards();
+  const tile=journal?.tiles[journal.index+offset];
+  if(!tile)return false;
+  const book=books.find(b=>b.id===currentCard.bookId);
+  const card=book?.cards.find(c=>String(c.no)===tile.dataset.journalCardNo);
+  if(!card)return false;
+  openCard(book.id,card.no,'bookCards');
+  return true;
+}
+function returnToJournal(){
+  const journal=currentJournalCards();
+  if(!journal)return false;
+  const tile=journal.tiles[journal.index];
+  if(screenTrail[screenTrail.length-1]==='bookCards')screenTrail.pop();
+  showScreen('bookCards',false,tile);
+  return true;
+}
+function updateCardNavigation(id){
+  const journal=id==='cardDetail'?currentJournalCards():null;
+  const nav=document.getElementById('detailJournalNav');
+  nav.hidden=!journal;
+  document.getElementById('detailNextCard').disabled=!journal||journal.index+1>=journal.tiles.length;
+  const arrow=document.getElementById('homeFab');
+  if(!arrow)return;
+  arrow.style.display=(id==='cover'||id==='slideshow')?'none':'flex';
+  const label=id==='home'?'חזרה למסך הפתיחה':journal
+    ?(journal.index>0?'לקלף הקודם':'חזרה לרשימת הקלפים')
+    :'חזרה למסך הקודם';
+  arrow.setAttribute('aria-label',label);
+  arrow.title=label;
+}
 function fitCardDetailTitle(){
   const head=document.getElementById('detailHead');
   const bar=head?.parentElement?.parentElement;
@@ -2820,20 +2867,24 @@ function scrollTopNow(){
   var sc=document.querySelector('.screen.active'); if(sc) sc.scrollTop=0;
   de.style.scrollBehavior=prev;
 }
+let scrollResetGeneration=0;
 function resetScroll(){
-  scrollTopNow();                                        // now
-  requestAnimationFrame(scrollTopNow);                   // after the browser paints
-  setTimeout(scrollTopNow,0);                            // after the grid is built
-  setTimeout(scrollTopNow,120);                          // after the fade animation
+  const generation=++scrollResetGeneration;
+  const reset=()=>{if(generation===scrollResetGeneration)scrollTopNow();};
+  reset();                                               // now
+  requestAnimationFrame(reset);                          // after the browser paints
+  setTimeout(reset,0);                                   // after the grid is built
+  setTimeout(reset,120);                                 // after the fade animation
 }
 const screenTrail=[];
 function goBackOneScreen(){
   const active=document.querySelector('.screen.active')?.id;
   if(!active||active==='cover')return;
   if(active==='home'){showScreen('cover',false);return;}
+  if(active==='cardDetail'&&(moveInJournal(-1)||returnToJournal()))return;
   showScreen(screenTrail.pop()||'home',false);
 }
-function showScreen(id,track=true){
+function showScreen(id,track=true,journalTile=null){
   const target=document.getElementById(id);
   if(!target)return;
   const active=document.querySelector('.screen.active')?.id;
@@ -2845,14 +2896,13 @@ function showScreen(id,track=true){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   target.classList.add('active');
   if(id==='books')renderBooks();
-  resetScroll();
-  const arrow=document.getElementById('homeFab');
-  if(arrow){
-    arrow.style.display=(id==='cover'||id==='slideshow')?'none':'flex';
-    const label=id==='home'?'חזרה למסך הפתיחה':'חזרה למסך הקודם';
-    arrow.setAttribute('aria-label',label);
-    arrow.title=label;
+  if(journalTile){
+    scrollResetGeneration++;
+    journalTile.scrollIntoView({block:'center',behavior:'instant'});
+  }else{
+    resetScroll();
   }
+  updateCardNavigation(id);
   if(id==='cardDetail'){
     requestAnimationFrame(fitCardDetailPage);
   }
