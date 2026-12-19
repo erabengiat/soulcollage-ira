@@ -563,7 +563,10 @@
   .g-txt b{font-size:19px;}
   #aboutBox{font-size:18px;font-weight:600;}
   #logBox{font-size:17px;font-weight:600;}
-  #viewerLinkBox{font-size:15px;font-weight:600;}
+  #viewerLinkBox{display:block;width:100%;font-size:14px;text-align:left;font-weight:600;}
+  #shareSettings{margin-bottom:22px;}
+  #shareSettings .share-btn{text-decoration:none;text-align:center;}
+  #shareSettings .share-row{margin:10px 0;}
 
   /* cover */
   .cover-thanks p{font-size:calc(clamp(14.5px,2.05vh,17px) + 2px);font-weight:600;}
@@ -644,11 +647,11 @@
   body:has(#cardDetail.active) .app {height:100dvh;min-height:0;}
   #cardDetail.screen.active {padding-top:0;flex:0 0 auto;min-height:0;height:100dvh;overflow:hidden;}
   body.readonly #cardDetail.screen.active {height:calc(100dvh - 24px);}
-  #cardDetail > :is(.subhead,.detail-card-number,.detail-journal-nav){flex:0 0 auto;}
-  #cardDetail .detail-journal-nav:not([hidden]){display:flex;justify-content:space-between;gap:8px;padding:0 14px;}
-  #cardDetail .detail-journal-nav button{min-height:44px;padding:4px 8px;border:0;background:none;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;}
-  #cardDetail .detail-journal-nav button:disabled{opacity:.45;text-decoration:none;cursor:default;}
-  #cardDetail .detail-journal-nav button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px;}
+  #cardDetail > :is(.subhead,.detail-card-number){flex:0 0 auto;}
+  #detailNextCard:not([hidden]){position:fixed;left:max(12px,calc((100vw - 430px)/2 + 12px),env(safe-area-inset-left,0px));top:var(--card-action-top);width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--teal);color:var(--cream);box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:51;cursor:pointer;}
+  body.readonly #detailNextCard:not([hidden]){top:calc(36px + env(safe-area-inset-top,0px));}
+  #detailNextCard svg{width:28px;height:28px;}
+  #detailNextCard:disabled{opacity:.45;cursor:default;}
   #cardDetail .detail:not(.fullscreen){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
   #cardDetail .detail:not(.fullscreen) > :not(#detailNote){flex:0 0 auto;}
   #cardDetail .detail:not(.fullscreen) .detail-img{max-height:var(--card-fit-photo,44dvh);}
@@ -700,7 +703,7 @@
   #cardDetail .detail:not(.fullscreen) .detail-img {margin-bottom:8px;}
   #cardDetail .detail .btn {padding:8px 12px;min-height:36px;margin-bottom:4px;font-size:17px;}
   #cardDetail #detailSuit {font-weight:400;appearance:none;}
-  #cardEditPencil:not([hidden]){position:fixed;left:max(14px,calc((100vw - 430px)/2 + 14px),env(safe-area-inset-left,0px));top:var(--card-action-top);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--teal);color:var(--cream);cursor:pointer;}
+  #cardEditPencil:not([hidden]){margin-inline-start:auto;align-self:center;flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--teal);color:var(--cream);cursor:pointer;}
   #cardEditPencil svg{width:19px;height:19px;}
   #cardEdit .edit-card-id{text-align:right;margin:5px 0 12px;font-size:16px;color:var(--teal);}
   #cardEdit .add-preview{object-fit:contain;max-height:30dvh;}
@@ -712,14 +715,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="סול קולאז' של עירא">
   <link rel="apple-touch-icon" href="icon-192.png?v=7">
-  <link rel="manifest" href="manifest.json">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
 <script>
+const READONLY = window.__VIEW_ONLY__ === true || new URLSearchParams(location.search).get('view') === '1';
+if(!READONLY){
+  const manifest=document.createElement('link');
+  manifest.rel='manifest';
+  manifest.href='manifest.json';
+  document.head.appendChild(manifest);
+}
 /* Register service worker (network-first) so Android can install a real app icon */
-if ('serviceWorker' in navigator) {
+if (!READONLY && 'serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js')
       .catch(function (err) { console.warn('SW registration failed', err); });
@@ -812,12 +821,8 @@ if ('serviceWorker' in navigator) {
 
   <!-- CARD DETAIL -->
   <div class="screen" id="cardDetail">
-    <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div><button id="cardEditPencil" type="button" onclick="openEdit()" aria-label="עריכת קלף" title="עריכת קלף" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+    <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div></div>
     <div class="detail" id="detailBody"></div>
-    <nav class="detail-journal-nav" id="detailJournalNav" aria-label="ניווט בין קלפי היומן" hidden>
-      <button type="button" onclick="returnToJournal()">חזרה לרשימת הקלפים</button>
-      <button type="button" id="detailNextCard" onclick="moveInJournal(1)">לקלף הבא</button>
-    </nav>
     <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi><span id="detailCardPage" title="מספר עמוד בלופה" hidden><bdi id="detailCardPageValue" dir="ltr"></bdi></span><span id="detailCardDate" hidden><bdi dir="ltr"><time id="detailCardDateValue"></time></bdi></span></footer>
   </div>
   <!-- CARD EDIT -->
@@ -946,12 +951,24 @@ if ('serviceWorker' in navigator) {
 <button id="homeFab" type="button" aria-label="חזרה למסך הקודם" onclick="goBackOneScreen()" title="חזרה למסך הקודם">
   <svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
 </button>
+<button id="detailNextCard" type="button" onclick="moveInJournal(1)" aria-label="לקלף הבא" title="לקלף הבא" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg></button>
 <div id="bigView" onclick="closeBig()"><img id="bigImg" src=""></div>
 
   <!-- SETTINGS -->
   <div class="screen" id="settings">
     <div class="subhead"><h2>הגדרות</h2></div>
     <div class="add-form">
+
+      <section id="shareSettings" aria-labelledby="shareSettingsTitle">
+        <h3 id="shareSettingsTitle" class="detail-section-label">שיתוף לצפייה בלבד</h3>
+        <p class="note-box">מי שיקבלו את הקישור יוכלו לצפות בקלפים שפורסמו, בלי לערוך ובלי לפתוח את ההגדרות.</p>
+        <div class="share-row">
+          <a class="share-btn wa" id="viewerWhatsApp" target="_blank" rel="noopener noreferrer">שליחה בוואטסאפ</a>
+          <a class="share-btn cp" id="viewerEmail">שליחה במייל</a>
+        </div>
+        <button class="btn secondary" type="button" onclick="copyViewerLink()">העתקת קישור לצפייה</button>
+        <input class="note-box" id="viewerLinkBox" aria-label="קישור לצפייה בלבד" type="url" readonly dir="ltr">
+      </section>
 
       <div class="field"><label>הוספת יומן חדש</label>
         <input type="text" id="newBookName" placeholder="שם היומן החדש...">
@@ -1005,31 +1022,6 @@ if ('serviceWorker' in navigator) {
       <button class="btn secondary" onclick="document.getElementById('restoreFile').click()">שחזור מגיבוי</button>
       <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 
-
-      <div class="detail-section-label" style="margin-top:22px">שיתוף לצפייה בלבד</div>
-      <div class="note-box" style="font-size:16px;margin-bottom:12px">
-        הקישור הזה מאפשר לחברים לצפות באוסף של עירא — בלי אפשרות לערוך, להוסיף או לשנות.
-      </div>
-
-      <button class="btn clay" onclick="shareViewer()">שיתוף הקישור</button>
-
-      <div class="share-row">
-        <button class="share-btn wa" onclick="shareWhatsApp()">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.3.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.2.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l2 1c.2.1.4.2.4.3.1.1.1.6-.1 1.3Z"/></svg>
-          <span>וואטסאפ</span>
-        </button>
-        <button class="share-btn cp" onclick="copyViewerLink()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          <span>העתקת קישור</span>
-        </button>
-      </div>
-
-      <div class="field" style="margin-top:14px"><label>שליחה במייל</label>
-        <input type="email" id="shareEmail" placeholder="כתובת המייל של החבר/ה (לא חובה)">
-      </div>
-      <button class="btn secondary" onclick="shareEmail()">פתיחת מייל עם הקישור</button>
-
-      <div class="note-box" id="viewerLinkBox" style="font-size:14px;margin-top:12px;direction:ltr;text-align:left"></div>
 
       <div class="detail-section-label" style="margin-top:22px">מידע</div>
       <div class="note-box" id="aboutBox" style="font-size:16px"></div>
@@ -1179,8 +1171,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.19';
-const APP_VERSION_LABEL = 'גרסה 80.19 · 12/26';
+const APP_VERSION = 'v80.20';
+const APP_VERSION_LABEL = 'גרסה 80.20 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1198,6 +1190,7 @@ function readStore(key, fallback){
   catch(e){ return fallback; }
 }
 function writeStore(key, value){
+  if(READONLY)return false;
   try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
   catch(e){ return false; }
 }
@@ -1423,11 +1416,12 @@ async function loadData(){
   });
   // sort each book's cards by number
   books.forEach(b=>b.cards.sort((x,y)=>x.no-y.no));
-  restoreCustomBooks();
-  restoreCardChanges();
+  if(!READONLY){
+    restoreCustomBooks();
+    restoreCardChanges();
+  }
   for (const id of ['appVersion','coverVersion']) { const el=document.getElementById(id); if(el) el.textContent=APP_VERSION_LABEL; }
   const _cc=document.getElementById('coverCount'); if(_cc) _cc.textContent=totalCards();
-  applyReadOnly();
   applyEditLock();
   renderCounter();
   hideBootLoader();
@@ -1588,9 +1582,9 @@ function returnToJournal(){
 }
 function updateCardNavigation(id){
   const journal=id==='cardDetail'?currentJournalCards():null;
-  const nav=document.getElementById('detailJournalNav');
-  nav.hidden=!journal;
-  document.getElementById('detailNextCard').disabled=!journal||journal.index+1>=journal.tiles.length;
+  const next=document.getElementById('detailNextCard');
+  next.hidden=!journal;
+  next.disabled=!journal||journal.index+1>=journal.tiles.length;
   const arrow=document.getElementById('homeFab');
   if(!arrow)return;
   arrow.style.display=(id==='cover'||id==='slideshow')?'none':'flex';
@@ -1681,6 +1675,7 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
     <div class="fld detail-meta-line">
       <span class="fld-label">סדרה:</span>
       ${READONLY||!live?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<div class="detail-suit-picker" id="detailSuitPicker"><button id="detailSuit" type="button" aria-controls="detailSuitChoices" aria-expanded="false"><span id="detailSuitValue"></span><span class="suit-chevron" aria-hidden="true"></span></button><div id="detailSuitChoices" role="group" aria-label="בחירת סדרה" hidden></div></div>'}
+      ${READONLY||!live?'':`<button id="cardEditPencil" type="button" onclick="openEdit()" aria-label="עריכת קלף" title="עריכת קלף" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
     </div>
     <div class="fld-label fld-note-label">תיאור הקלף:</div>
     ${noteHtml}
@@ -2138,6 +2133,7 @@ function buildDataJson(){
 }
 
 function exportDataJson(){
+  if(READONLY)return;
   const data=buildDataJson();
 
   // pictures added inside the app are held as embedded data, not as files
@@ -2212,6 +2208,7 @@ function detailSuitEditingAllowed(){
   catch(e){ return false; }
 }
 function setEditingAllowed(on){
+  if(READONLY)return;
   try{ localStorage.setItem(EDITDEV_KEY, on?'on':'off'); }catch(e){}
   applyEditLock();
   const t=document.getElementById('editDevTxt');
@@ -2268,7 +2265,8 @@ function setMusicEnabled(on){
   }
   updateMusicBtn();
 }
-function toggleMusic(){ setMusicEnabled(!musicEnabled()); }
+function toggleMusic(){
+  if(READONLY)return; setMusicEnabled(!musicEnabled()); }
 
 function updateMusicBtn(){
   const on=musicEnabled();
@@ -2438,6 +2436,7 @@ function nowISO(){ return new Date().toISOString(); }
 function todayKey(){ return new Date().toISOString().slice(0,10); }
 
 function logAction(text){
+  if(READONLY)return;
   try{
     const arr=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');
     arr.unshift({t:nowISO(), text:text});
@@ -2458,8 +2457,10 @@ function saveUsage(){
     sessionStart=Date.now();
   }catch(e){}
 }
-window.addEventListener('beforeunload', saveUsage);
-setInterval(saveUsage, 60000);
+if(!READONLY){
+  window.addEventListener('beforeunload', saveUsage);
+  setInterval(saveUsage, 60000);
+}
 
 function usageSummary(){
   let u={};
@@ -2483,6 +2484,7 @@ function usageSummary(){
 
 /* --- create a new journal --- */
 function createBook(){
+  if(READONLY)return;
   const name=(document.getElementById('newBookName').value||'').trim();
   if(!name){ tap('נא להזין שם ליומן'); return; }
   const id=books.reduce((m,b)=>Math.max(m,b.id),0)+1;
@@ -2503,6 +2505,7 @@ function createBook(){
 
 /* --- undo last action --- */
 function undoLast(){
+  if(READONLY)return;
   const a=undoStack.pop();
   if(!a){ tap('אין פעולה לביטול'); return; }
   if(a.type==='createBook'){
@@ -2541,6 +2544,7 @@ function undoLast(){
 }
 
 function clearLog(){
+  if(READONLY)return;
   try{ localStorage.removeItem(LOG_KEY); }catch(e){}
   renderSettings();
   tap('הלוג נוקה');
@@ -2559,7 +2563,12 @@ function renderSettings(){
   }).join('\n');
 }
 
-function openSettings(){ renderSettings(); showScreen('settings'); }
+function openSettings(){
+  if(READONLY)return;
+  renderSharing();
+  renderSettings();
+  showScreen('settings');
+}
 
 /* restore custom journals on load */
 function restoreCustomBooks(){
@@ -2577,6 +2586,7 @@ function restoreCustomBooks(){
 
 /* ================= HELP & BACKUP ================= */
 function openHelp(){
+  if(READONLY)return;
   const n = books.reduce((s,b)=>s+b.cards.length,0);
   const withNotes = books.reduce((s,b)=>s+b.cards.filter(c=>c.note).length,0);
   document.getElementById('aboutBox').textContent =
@@ -2586,7 +2596,6 @@ function openHelp(){
     'יומנים: ' + books.filter(b=>b.cards.length).length + '\n' +
     'גרסה: ' + APP_VERSION;
   document.getElementById('guideBox').style.display='none';
-  const vb=document.getElementById('viewerLinkBox'); if(vb) vb.textContent=viewerURL();
   showScreen('help');
 }
 
@@ -2628,7 +2637,7 @@ const GUIDE_SHORT = [
   ['add','הוספת קלף','בחרו מקור (מצלמה / גלריה / קבצים), שם, יומן, סדרה והערה.'],
   ['search','חיפוש קלף','לפי מילת מפתח, לפי שם, או "נוסף לאחרונה". אפשר לסנן לפי יומן וסדרה.'],
   ['draw','שליפת קלף','שולף קלף אקראי אחד מכל האוסף.'],
-  ['settings','הגדרות','יצירת יומן חדש, ביטול הפעולה האחרונה, לוג פעילות וזמן שימוש.'],
+  ['settings','הגדרות','שיתוף קישור לצפייה בלבד, יצירת יומן חדש, ביטול הפעולה האחרונה, לוג פעילות וזמן שימוש.'],
   ['home','כפתור הבית','העיגול הקטן בפינה מחזיר תמיד למסך הבית.']
 ];
 
@@ -2644,7 +2653,7 @@ const GUIDE_FULL = [
   ['past','קריאות קודמות','כל הקריאות ששמרתם, עם תאריך, שאלה ותמונות. לחיצה פותחת קריאה מלאה.'],
   ['add','הוספת קלף','מקור: מצלמה (לצלם קולאז\' חדש), גלריה, או קבצים (כולל Google Photos ו-Drive). אחר כך: שם, יומן (או יצירת יומן חדש), סדרה והערה.'],
   ['search','חיפוש קלף','שלושה מצבים: מילת מפתח (שם + הערה), שם הקלף בלבד, או נוסף לאחרונה. סינון נוסף לפי יומן וסדרה. התוצאות מתעדכנות תוך כדי הקלדה.'],
-  ['settings','הגדרות','הוספת יומן חדש · ביטול הפעולה האחרונה · לוג פעילות עם תאריך ושעה · זמן שימוש מצטבר (יומי, חודשי, שנתי).'],
+  ['settings','הגדרות','שיתוף קישור לצפייה בלבד במייל או בוואטסאפ · הוספת יומן חדש · ביטול הפעולה האחרונה · לוג פעילות וזמן שימוש.'],
   ['backup','גיבוי ושחזור','שמירת גיבוי יוצרת קובץ עם כל מה שהוספתם באפליקציה. שחזור טוען אותו בחזרה. מומלץ לגבות מדי פעם.'],
   ['update','עדכונים','האפליקציה מתעדכנת אוטומטית. אם מוצגת גרסה ישנה — סגרו לגמרי ופתחו מחדש.']
 ];
@@ -2689,6 +2698,7 @@ function collectBackup(){
 }
 
 function exportBackup(){
+  if(READONLY)return;
   try{
     const data = JSON.stringify(collectBackup());
     const blob = new Blob([data], {type:'application/json'});
@@ -2706,6 +2716,7 @@ function exportBackup(){
 }
 
 function importBackup(ev){
+  if(READONLY)return;
   const f = ev.target.files[0];
   if(!f) return;
   const r = new FileReader();
@@ -2747,112 +2758,52 @@ function importBackup(ev){
 
 
 /* ================= READ-ONLY (viewer) MODE ================= */
-const READONLY = (function(){
-  try{
-    if (window.__VIEW_ONLY__ === true) return true;
-    return /[?&]view=1/.test(location.search);
-  }catch(e){ return false; }
-})();
-
+const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','search','thumbs','slideMenu','slideshow']);
 function applyReadOnly(){
-  if(!READONLY) return;
-
-  // hide the buttons that change data
-  const hideLabels = ['הוספת קלף','הגדרות'];
-  document.querySelectorAll('.tile').forEach(function(t){
-    const lab = t.querySelector('.tile-label');
-    if(lab && hideLabels.indexOf(lab.textContent.trim())!==-1) t.style.display='none';
-  });
-
-  // re-balance every button row so the remaining buttons stay symmetric
-  document.querySelectorAll('.group-row').forEach(function(row){
-    const visible = Array.prototype.filter.call(row.children, function(c){
-      return c.style.display !== 'none';
-    });
-    if(!visible.length){ row.style.display='none'; return; }
-    row.style.gridTemplateColumns = '1fr '.repeat(visible.length).trim();
-    if(visible.length === 1){
-      row.style.maxWidth = '52%';
-      row.style.marginInlineStart = 'auto';
-      row.style.marginInlineEnd = 'auto';
+  if(!READONLY)return;
+  document.body.classList.add('readonly');
+  document.querySelectorAll('#home .g-read,#home .bottom-row,#home [onclick="drawOne()"],#home [onclick="showAddCard()"],#installBar').forEach(e=>e.remove());
+  document.querySelectorAll('.screen').forEach(e=>{if(!VIEWER_SCREENS.has(e.id))e.remove();});
+  document.querySelectorAll('#home .group-row').forEach(row=>{
+    if(row.childElementCount===1){
+      row.style.gridTemplateColumns='1fr';
+      row.style.maxWidth='52%';
+      row.style.marginInline='auto';
     }
   });
-
-  // if a whole frame ended up empty, drop it
-  document.querySelectorAll('.group').forEach(function(g){
-    const row = g.querySelector('.group-row');
-    if(row && row.style.display === 'none') g.style.display = 'none';
-  });
-
-  // mark the app so CSS can hide edit affordances
-  document.body.classList.add('readonly');
-
-  // a small banner so the viewer knows what this is
-  const b = document.createElement('div');
-  b.id = 'roBanner';
-  b.textContent = 'תצוגה בלבד — האוסף של עירא';
-  document.body.appendChild(b);
+  const banner=document.createElement('div');
+  banner.id='roBanner';
+  banner.textContent='תצוגה בלבד | האוסף של עירא';
+  document.body.appendChild(banner);
 }
-
-
 
 /* ================= SHARE (view-only link) ================= */
 function viewerURL(){
-  let base = location.origin + location.pathname;
-  base = base.replace(/[^/]*$/, '');      // drop any filename
-  return base + 'view.html';
+  const url=new URL('./',location.href);
+  url.searchParams.set('view','1');
+  return url.href;
 }
-
-function shareText(){
-  return 'סול קולאז\' של עירא — אוסף הקולאז\'ים\n' + viewerURL();
+function renderSharing(){
+  const url=viewerURL();
+  document.getElementById('viewerLinkBox').value=url;
+  const title="סול קולאז' של עירא";
+  const body='שלום,\n\nמזמינה אותך לצפות באוסף הקלפים שלי:\n'+url;
+  document.getElementById('viewerWhatsApp').href='https://wa.me/?text='+encodeURIComponent(body);
+  document.getElementById('viewerEmail').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
 }
-
-async function shareViewer(){
-  const url = viewerURL();
-  if (navigator.share) {
-    try{
-      await navigator.share({
-        title: 'סול קולאז\' של עירא',
-        text: 'האוסף של עירא — לצפייה',
-        url: url
-      });
-      logAction('שותף קישור לצפייה');
-      return;
-    }catch(e){ /* user cancelled - fall through */ return; }
+async function copyViewerLink(){
+  if(READONLY)return;
+  const url=viewerURL();
+  try{
+    await navigator.clipboard.writeText(url);
+    tap('הקישור הועתק');
+  }catch(e){
+    const input=document.getElementById('viewerLinkBox');
+    input.focus();
+    input.select();
+    input.setSelectionRange(0,input.value.length);
+    tap('אפשר להעתיק את הקישור המסומן');
   }
-  copyViewerLink();
-}
-
-function shareWhatsApp(){
-  const u = 'https://wa.me/?text=' + encodeURIComponent(shareText());
-  window.open(u, '_blank');
-  logAction('שותף בוואטסאפ');
-}
-
-function shareEmail(){
-  const to = (document.getElementById('shareEmail').value || '').trim();
-  const subject = encodeURIComponent('סול קולאז\' של עירא');
-  const body = encodeURIComponent(
-    'שלום,\n\nמזמינה אותך לצפות באוסף הקולאז\'ים של עירא:\n\n' + viewerURL() + '\n\n'
-  );
-  window.location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + subject + '&body=' + body;
-  logAction('שותף במייל');
-}
-
-function copyViewerLink(){
-  const url = viewerURL();
-  const done = function(){ tap('הקישור הועתק'); logAction('הועתק קישור לצפייה'); };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done).catch(function(){ showLinkFallback(url); });
-  } else {
-    showLinkFallback(url);
-  }
-}
-
-function showLinkFallback(url){
-  const box = document.getElementById('viewerLinkBox');
-  if(box){ box.textContent = url; }
-  tap('העתיקו את הקישור המוצג למטה');
 }
 
 /* ---- MENU + NAV ---- */
@@ -2885,6 +2836,7 @@ function goBackOneScreen(){
   showScreen(screenTrail.pop()||'home',false);
 }
 function showScreen(id,track=true,journalTile=null){
+  if(READONLY&&!VIEWER_SCREENS.has(id))return;
   const target=document.getElementById(id);
   if(!target)return;
   const active=document.querySelector('.screen.active')?.id;
@@ -2912,12 +2864,14 @@ function showScreen(id,track=true,journalTile=null){
 function tap(name){const t=document.getElementById('toast');t.textContent=name;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),1800);}
 function _bind(id, handler){ const el=document.getElementById(id); if(el) el.onclick=handler; }
 _bind('editBack', ()=>showScreen('cardDetail'));
+applyReadOnly();
 window.addEventListener('load', function(){ try{ loadData(); }catch(e){ document.body.insertAdjacentHTML('afterbegin','<div style="padding:16px;color:#a33;direction:rtl">שגיאה: '+e.message+'</div>'); } });
 </script>
 
 <script>
 /* ---- PWA: installable + offline (single-file friendly) ---- */
 (function(){
+  if(READONLY)return;
     // Custom install prompt
   let deferredPrompt=null;
   function alreadyInstalled(){
