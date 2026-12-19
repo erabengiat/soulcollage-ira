@@ -675,7 +675,11 @@
   #cardDetail .detail-suit-option[aria-pressed="true"],#cardDetail .detail-suit-option:hover {background:var(--cream-deep);}
   #cardDetail .detail {padding-top:17px;}
   #cardDetail .detail-img {margin-bottom:17px;}
-  #cardDetail #detailSuit {font-weight:400;border:0;background-color:transparent;appearance:auto;}
+  #cardDetail #detailSuit {font-weight:400;appearance:none;}
+  #cardEditPencil:not([hidden]){position:absolute;left:14px;top:12px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--teal);color:var(--cream);cursor:pointer;}
+  #cardEditPencil svg{width:19px;height:19px;}
+  #cardEdit .edit-card-id{text-align:right;margin:5px 0 12px;font-size:14px;color:var(--teal);}
+  #cardEdit .add-preview{object-fit:contain;max-height:30dvh;}
   #cardDetail .fld-note-label {margin-top:11px;}
 </style>
   <meta name="theme-color" content="#244F5E">
@@ -783,7 +787,7 @@ if ('serviceWorker' in navigator) {
 
   <!-- CARD DETAIL -->
   <div class="screen" id="cardDetail">
-    <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div></div>
+    <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div><button id="cardEditPencil" type="button" onclick="openEdit()" aria-label="עריכת קלף" title="עריכת קלף" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
     <div class="detail" id="detailBody"></div>
     <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi></footer>
   </div>
@@ -791,16 +795,14 @@ if ('serviceWorker' in navigator) {
   <div class="screen" id="cardEdit">
     <div class="subhead"><button class="back" id="editBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>עריכת קלף</h2></div>
     <div class="add-form">
-      <img id="editImg" class="add-preview" style="display:block">
-      <button class="btn secondary" style="margin-bottom:16px" onclick="document.getElementById('editFile').click()">החלפת תמונה</button>
-      <input type="file" id="editFile" accept="image/*" style="display:none" onchange="editReplaceImg(event)">
-      <div class="field"><label>שם הקלף</label><input type="text" id="editName"></div>
-      <div class="field"><label>יומן</label><select id="editBook"></select></div>
+      <img id="editImg" class="add-preview" alt="">
+      <div class="edit-card-id"><bdi id="editCardNumber" dir="ltr"></bdi></div>
+      <div class="field"><label for="editName">שם הקלף</label><input type="text" id="editName"></div>
       <div class="field"><label>סדרה</label><select id="editSuit"></select></div>
       <div class="field" id="editSuitCustomWrap" style="display:none"><label>שם הסדרה</label><input type="text" id="editSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
 
       <div class="field"><label class="lbl-mark">תאור הקלף</label><textarea id="editNote" style="min-height:160px"></textarea></div>
-      <button class="btn clay" onclick="saveEdit()">שמירת השינויים</button>
+      <button class="btn clay" onclick="saveEdit()">שמירה</button>
       <button class="btn secondary" onclick="showScreen('cardDetail')">ביטול</button>
     </div>
   </div>
@@ -1015,8 +1017,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.7';
-const APP_VERSION_LABEL = 'גרסה 80.7 · 12/26';
+const APP_VERSION = 'v80.8';
+const APP_VERSION_LABEL = 'גרסה 80.8 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1418,23 +1420,28 @@ function fitCardDetailTitle(){
 }
 window.addEventListener('resize',fitCardDetailTitle);
 if(document.fonts)document.fonts.ready.then(fitCardDetailTitle);
-function openCard(bookId,no,fromScreen,drawn=false){
-  const b=books.find(x=>x.id===bookId);const c=b.cards.find(x=>x.no===no);
-  currentCard={bookId,no,from:fromScreen||'bookCards'};
-  const noteHtml=c.note?`<div class="note-box">${c.note}</div>`:`<div class="note-box note-empty">אין עדיין הערה לקלף זה</div>`;
+function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
+  const b=books.find(x=>x.id===bookId);
+  const live=b?.cards.find(x=>x.no===no);
+  const c=live||snapshot;
+  if(!c)return;
+  currentCard=live?{bookId,no,from:fromScreen||'bookCards',drawn,position}:null;
+  const noteHtml='<div class="note-box'+(c.note?'':' note-empty')+'" id="detailNote"></div>';
   const imgHtml=c.img?`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
-${READONLY||drawn?'':`<button class="edit-btn-inline" id="editBtn" title="עריכה"><svg viewBox="0 0 24 24" fill="none" stroke="#C0673B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
+    ${position?'<div class="detail-meta" id="detailPosition"></div>':''}
     <div class="fld detail-meta-line">
       <span class="fld-label">סדרה:</span>
-      ${READONLY?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<div class="detail-suit-picker" id="detailSuitPicker"><button id="detailSuit" type="button" aria-controls="detailSuitChoices" aria-expanded="false"><span id="detailSuitValue"></span><span class="suit-chevron" aria-hidden="true"></span></button><div id="detailSuitChoices" role="group" aria-label="בחירת סדרה" hidden></div></div>'}
+      ${READONLY||!live?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<div class="detail-suit-picker" id="detailSuitPicker"><button id="detailSuit" type="button" aria-controls="detailSuitChoices" aria-expanded="false"><span id="detailSuitValue"></span><span class="suit-chevron" aria-hidden="true"></span></button><div id="detailSuitChoices" role="group" aria-label="בחירת סדרה" hidden></div></div>'}
     </div>
     <div class="fld-label fld-note-label">תיאור הקלף:</div>
     ${noteHtml}
-    ${READONLY||drawn?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}
+    ${READONLY||drawn||!live||position?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}
     ${drawn?'<button class="btn secondary" style="margin-top:16px" onclick="drawOne()">שליפה נוספת</button>':''}`;
   document.getElementById('detailHead').textContent=c.name||'—';
-  document.getElementById('detailCardNumber').textContent=b.id+'-'+c.no;
+  document.getElementById('detailCardNumber').textContent=b?b.id+'-'+c.no:String(c.no||'');
+  document.getElementById('detailNote').textContent=c.note||'אין עדיין הערה לקלף זה';
+  if(position)document.getElementById('detailPosition').textContent=position;
   renderDetailSuit(c);
   const detailImg=document.querySelector('#detailBody .detail-img');
   if(detailImg){
@@ -1447,7 +1454,6 @@ ${READONLY||drawn?'':`<button class="edit-btn-inline" id="editBtn" title="ערי
   attachImgLoaders(document.getElementById('detailBody'));
   showScreen('cardDetail');
   fitCardDetailTitle();
-  const _eb=document.getElementById('editBtn'); if(_eb) _eb.onclick=openEdit;
   const _delb=document.getElementById('delBtn'); if(_delb) _delb.onclick=deleteCardPrompt;
   applyEditLock();
 }
@@ -1523,62 +1529,58 @@ function changeSuitInline(val){
 }
 
 /* ---- EDIT CARD ---- */
-let editImgData=null;
 function openEdit(){
-  if(!currentCard)return;
+  if(!currentCard||!detailSuitEditingAllowed())return;
   const b=books.find(x=>x.id===currentCard.bookId);
-  const c=b.cards.find(x=>x.no===currentCard.no);
-  editImgData=c.img||null;
-  document.getElementById('editImg').src=c.img||'';
-  document.getElementById('editImg').style.display=c.img?'block':'none';
+  const c=b?.cards.find(x=>x.no===currentCard.no);
+  if(!c)return;
+  const image=document.getElementById('editImg');
+  if(c.img)image.src=c.img;else image.removeAttribute('src');
+  image.style.display=c.img?'block':'none';
+  document.getElementById('editCardNumber').textContent=b.id+'-'+c.no;
   document.getElementById('editName').value=c.name||'';
   document.getElementById('editNote').value=c.note||'';
-  const sel=document.getElementById('editBook');sel.innerHTML='';
-  books.forEach(bb=>{const o=document.createElement('option');o.value=bb.id;o.textContent=bb.name;if(bb.id===currentCard.bookId)o.selected=true;sel.appendChild(o);});
-  const ss=document.getElementById('editSuit');ss.innerHTML='';
-  SUITS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(c.suit===s)o.selected=true;ss.appendChild(o);});
-  const oOther=document.createElement('option');oOther.value='__custom__';oOther.textContent='סדרה אחרת (כתיבה ידנית)…';ss.appendChild(oOther);
-  const known=SUITS.indexOf(c.suit)!==-1;
-  if(!known && c.suit){ oOther.selected=true; }
-  ss.onchange=function(){document.getElementById('editSuitCustomWrap').style.display=(ss.value==='__custom__')?'block':'none';};
-  document.getElementById('editSuitCustomWrap').style.display=(!known && c.suit)?'block':'none';
-  document.getElementById('editSuitCustom').value=(!known && c.suit)?c.suit:'';
+  const ss=document.getElementById('editSuit');ss.replaceChildren();
+  for(const suit of SUITS){
+    const option=document.createElement('option');option.value=suit;option.textContent=suit;ss.appendChild(option);
+  }
+  const other=document.createElement('option');other.value='__custom__';other.textContent='אחר...';ss.appendChild(other);
+  const custom=document.getElementById('editSuitCustom');
+  ss.value=SUITS.includes(c.suit)?c.suit:c.suit?'__custom__':DEFAULT_SUIT;
+  custom.value=ss.value==='__custom__'?c.suit:'';
+  const toggleCustom=()=>{document.getElementById('editSuitCustomWrap').style.display=ss.value==='__custom__'?'block':'none';};
+  ss.onchange=toggleCustom;toggleCustom();
   showScreen('cardEdit');
 }
-function editReplaceImg(e){
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=ev=>{shrinkImage(ev.target.result,function(small){editImgData=small;const im=document.getElementById('editImg');im.src=editImgData;im.style.display='block';});};
-  r.readAsDataURL(f);
+function persistCardText(c,fields){
+  const added=readStore(ADDED_KEY,[]);
+  const idx=added.findIndex(row=>row.no===c.no);
+  if(idx>=0){
+    added[idx]={...added[idx],...fields};
+    return writeStore(ADDED_KEY,added);
+  }
+  const edits=readStore(EDITS_KEY,{});
+  const key=String(c.no);
+  edits[key]={...(edits[key]||{}),...fields};
+  return writeStore(EDITS_KEY,edits);
 }
 function saveEdit(){
+  if(!currentCard||!detailSuitEditingAllowed())return;
   const name=document.getElementById('editName').value.trim();
   if(!name){tap('נא להזין שם לקלף');return;}
-  const oldBook=books.find(x=>x.id===currentCard.bookId);
-  const c=oldBook.cards.find(x=>x.no===currentCard.no);
-  const newBookId=parseInt(document.getElementById('editBook').value);
-  undoStack.push({type:'editCard', bookId:currentCard.bookId, no:c.no,
-                  prev:{name:c.name, note:c.note, suit:c.suit}});
-  c.name=name;
-  c.note=document.getElementById('editNote').value.trim();
-  c.suit=(document.getElementById('editSuit').value==='__custom__')?(document.getElementById('editSuitCustom').value.trim()||DEFAULT_SUIT):document.getElementById('editSuit').value;
-  c.img=editImgData;
-  // if book changed, move the card — the number stays with it, because card
-  // numbers are unique across all journals and tie the card to its image file
-  if(newBookId!==currentCard.bookId){
-    oldBook.cards=oldBook.cards.filter(x=>x.no!==currentCard.no);
-    const nb=books.find(x=>x.id===newBookId);
-    nb.cards.push(c);
-    nb.cards.sort((x,y)=>x.no-y.no);
-    currentCard={bookId:newBookId,no:c.no,from:currentCard.from};
-  }
-  const saved=persistCardEdit(c,newBookId);
-  renderCounter();
+  const {bookId,no,from,drawn,position}=currentCard;
+  const c=books.find(x=>x.id===bookId)?.cards.find(x=>x.no===no);
+  if(!c)return;
+  const choice=document.getElementById('editSuit').value;
+  const suit=choice==='__custom__'?(document.getElementById('editSuitCustom').value.trim()||DEFAULT_SUIT):choice;
+  const note=document.getElementById('editNote').value.trim();
+  const fields={name,note,suit};
+  if(!persistCardText(c,fields)){tap('לא ניתן לשמור במכשיר');return;}
+  undoStack.push({type:'editCard',bookId,no,prev:{name:c.name,note:c.note,suit:c.suit}});
+  Object.assign(c,fields);
   logAction('נערך קלף: '+c.name);
-  tap(saved===true ? 'השינויים נשמרו'
-    : saved==='no-image' ? 'הטקסט נשמר. התמונה גדולה מדי לשמירה במכשיר'
-    : 'לא ניתן לשמור — אין מקום פנוי במכשיר');
-  openCard(currentCard.bookId,currentCard.no,currentCard.from);
+  tap('השינויים נשמרו במכשיר');
+  openCard(bookId,no,from,drawn,position);
 }
 
 /* ---- DRAW ONE ---- */
@@ -1629,11 +1631,9 @@ function renderFourResult(){
 }
 function openReadingCard(i){
   const c=fourState.picks[i];
-  const noteHtml=c.note?`<div class="note-box">${c.note}</div>`:`<div class="note-box note-empty">אין הערה</div>`;
-  document.getElementById('detailBody').innerHTML=`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer"><div class="detail-name">${c.name}</div><div class="detail-meta">${FOUR_POSITIONS[i]} · ${c.book}</div>${noteHtml}`;
-  attachImgLoaders(document.getElementById('detailBody'));
-  const _db2=document.getElementById('detailBack'); if(_db2) _db2.onclick=()=>showScreen('fourReading');
-  showScreen('cardDetail');
+  if(!c)return;
+  const b=books.find(book=>book.cards.some(card=>card.no===c.no));
+  openCard(b?.id,c.no,'fourReading',false,FOUR_POSITIONS[i],c);
 }
 function saveFourReading(){
   pastReadingsStore.unshift({date:today(),question:fourState.question,picks:fourState.picks.map(c=>({name:c.name,img:c.img,no:c.no,book:c.book,note:c.note}))});
@@ -1979,6 +1979,7 @@ function applyEditLock(){
   document.querySelectorAll('.edit-btn-inline, .del-card-btn').forEach(function(e){
     e.style.display = lock ? 'none' : '';
   });
+  const pencil=document.getElementById('cardEditPencil');if(pencil)pencil.hidden=!currentCard||!detailSuitEditingAllowed();
   const ds=document.getElementById('detailSuit'); if(ds){ds.disabled=!detailSuitEditingAllowed();if(ds.disabled)setDetailSuitExpanded(false);}
   document.querySelectorAll('.tile').forEach(function(t){
     const lab=t.querySelector('.tile-label');
