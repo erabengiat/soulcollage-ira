@@ -603,7 +603,7 @@
   #home .tile {gap:4px; min-height:44px;}
   #home .disc, #home .tile.small .disc {width:clamp(42px,8dvh,62px);height:clamp(42px,8dvh,62px);}
   #home .home-meta {display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-top:auto;padding:4px 15px 9px;font-size:12px;color:var(--teal);}
-  body:has(#home.active) #homeFab {display:none !important;}
+  .screen .subhead .back {display:none;}
   @media(max-height:410px) and (min-width:480px) {
     #home {display:none;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;align-items:start;gap:6px;}
     #home.active {display:grid;}
@@ -898,7 +898,7 @@ if ('serviceWorker' in navigator) {
     <div class="slideshow-body" id="slideBody" onclick="exitSlideshow()"></div>
   </div>
 
-<button id="homeFab" aria-label="מסך הבית" onclick="showScreen('home')" title="מסך הבית">
+<button id="homeFab" type="button" aria-label="חזרה למסך הקודם" onclick="goBackOneScreen()" title="חזרה למסך הקודם">
   <svg viewBox="0 0 24 24" fill="none" stroke="#F3EAD8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
 </button>
 <div id="bigView" onclick="closeBig()"><img id="bigImg" src=""></div>
@@ -1015,8 +1015,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.6';
-const APP_VERSION_LABEL = 'גרסה 80.6 · 12/26';
+const APP_VERSION = 'v80.7';
+const APP_VERSION_LABEL = 'גרסה 80.7 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -2607,7 +2607,36 @@ function resetScroll(){
   setTimeout(scrollTopNow,0);                            // after the grid is built
   setTimeout(scrollTopNow,120);                          // after the fade animation
 }
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='books')renderBooks();resetScroll();var _fab=document.getElementById('homeFab');if(_fab)_fab.style.display=(['cover','home','slideshow'].includes(id))?'none':'flex';if(id==='cardDetail'){setTimeout(attachCardImageListener,100);}if(MUSIC_SCREENS.indexOf(id)>=0){startAmbient();updateMusicBtn();}else{stopAmbient();}}
+const screenTrail=[];
+function goBackOneScreen(){
+  const active=document.querySelector('.screen.active')?.id;
+  if(!active||active==='cover')return;
+  if(active==='home'){showScreen('cover',false);return;}
+  showScreen(screenTrail.pop()||'home',false);
+}
+function showScreen(id,track=true){
+  const target=document.getElementById(id);
+  if(!target)return;
+  const active=document.querySelector('.screen.active')?.id;
+  if(id==='cover'||id==='home')screenTrail.length=0;
+  else if(track&&active&&active!==id){
+    if(screenTrail[screenTrail.length-1]===id)screenTrail.pop();
+    else screenTrail.push(active);
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  target.classList.add('active');
+  if(id==='books')renderBooks();
+  resetScroll();
+  const arrow=document.getElementById('homeFab');
+  if(arrow){
+    arrow.style.display=(id==='cover'||id==='slideshow')?'none':'flex';
+    const label=id==='home'?'חזרה למסך הפתיחה':'חזרה למסך הקודם';
+    arrow.setAttribute('aria-label',label);
+    arrow.title=label;
+  }
+  if(id==='cardDetail')setTimeout(attachCardImageListener,100);
+  if(MUSIC_SCREENS.includes(id)){startAmbient();updateMusicBtn();}else{stopAmbient();}
+}
 
 function attachCardImageListener(){
   const img=document.querySelector('.detail-img');
