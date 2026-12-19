@@ -6,7 +6,6 @@
   "start_url": "/soulcollage-ira/",
   "scope": "/soulcollage-ira/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#F3EAD8",
   "theme_color": "#244F5E",
   "lang": "he",
