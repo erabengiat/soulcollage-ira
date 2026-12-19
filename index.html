@@ -650,9 +650,11 @@
   #cardDetail .note-box {margin:0 0 7px;padding:8px 9px;font-size:14px;line-height:1.36;}
   #cardDetail .del-card-btn {margin-top:3px;}
   #cardDetail .subhead {min-height:54px;}
-  #cardDetail .detail-title-group {min-width:0;text-align:center;}
+  #cardDetail .detail-title-group {flex:1;min-width:0;text-align:center;}
   #cardDetail .detail-page-label {display:block;font-size:11px;font-weight:500;line-height:1.15;color:var(--teal);}
-  #cardDetail #detailHead {font-size:clamp(15px,4.5vw,20px);font-weight:800;overflow-wrap:anywhere;line-height:1.12;}
+  #cardDetail #detailHead {font-size:clamp(15px,4.5vw,20px);font-weight:800;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.12;}
+  #cardDetail .subhead.title-wide {padding:68px 14px 2px;}
+  body.readonly #cardDetail .subhead.title-wide {padding-top:92px;}
   #cardDetail #detailCardId {position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--teal);}
   #cardDetail .detail-card-number {margin-top:auto;padding:5px 14px 8px;text-align:right;font-size:12px;color:var(--teal);}
   #cardDetail .detail > .edit-btn-inline {display:block;margin:0 0 2px auto;}
@@ -1002,8 +1004,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.3';
-const APP_VERSION_LABEL = 'גרסה 80.3 · 12/26';
+const APP_VERSION = 'v80.4';
+const APP_VERSION_LABEL = 'גרסה 80.4 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1384,6 +1386,27 @@ function openBook(id){
 }
 let currentCard=null; // {bookId,no}
 function goBackFromCard(){ showScreen((currentCard&&currentCard.from)||'books'); }
+function fitCardDetailTitle(){
+  const head=document.getElementById('detailHead');
+  const bar=head?.parentElement?.parentElement;
+  if(!bar||!head.clientWidth)return;
+  bar.classList.remove('title-wide');
+  head.style.fontSize='';
+  const base=parseFloat(getComputedStyle(head).fontSize);
+  if(head.scrollWidth<=head.clientWidth)return;
+  // Long headings may use the width below the Home arrow before shrinking.
+  if(base*head.clientWidth/head.scrollWidth<14)bar.classList.add('title-wide');
+  if(head.scrollWidth<=head.clientWidth)return;
+  let lo=1, hi=base;
+  for(let i=0;i<12;i++){
+    const mid=(lo+hi)/2;
+    head.style.fontSize=mid+'px';
+    if(head.scrollWidth<=head.clientWidth)lo=mid;else hi=mid;
+  }
+  head.style.fontSize=lo+'px';
+}
+window.addEventListener('resize',fitCardDetailTitle);
+if(document.fonts)document.fonts.ready.then(fitCardDetailTitle);
 function openCard(bookId,no,fromScreen,drawn=false){
   const b=books.find(x=>x.id===bookId);const c=b.cards.find(x=>x.no===no);
   currentCard={bookId,no,from:fromScreen||'bookCards'};
@@ -1412,6 +1435,7 @@ ${READONLY||drawn?'':`<button class="edit-btn-inline" id="editBtn" title="ערי
   }
   attachImgLoaders(document.getElementById('detailBody'));
   showScreen('cardDetail');
+  fitCardDetailTitle();
   const _eb=document.getElementById('editBtn'); if(_eb) _eb.onclick=openEdit;
   const _delb=document.getElementById('delBtn'); if(_delb) _delb.onclick=deleteCardPrompt;
   applyEditLock();
