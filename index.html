@@ -561,7 +561,18 @@
   .share-btn{font-size:17px;}
 
   /* help + guides */
-  .g-txt{font-size:18px;font-weight:600;line-height:1.7;}
+  .g-txt{font-size:18px;font-weight:600;line-height:1.7;min-width:0;flex:1;}
+  .guide-shot,.guide-demo{margin:12px 0 4px;max-width:560px;}
+  .guide-shot a,.guide-shot img,.guide-demo video{display:block;width:100%;}
+  .guide-shot img,.guide-demo video,.guide-demo img{height:auto;border-radius:9px;border:1px solid rgba(36,79,94,.2);}
+  .guide-shot figcaption,.guide-demo p{margin:4px 0 8px;font-size:14px;font-weight:400;}
+  .guide-demo summary{color:var(--teal);cursor:pointer;font-size:16px;}
+  .guide-demo .guide-share-visual{position:relative;display:block;}
+  .guide-demo img{display:block;width:100%;}
+  .guide-demo .guide-share-highlight{position:absolute;inset:43% 2% 36%;border:2px solid var(--teal);border-radius:7px;pointer-events:none;}
+  .guide-demo[open] .guide-share-highlight{animation:guide-share-pulse 1.1s ease-in-out 2;}
+  @keyframes guide-share-pulse{50%{box-shadow:0 0 0 5px rgba(36,79,94,.25);}}
+  @media(prefers-reduced-motion:reduce){.guide-demo[open] .guide-share-highlight{animation:none;}}
   .g-txt b{font-size:19px;}
   #aboutBox{font-size:18px;font-weight:600;}
   #logBox{font-size:17px;font-weight:600;}
@@ -1196,8 +1207,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.34';
-const APP_VERSION_LABEL = 'גרסה 80.34 · 12/26';
+const APP_VERSION = 'v80.35';
+const APP_VERSION_LABEL = 'גרסה 80.35 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -2894,6 +2905,113 @@ const GUIDE_ROWS=[
 ];
 const QUICK_GUIDE_KEYS=new Set(['home','slideshow','books','search','draw','card','settings']);
 
+const GUIDE_SHOTS={
+  "home": [
+    [
+      "welcome",
+      "מסך הפתיחה והכפתור ״כניסה לאוסף״",
+      "The welcome screen and Enter the collection button",
+      460,
+      925
+    ],
+    [
+      "menu",
+      "התפריט הראשי של האפליקציה",
+      "The regular app’s main menu",
+      460,
+      850
+    ]
+  ],
+  "slideshow": [
+    [
+      "slideshow",
+      "שלוש האפשרויות לסדר המצגת",
+      "The three slideshow orders",
+      460,
+      570
+    ]
+  ],
+  "books": [
+    [
+      "journals",
+      "מסך בחירת יומן",
+      "The journal selection screen",
+      900,
+      595
+    ]
+  ],
+  "search": [
+    [
+      "search",
+      "דוגמה לחיפוש לפי שם או תיאור",
+      "An example search by name or description",
+      299,
+      495
+    ]
+  ],
+  "card": [
+    [
+      "card",
+      "דף קלף לדוגמה",
+      "An example card detail page",
+      790,
+      925
+    ],
+    [
+      "symbols",
+      "רשימת הסמלים של אותו קלף",
+      "The symbol list for the same card",
+      460,
+      890
+    ]
+  ],
+  "four": [
+    [
+      "reading",
+      "מסך פתיחת קריאת ארבעה קלפים",
+      "The four-card reading start screen",
+      460,
+      590
+    ]
+  ],
+  "edit": [
+    [
+      "edit",
+      "שדות העריכה בדף קלף",
+      "The card editing fields",
+      520,
+      710
+    ]
+  ],
+  "settings": [
+    [
+      "sharing",
+      "שיתוף לקריאה בלבד: וואטסאפ, מייל או העתקה",
+      "View-only sharing: WhatsApp, email, or copy link",
+      978,
+      298
+    ]
+  ]
+};
+function guideMedia(key,en){
+  let html=(GUIDE_SHOTS[key]||[]).map(([name,he,english,w,h])=>{
+    const caption=en?english:he, title=en?'Open full-size screenshot':'פתיחת צילום מסך בגודל מלא';
+    const path='guide/'+name+'.jpg';
+    return '<figure class="guide-shot"><a href="'+path+'" target="_blank" rel="noopener" aria-label="'+title+': '+caption+'"><img src="'+path+'" alt="'+caption+'" width="'+w+'" height="'+h+'" loading="lazy" decoding="async"></a><figcaption>'+caption+'</figcaption></figure>';
+  }).join('');
+  if(key==='card'){
+    const title=en?'Play: enlarge and close a card (5 seconds)':'הדגמה: הגדלת קלף וסגירת התמונה (5 שניות)';
+    const steps=en?'Double-tap the card photo to enlarge it. Tap once to return to the same card.':'לחצו פעמיים על תמונת הקלף כדי להגדיל אותה. לחצו פעם אחת כדי לחזור לאותו קלף.';
+    html+='<details class="guide-demo"><summary>'+title+'</summary><p>'+steps+'</p><video controls playsinline muted preload="none" poster="guide/card.jpg" width="632" height="740" aria-label="'+title+'"><source src="guide/zoom-demo.mp4" type="video/mp4"></video></details>';
+  }
+  if(key==='settings'){
+    const title=en?'Highlight the two sharing buttons':'הדגשה: איפה נמצאים כפתורי השיתוף';
+    const content=en?'In Settings, choose WhatsApp or Email. The app opens your chosen service; this demonstration does not send anything.':'בהגדרות, בחרו ״שליחה בוואטסאפ״ או ״שליחה במייל״. בהדגמה הזאת לא נשלח כלום.';
+    html+='<details class="guide-demo"><summary>'+title+'</summary><p>'+content+'</p><span class="guide-share-visual"><img src="guide/sharing.jpg" alt="'+title+'" width="978" height="298" loading="lazy"><span class="guide-share-highlight" aria-hidden="true"></span></span></details>';
+  }
+  return html;
+}
+
 function showGuide(kind,language='he'){
   if(READONLY)return;
   const short=kind==='short', en=language==='en';
@@ -2902,7 +3020,7 @@ function showGuide(kind,language='he'){
   let h='<div class="detail-section-label" style="margin-bottom:10px">'+title+'</div>';
   data.forEach(row=>{
     const label=row[en?3:1], description=row[en?4:2];
-    h+='<div class="g-row">'+guideIcon(row[0])+'<div class="g-txt"><b>'+label+'</b><br>'+description+'</div></div>';
+    h+='<div class="g-row">'+guideIcon(row[0])+'<div class="g-txt"><b>'+label+'</b><br>'+description+guideMedia(row[0],en)+'</div></div>';
   });
   const box=document.getElementById('guideBox');
   box.lang=en?'en':'he';
