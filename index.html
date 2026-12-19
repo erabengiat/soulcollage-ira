@@ -984,7 +984,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
 
       <section id="shareSettings" aria-labelledby="shareSettingsTitle">
         <h3 id="shareSettingsTitle" class="detail-section-label">שיתוף לצפייה בלבד</h3>
-        <p class="note-box">מי שיקבלו את הקישור יוכלו לצפות בקלפים שפורסמו, בלי לערוך ובלי לפתוח את ההגדרות.</p>
+        <p class="note-box">הקישור פותח את ששת הכפתורים הראשיים באוסף שפורסם, בלי עריכת קלפים, הגדרות או גיבוי. קריאות חדשות אינן משנות את האוסף.</p>
         <div class="share-row">
           <a class="share-btn wa" id="viewerWhatsApp" target="_blank" rel="noopener noreferrer">שליחה בוואטסאפ</a>
           <a class="share-btn cp" id="viewerEmail">שליחה במייל</a>
@@ -1025,6 +1025,8 @@ if (!READONLY && 'serviceWorker' in navigator) {
       <div class="detail-section-label">מדריכים</div>
       <button class="btn secondary" onclick="showGuide('short')">מדריך מקוצר</button>
       <button class="btn secondary" onclick="showGuide('full')">מדריך מפורט</button>
+      <button class="btn secondary" lang="en" dir="ltr" onclick="showGuide('short','en')">Quick guide</button>
+      <button class="btn secondary" lang="en" dir="ltr" onclick="showGuide('full','en')">Full guide</button>
 
       <div class="detail-section-label" style="margin-top:22px">גיבוי</div>
       <div class="note-box" style="font-size:16px;margin-bottom:12px">
@@ -1194,8 +1196,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.33';
-const APP_VERSION_LABEL = 'גרסה 80.33 · 12/26';
+const APP_VERSION = 'v80.34';
+const APP_VERSION_LABEL = 'גרסה 80.34 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -2032,11 +2034,14 @@ function doFourDraw(){
   fourState.picks=picks;
   renderFourResult();
 }
+function readingText(value){
+  return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
 function renderFourResult(){
-  const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>השאלה:</b> ${fourState.question}</div>`:'';
+  const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>השאלה:</b> ${readingText(fourState.question)}</div>`:'';
   let cardsHtml='<div class="reading-cards">';
   fourState.picks.forEach((c,i)=>{
-    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${FOUR_POSITIONS[i]}</div><div class="rc-name">${c.name}</div></div>`;
+    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${FOUR_POSITIONS[i]}</div><div class="rc-name">${readingText(c.name)}</div></div>`;
   });
   cardsHtml+='</div>';
   document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}<button class="btn clay" onclick="saveFourReading()">שמירת הקריאה</button><button class="btn secondary" onclick="startFour()">קריאה חדשה</button>`;
@@ -2063,7 +2068,7 @@ function showPastReadings(){
     pastReadingsStore.forEach((r,idx)=>{
       const mini=r.picks.map(p=>`<div><img src="${p.img}"></div>`).join('');
       const el=document.createElement('div');el.className='reading-item';el.onclick=()=>openPastReading(idx);
-      el.innerHTML=`<div class="ri-date">${r.date}</div><div class="ri-q">${r.question||'קריאה ללא שאלה'}</div><div class="ri-mini">${mini}</div>`;
+      el.innerHTML=`<div class="ri-date">${readingText(r.date)}</div><div class="ri-q">${readingText(r.question||'קריאה ללא שאלה')}</div><div class="ri-mini">${mini}</div>`;
       g.appendChild(el);
     });
   }
@@ -2071,6 +2076,7 @@ function showPastReadings(){
 }
 function openPastReading(idx){
   const r=pastReadingsStore[idx];
+  if(!r)return;
   fourState={question:r.question,picks:r.picks};
   renderFourResult();
   // change back button target
@@ -2422,13 +2428,15 @@ const MUSIC_SRC='music/beloved.mp3';
 const MUSIC_VOL=0.55;          // full playing volume
 const FADE_IN_MS=2000;         // the slow opening the owner asked for
 const FADE_OUT_MS=1200;
-let _audio=null, _fadeTimer=null, _mOn=false;
+let _audio=null, _fadeTimer=null, _mOn=false, viewerMusicOn=true;
 
 function musicEnabled(){
+  if(READONLY)return viewerMusicOn;
   try{ return localStorage.getItem(MUSIC_KEY)!=='off'; }catch(e){ return true; }
 }
 function setMusicEnabled(on){
-  try{ localStorage.setItem(MUSIC_KEY, on?'on':'off'); }catch(e){}
+  if(READONLY)viewerMusicOn=on;
+  else try{ localStorage.setItem(MUSIC_KEY, on?'on':'off'); }catch(e){}
   if(!on){ stopAmbient(); }
   else {
     const act=document.querySelector('.screen.active');
@@ -2436,8 +2444,7 @@ function setMusicEnabled(on){
   }
   updateMusicBtn();
 }
-function toggleMusic(){
-  if(READONLY)return; setMusicEnabled(!musicEnabled()); }
+function toggleMusic(){ setMusicEnabled(!musicEnabled()); }
 
 function updateMusicBtn(){
   const on=musicEnabled();
@@ -2799,51 +2806,110 @@ function guideIcon(key){
        + it[1] + '</svg></span>';
 }
 
-const GUIDE_SHORT = [
-  ['home','פתיחה','האפליקציה נפתחת בכתובת שלה. כדי שתהיה על מסך הבית: תפריט Chrome ⋮ ← הוסף למסך הבית.'],
-  ['slideshow','מצגת הקלפים','הקלפים מתחלפים כל 3 שניות באקראי, על מסך מלא. לחיצה יוצאת.'],
-  ['books','היומנים','כל היומנים. בתוך יומן — קודם הקלפים לאורך, ואז קבוצה נפרדת של קלפים לרוחב.'],
-  ['card','לראות קלף','לחיצה אחת פותחת קלף. לחיצה כפולה על התמונה מגדילה למסך מלא.'],
-  ['edit','לערוך קלף','פתחו קלף ← האייקון שליד השם ← שנו ← שמירה.'],
-  ['four','קריאת 4 קלפים','כתבו שאלה או הכתיבו בקול ← שליפה ← לחיצה על קלף מציגה את ההערה ← שמירת הקריאה.'],
-  ['add','הוספת קלף','בחרו מקור (מצלמה / גלריה / קבצים), שם, יומן, סדרה והערה.'],
-  ['search','חיפוש קלף','לפי מילת מפתח, לפי שם, או "נוסף לאחרונה". אפשר לסנן לפי יומן וסדרה.'],
-  ['draw','שליפת קלף','שולף קלף אקראי אחד מכל האוסף.'],
-  ['settings','הגדרות','שיתוף קישור לצפייה בלבד, יצירת יומן חדש, ביטול הפעולה האחרונה, לוג פעילות וזמן שימוש.'],
-  ['home','כפתור הבית','העיגול הקטן בפינה מחזיר תמיד למסך הבית.']
+const GUIDE_ROWS=[
+  [
+    "home",
+    "פתיחה וחזרה",
+    "בדף הפתיחה לחצו על ״כניסה לאוסף״. החץ העגול בצד ימין מחזיר למסך הקודם; מהתפריט הראשי הוא מחזיר לפתיחה.",
+    "Open and go back",
+    "On the welcome screen, tap “Enter the collection.” The round arrow at the top right returns to the previous screen. From the main menu, it returns to the welcome screen."
+  ],
+  [
+    "slideshow",
+    "מצגת הקלפים",
+    "בחרו מהאחרון לראשון, מהראשון לאחרון או סדר אקראי. אפשר לסובב את הטלפון כשהסיבוב האוטומטי מופעל. לחיצה על התמונה יוצאת מהמצגת. סמל הרמקול משתיק או מחזיר את המוזיקה; אין הקראה של הקלפים.",
+    "Card slideshow",
+    "Choose newest first, oldest first, or random order. The display can rotate if auto-rotate is on. Tap the image to leave the slideshow. The speaker button toggles the music; cards are not read aloud."
+  ],
+  [
+    "books",
+    "היומנים",
+    "בחרו יומן, ואז קלף. קלפים לרוחב מוצגים בקבוצה נפרדת כשהיא קיימת.",
+    "Journals",
+    "Choose a journal, then a card. Landscape cards are shown in a separate group when there are any."
+  ],
+  [
+    "search",
+    "חיפוש קלף",
+    "חפשו לפי מילה בשם או בתיאור, שם, מספר קלף, או ״נוסף לאחרונה״. אפשר לסנן לפי יומן וסדרה.",
+    "Find a card",
+    "Search by keyword in the name or description, by name, by card number, or by recently added cards. You can filter by journal and suit."
+  ],
+  [
+    "draw",
+    "שליפת קלף",
+    "״שליפת קלף״ פותחת קלף אקראי. לחצו על ״שליפה נוספת״ כדי לשלוף שוב.",
+    "Draw a card",
+    "“Draw a card” opens a random card. Tap “Draw again” for another draw."
+  ],
+  [
+    "card",
+    "דף קלף ורשימת סמלים",
+    "לחיצה כפולה על התמונה מגדילה אותה; לחיצה אחת סוגרת את ההגדלה. בתיאור ארוך גוללים בתוך התיאור. מתחתיו לחצו על ״רשימת הסמלים בקלף״. לא לכל קלף יש רשימה. מספר העמוד מהיומן והתאריך מופיעים בתחתית כשיש נתונים.",
+    "Card details and symbols",
+    "Double-tap the image to enlarge it, then tap once to close it. Scroll within a long description. Tap “Card symbols” below the description. Not every card has a symbol list. The journal page number and date appear at the bottom when available."
+  ],
+  [
+    "four",
+    "קריאת 4 קלפים",
+    "אפשר לכתוב שאלה או כוונה ולשלוף ארבעה קלפים. הקישו על קלף כדי לפתוח אותו. הכתבה תלויה בדפדפן ובהרשאת מיקרופון.",
+    "Four-card reading",
+    "Enter a question or intention if you like, then draw four cards. Tap a card to open it. Dictation depends on your browser and microphone permission."
+  ],
+  [
+    "past",
+    "קריאות קודמות",
+    "לחצו על ״שמירת הקריאה״ ואז על ״קריאות קודמות״. קריאות חדשות זמינות בזמן שהעמוד פתוח; טעינה מחדש מאפסת אותן. בקישור המשותף לא מוצגות קריאות של עירא.",
+    "Past readings",
+    "Tap “Save reading,” then open “Past readings.” New readings are kept while the page is open; reloading clears them. The shared link does not show Ira’s readings."
+  ],
+  [
+    "edit",
+    "עריכת קלף",
+    "בקישור הרגיל, לחצו על העיפרון כדי לערוך שם, סדרה ותיאור, ואז על ״שמירה״. התמונה ומספר הקלף לא משתנים. אפשר גם לשנות סדרה דרך החץ ליד ״סדרה״ כשהעריכה מותרת. השינויים נשמרים בדפדפן עד לפרסום נפרד.",
+    "Edit a card",
+    "In the regular app, tap the pencil to edit the name, suit, and description, then tap “Save.” The photo and card number stay unchanged. When editing is enabled, you can also change the suit using the arrow next to it. Edits stay in that browser until published separately."
+  ],
+  [
+    "settings",
+    "הגדרות וקישור לצפייה",
+    "בתפריט הרגיל פתחו ״הגדרות״. תחת ״שיתוף לצפייה בלבד״ בחרו וואטסאפ, מייל או העתקת קישור. בקישור המשותף מופיעים ששת הכפתורים הראשיים, ללא עריכת קלפים, הגדרות, עזרה וגיבוי. בהגדרות של האפליקציה הרגילה אפשר גם ליצור יומן ולשנות את המוזיקה במצגת.",
+    "Settings and the shared link",
+    "In the regular app, open Settings. Under “Share view-only access,” choose WhatsApp, Email, or Copy link. The shared view shows the six main buttons, without card editing, Settings, Help, or Backup. In the regular app, Settings also lets you create a journal and change the slideshow music preference."
+  ],
+  [
+    "backup",
+    "עזרה וגיבוי",
+    "בתפריט הרגיל פתחו ״עזרה וגיבוי״. כאן אפשר לבחור מדריך בעברית או באנגלית, לשמור גיבוי לקובץ או לשחזר מגיבוי מתאים. אם עורכים במכשיר אחר, אל תניחו שהשינויים עברו אליו אוטומטית.",
+    "Help and backup",
+    "In the regular app, open “Help & Backup.” Choose a Hebrew or English guide, save a backup file, or restore a compatible one. Edits made in one browser do not automatically appear in another."
+  ],
+  [
+    "update",
+    "עדכון גרסה",
+    "מספר הגרסה מופיע בתחתית מסך הפתיחה והתפריט הראשי. אם מוצגת גרסה ישנה, פתחו שוב כשהמכשיר מחובר לאינטרנט.",
+    "Check your version",
+    "The version appears at the bottom of the welcome screen and main menu. If you see an older version, reopen the app while connected to the internet."
+  ]
 ];
+const QUICK_GUIDE_KEYS=new Set(['home','slideshow','books','search','draw','card','settings']);
 
-const GUIDE_FULL = [
-  ['info','מהי האפליקציה','הבית הדיגיטלי של אוסף הקולאז\'ים של עירא. כל קלף הוא יצירה, ולצידה השם וההערה שעירא כתבה. האוסף מחולק ליומנים, והמספור רציף על פני כל האוסף.'],
-  ['suit','הסדרות (Suits)','ועדה — חלקים פנימיים (ברירת מחדל).\nקהילה — אנשים אמיתיים.\nבני לוויה — בעלי חיים.\nמועצה - ארכיטיפים — דמויות מנחות.\nאפשר גם לכתוב שם סדרה משלכם.'],
-  ['slideshow','מצגת הקלפים','מסך מלא, מסגרת שחורה, החלפה כל 3 שניות בסדר אקראי. כל קלף מוצג בשלמותו בלי חיתוך. לחיצה יוצאת.'],
-  ['books','היומנים','כל יומן מציג כריכה, שם ומספר קלפים. בתוך יומן הקלפים גדולים — כשלושה במסך. קודם הקלפים לאורך, ואז "קלפים לרוחב" בקבוצה נפרדת, כדי שייראו בשלמותם.'],
-  ['card','תצוגת קלף','תמונה, שם, יומן, בורר סדרה (ניתן לשינוי במקום), וההערה המלאה. לחיצה כפולה על התמונה — מסך מלא.'],
-  ['edit','עריכת קלף','האייקון שליד שם הקלף פותח עריכה: תמונה, שם, יומן, סדרה והערה.'],
-  ['draw','שליפת קלף','שולף קלף אקראי מכל האוסף. "שליפה נוספת" שולף אחר.'],
-  ['four','קריאת 4 קלפים','שאלה (בכתיבה או בהכתבה קולית) ← 4 קלפים בעמדות: מי אני / מה המצב / מה עוזר לי / לאן אני הולכת. לחיצה על קלף מציגה את ההערה. ניתן לשמור.'],
-  ['past','קריאות קודמות','כל הקריאות ששמרתם, עם תאריך, שאלה ותמונות. לחיצה פותחת קריאה מלאה.'],
-  ['add','הוספת קלף','מקור: מצלמה (לצלם קולאז\' חדש), גלריה, או קבצים (כולל Google Photos ו-Drive). אחר כך: שם, יומן (או יצירת יומן חדש), סדרה והערה.'],
-  ['search','חיפוש קלף','שלושה מצבים: מילת מפתח (שם + הערה), שם הקלף בלבד, או נוסף לאחרונה. סינון נוסף לפי יומן וסדרה. התוצאות מתעדכנות תוך כדי הקלדה.'],
-  ['settings','הגדרות','שיתוף קישור לצפייה בלבד במייל או בוואטסאפ · הוספת יומן חדש · ביטול הפעולה האחרונה · לוג פעילות וזמן שימוש.'],
-  ['backup','גיבוי ושחזור','שמירת גיבוי יוצרת קובץ עם כל מה שהוספתם באפליקציה. שחזור טוען אותו בחזרה. מומלץ לגבות מדי פעם.'],
-  ['update','עדכונים','האפליקציה מתעדכנת אוטומטית. אם מוצגת גרסה ישנה — סגרו לגמרי ופתחו מחדש.']
-];
-
-function showGuide(kind){
-  const data = (kind==='short') ? GUIDE_SHORT : GUIDE_FULL;
-  const title = (kind==='short') ? 'מדריך מקוצר' : 'מדריך מפורט';
-  let h = '<div class="detail-section-label" style="margin-bottom:10px">'+title+'</div>';
-  data.forEach(function(row){
-    h += '<div class="g-row">'
-       +   guideIcon(row[0])
-       +   '<div class="g-txt"><b>'+row[1]+'</b><br>'+row[2].replace(/\n/g,'<br>')+'</div>'
-       + '</div>';
+function showGuide(kind,language='he'){
+  if(READONLY)return;
+  const short=kind==='short', en=language==='en';
+  const data=short?GUIDE_ROWS.filter(row=>QUICK_GUIDE_KEYS.has(row[0])):GUIDE_ROWS;
+  const title=en?(short?'Quick guide':'Full guide'):(short?'מדריך מקוצר':'מדריך מפורט');
+  let h='<div class="detail-section-label" style="margin-bottom:10px">'+title+'</div>';
+  data.forEach(row=>{
+    const label=row[en?3:1], description=row[en?4:2];
+    h+='<div class="g-row">'+guideIcon(row[0])+'<div class="g-txt"><b>'+label+'</b><br>'+description+'</div></div>';
   });
-  const box = document.getElementById('guideBox');
-  box.innerHTML = h;
-  box.style.display = 'block';
-  box.scrollIntoView({behavior:'smooth', block:'start'});
+  const box=document.getElementById('guideBox');
+  box.lang=en?'en':'he';
+  box.dir=en?'ltr':'rtl';
+  box.innerHTML=h;
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function collectBackup(){
@@ -2930,11 +2996,11 @@ function importBackup(ev){
 
 
 /* ================= READ-ONLY (viewer) MODE ================= */
-const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','cardSymbols','search','thumbs','slideMenu','slideshow']);
+const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','cardSymbols','search','thumbs','slideMenu','slideshow','fourReading','pastReadings']);
 function applyReadOnly(){
   if(!READONLY)return;
   document.body.classList.add('readonly');
-  document.querySelectorAll('#home .g-read,#home .bottom-row,#home [onclick="drawOne()"],#home [onclick="showAddCard()"],#installBar').forEach(e=>e.remove());
+  document.querySelectorAll('#home .bottom-row,#home [onclick="showAddCard()"],#installBar').forEach(e=>e.remove());
   document.querySelectorAll('.screen').forEach(e=>{if(!VIEWER_SCREENS.has(e.id))e.remove();});
   document.querySelectorAll('#home .group-row').forEach(row=>{
     if(row.childElementCount===1){
