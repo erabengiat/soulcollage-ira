@@ -709,6 +709,20 @@
   #cardEdit .edit-card-id{text-align:right;margin:5px 0 12px;font-size:16px;color:var(--teal);}
   #cardEdit .add-preview{object-fit:contain;max-height:30dvh;}
   #cardDetail .fld-note-label {margin-top:4px;}
+  #cardDetail .detail-note-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:1px;}
+  #cardDetail .detail-note-header button{min-height:36px;border:1px solid var(--teal);border-radius:8px;background:transparent;color:var(--teal);font:inherit;font-size:15px;padding:3px 8px;cursor:pointer;}
+  #cardSymbols .subhead{justify-content:center;padding-inline:76px;text-align:center;min-height:54px;}
+  #cardSymbols .subhead h2{min-width:0;overflow-wrap:anywhere;}
+  #cardSymbols .symbol-body{width:100%;max-width:430px;margin-inline:auto;padding:8px 14px 26px;}
+  #cardSymbols .symbol-photo{display:block;width:auto;height:auto;max-width:100%;max-height:46dvh;object-fit:contain;margin:0 auto 14px;}
+  #cardSymbols .symbol-photo[hidden]{display:none;}
+  #cardSymbols .symbol-heading{margin:4px 0 6px;font-size:21px;color:var(--teal);}
+  #cardSymbols .symbol-context{margin:0 0 10px;font-size:14px;color:var(--teal);}
+  #cardSymbols .symbol-list{display:grid;gap:9px;list-style:none;padding:0;margin:0;}
+  #cardSymbols .symbol-list li{border:1px solid rgba(36,79,94,.15);border-radius:9px;padding:10px 12px;background:rgba(255,255,255,.55);}
+  #cardSymbols .symbol-list strong{display:block;color:var(--teal);margin-bottom:3px;font-size:17px;}
+  #cardSymbols .symbol-list p{margin:0;font-size:16px;line-height:1.5;}
+  #cardSymbols .symbol-basis{display:block;margin-top:5px;color:var(--teal);font-size:13px;}
   #cardDetail .note-box {margin-bottom:4px;padding:6px 9px;}
 </style>
   <meta name="theme-color" content="#244F5E">
@@ -825,6 +839,16 @@ if (!READONLY && 'serviceWorker' in navigator) {
     <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div></div>
     <div class="detail" id="detailBody"></div>
     <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi><span id="detailCardPage" title="מספר עמוד בלופה" hidden><bdi id="detailCardPageValue" dir="ltr"></bdi></span><span id="detailCardDate" hidden><bdi dir="ltr"><time id="detailCardDateValue"></time></bdi></span></footer>
+  </div>
+  <!-- SYMBOLS FOR THE CURRENT CARD -->
+  <div class="screen" id="cardSymbols">
+    <div class="subhead"><h2 id="symbolsCardTitle"></h2></div>
+    <div class="symbol-body">
+      <img class="symbol-photo" id="symbolsCardImage" alt="" hidden>
+      <h3 class="symbol-heading" id="symbolsHeading">רשימת הסמלים בקלף</h3>
+      <p class="symbol-context" id="symbolsStatus" role="status"></p>
+      <ul class="symbol-list" id="symbolsList" aria-labelledby="symbolsHeading"></ul>
+    </div>
   </div>
   <!-- CARD EDIT -->
   <div class="screen" id="cardEdit">
@@ -1172,8 +1196,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.24';
-const APP_VERSION_LABEL = 'גרסה 80.24 · 12/26';
+const APP_VERSION = 'v80.25';
+const APP_VERSION_LABEL = 'גרסה 80.25 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1678,7 +1702,7 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
       ${READONLY||!live?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<div class="detail-suit-picker" id="detailSuitPicker"><button id="detailSuit" type="button" aria-controls="detailSuitChoices" aria-expanded="false"><span id="detailSuitValue"></span><span class="suit-chevron" aria-hidden="true"></span></button><div id="detailSuitChoices" role="group" aria-label="בחירת סדרה" hidden></div></div>'}
       ${READONLY||!live?'':`<button id="cardEditPencil" type="button" onclick="openEdit()" aria-label="עריכת קלף" title="עריכת קלף" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
     </div>
-    <div class="fld-label fld-note-label">תיאור הקלף:</div>
+    <div class="detail-note-header"><div class="fld-label fld-note-label">תיאור הקלף:</div><button id="openCardSymbols" type="button">רשימת הסמלים בקלף</button></div>
     ${noteHtml}
     ${READONLY||drawn||!live||position?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}
     ${drawn?'<button class="btn secondary" style="margin-top:6px" onclick="drawOne()">שליפה נוספת</button>':''}`;
@@ -1687,6 +1711,7 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   showOriginalCardDate(c.no);
   showLupaPage(b?.id,c.no);
   document.getElementById('detailNote').textContent=c.note||'אין עדיין הערה לקלף זה';
+  document.getElementById('openCardSymbols').onclick=()=>showCardSymbols(c);
   if(position)document.getElementById('detailPosition').textContent=position;
   renderDetailSuit(c);
   const detailImg=document.querySelector('#detailBody .detail-img');
@@ -1698,6 +1723,153 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   showScreen('cardDetail');
   const _delb=document.getElementById('delBtn'); if(_delb) _delb.onclick=deleteCardPrompt;
   applyEditLock();
+}
+
+/* Card-specific symbol screen; based on reviewed analyses and text-grounded drafts. */
+let cardSymbolsIndex, cardVisualSymbolsIndex;
+let symbolScreenGeneration=0;
+const SYMBOL_ROOT=new URL('symbols/',location.href);
+function loadCardSymbolsIndex(){
+  return cardSymbolsIndex??=fetch(new URL('index.json',SYMBOL_ROOT)).then(r=>r.ok?r.json():{}).catch(()=>({}));
+}
+function loadCardVisualSymbolsIndex(){
+  return cardVisualSymbolsIndex??=fetch(new URL('visual-index.json',SYMBOL_ROOT)).then(r=>r.ok?r.json():{}).catch(()=>({}));
+}
+const SYMBOL_TEXT_RULES=[
+  ['עץ הזית','עץ הזית|זית|הזית','שורשיות, יציבות או תחושת מחסה וברכה.'],
+  ['אבן הריחיים','אבן הריחיים|ריחיים','מלאכת יומיום שמחברת לאדמה ולשפע שיש במה שכבר קיים.'],
+  ['השמש','שמש|השמש','מקור אור וחום. בהתאם לתיאור, היא עשויה לרמוז להתחדשות, לנראות או לחיוניות.'],
+  ['הים','ים|הים|חוף|גלים|הגלים|גלי הים','המרחב הפתוח ותנועת הגלים יכולים לייצג חופש, עומק רגשי או שינוי.'],
+  ['הירח','ירח|הירח','תנועה במחזורים ואור שעדיין נוכח בחושך.'],
+  ['השחר','שחר|השחר|זריחה|הזריחה','רגע של התחלה והתעוררות, לפני שהיום מקבל את צורתו.'],
+  ['השקיעה','שקיעה|השקיעה','רגע של מעבר, סיום או התרככות של האור.'],
+  ['האש והגחלת','אש|האש|להבה|הלהבה|גחלת|הגחלת|גחלים|הגחלים|אח','האש יכולה לחמם, להגן או לשנות. גחלת מדגישה מה שממשיך לבעור בשקט.'],
+  ['האור','אור|האור|להאיר|מואר|מוארת','מה שנעשה גלוי או מקבל מקום. האור עשוי להדגיש גם תקווה, חום ובהירות.'],
+  ['החושך והצל','חושך|החושך|צל|הצל|צללים|הצללים','מה שנשאר נסתר. לפעמים הצל מבטא פחד, ולפעמים פרטיות ומקום לנוח.'],
+  ['הבית','בית|הבית|ביתי|ביתה','השייכות וההגנה שהמרחב הביתי יכול להעניק, או הצורך לבנות אותן.'],
+  ['הסף והדלת','סף|הסף|דלת|הדלת|דלתות|שער|השער','נקודת מעבר בין מקום מוכר לבין מה שמתחיל להיפתח.'],
+  ['החלון','חלון|החלון|חלונות','מבט אל מה שמחוץ למרחב המוגן, ודרך להכניס אור בלי לוותר על הגבול.'],
+  ['היער','יער|היער','מרחב של מסתורין, מקלט או מפגש עם מה שאיננו מבוית.'],
+  ['העץ והשורשים','עץ|העץ|עצים|שורש|שורשים','הקשר בין הקרקע לבין הצמיחה, או בין סיפור חיים להמשכיות.'],
+  ['הפרפר','פרפר|הפרפר|פרפרים','שינוי צורה ותנועה בין שלבי חיים; לעיתים גם דימוי לנשמה.'],
+  ['הצב','צב|הצב','קצב משלו, עומק והגנה שמגיעה ממקום שאפשר לשאת איתנו.'],
+  ['הינשוף','ינשוף|הינשוף','ראייה שאינה תלויה באור מלא, ומתוכה חוכמה או תשומת לב למה שנחבא.'],
+  ['החמור','חמור|החמור','התמדה, סבלנות וכוח שקט במעשים הפשוטים.'],
+  ['הציפור והכנפיים','ציפור|הציפור|ציפורים|כנף|כנפיים','האפשרות להתרומם, להתרחק או לראות את המצב מזווית אחרת.'],
+  ['החסידה והקן','חסידה|החסידה|קן|הקן|ביצים','המקום שנבנה כדי להחזיק חיים פגיעים, והמעבר מחסות לעצמאות.'],
+  ['הנחש','נחש|הנחש','שינוי והשלה, או מפגש המחייב תשומת לב וגבולות.'],
+  ['השועלה','שועל|השועל|שועלה|השועלה','ערנות, גמישות ויכולת להיות גם שקטה וגם נחושה.'],
+  ['הסוס','סוס|הסוס|סוסה|הסוסה','תנופה, חופש או כוח שניתן לפגוש בלי לוותר על הקשר.'],
+  ['הפיל','פיל|הפיל|פילים','כוח שנוכחותו מורגשת, ולעיתים זיכרון, יציבות או הגנה.'],
+  ['הצבייה והאיילה','צבי|הצבי|צבייה|איילה|אילה','עדינות ודריכות שמתקיימות לצד תנועה עצמאית.'],
+  ['העורב','עורב|העורב|עורבים','תשומת לב למעברים ולדברים שעדיין לא מקבלים שם ברור.'],
+  ['הכוכבים','כוכב|הכוכב|כוכבים|הכוכבים','נקודות אור שנותנות כיוון כשהדרך כולה עדיין אינה גלויה.'],
+  ['תיבה ומפתח','תיבה|התיבה|מפתח|המפתח|מנעול','מה שנשמר בפנים והבחירה האם, מתי ולמי לפתוח.'],
+  ['המראה','מראה|המראה','אפשרות לראות את עצמי מחדש או להתבונן במה שנשקף מהדמות.'],
+  ['הצעיף','צעיף|הצעיף|רעלה|הרעלה','הבחירה מה לכסות ומה לגלות, וכמה נוכחות לתת למבט מבחוץ.'],
+  ['המחצלת','מחצלת|המחצלת','סימון מקום מוגן שאפשר להתיישב בו ולהתכנס.'],
+  ['המטאטא','מטאטא|המטאטא|מטאטאת','מלאכה של פינוי, שעשויה להכין מקום לשלב הבא.'],
+  ['הידיים','ידיים|הידיים|כפות הידיים','דרך לתת, לקבל, ליצור או להגן. הפעולה במילים נותנת לידיים את משמעותן.'],
+  ['עיניים ומבט','עין|העין|עיניים|העיניים|מבט','האופן שבו אני רואה, בוחרת להיראות או מבחינה במה שהסתתר.'],
+  ['הילדה או הילד','ילדה|הילדה|ילד|הילד|תינוק|תינוקת','פגיעות וסקרנות, או חלק שמבקש שיראו אותו וישמרו עליו.'],
+  ['המים','מים|המים|נהר|הנהר|נחל|הנחל','זרימה ומעברים. המים עשויים לרמוז לרגש, לתנועה או להזנה.'],
+  ['האדמה','אדמה|האדמה|קרקע|הקרקע','עוגן מוחשי, מקום לצמוח ממנו או לחזור אליו.'],
+  ['האבן','אבן|האבן|אבנים|האבנים|סלע|הסלע','יציבות והחזקה לאורך זמן; לפעמים גם כובד או קשיחות.'],
+  ['שביל ודרך','שביל|השביל|דרך|הדרך|צעדים','התקדמות בקצב אישי והבחירה בצעד הבא.'],
+  ['ההר','הר|ההר|הרים|ההרים','מה שמציב אתגר, או מקום גבוה שממנו אפשר לראות תמונה רחבה יותר.'],
+  ['הגשר','גשר|הגשר','קשר בין שני מרחבים או מעבר בין שני שלבים.'],
+  ['המדרגות','מדרגות|המדרגות|סולם|הסולם','תנועה בשלבים. כל שלב משנה מעט את נקודת המבט.'],
+  ['הגלגל והמעגל','מעגל|המעגל|עיגול|גלגל','מחזוריות, שייכות או גבול שמחזיק בתוכו מרחב.'],
+  ['הפרח והניצן','פרח|הפרח|פרחים|ניצן|ניצנים|פריחה','מה שמבשיל ונפתח כשהתנאים מתאימים, בזמן שלו.'],
+  ['הלוטוס','לוטוס|הלוטוס','פריחה שצומחת מתוך עומק, ומשלבת יופי עם שורשיו של התהליך.'],
+  ['הזרעים','זרע|הזרע|זרעים|הזרעים','אפשרות קטנה שיכולה לצמוח או לעבור הלאה.'],
+  ['הרוח','רוח|הרוח|רוחות','כוח שלא תמיד רואים, אבל אפשר לזהות לפי מה שהוא מניע.'],
+  ['המדבר','מדבר|המדבר|דיונה|דיונות','מרחב חשוף שבו המעט בולט, ואפשר לפגוש שקט, מרחק או בדידות.'],
+  ['העננים','ענן|הענן|עננים|העננים','צורות משתנות בין הסתרה לגילוי, מחשבה חולפת או אפשרות לשינוי.'],
+  ['הקן והביצה','קן|הקן|ביצה|הביצה','משהו שעדיין מתהווה וזקוק למקום בטוח לפני שייצא החוצה.'],
+  ['הנוצה','נוצה|הנוצה|נוצות|הנוצות','קלילות, עקבה של תנועה, או מה שנשאר ממפגש חולף.'],
+  ['הלב','לב|הלב|לבי|לבבות','המקום שהטקסט מייחס לו אהבה, כאב, זיכרון או פתיחות.'],
+  ['החיבוק','חיבוק|החיבוק|מתחבקת|מחבקת','קשר מורגש בגוף, ותנועה של קבלה או התקרבות.'],
+  ['הבגד והפרווה','בגד|הבגד|פרווה|הפרווה|שמלה|השמלה','המעטפת יכולה להגן, לרכך או לומר משהו על האופן שבו הדמות בוחרת להופיע.'],
+  ['הקול והמוזיקה','קול|הקול|מוזיקה|המוזיקה|כינור|הכינור|שיר|שירה','ביטוי שאפשר לחוש גם בלי להסביר אותו. צליל עשוי ללוות, להגן או לבקש להישמע.'],
+  ['הנר','נר|הנר|נרות|הנרות','נקודת אור שאפשר לשמור עליה, לעיתים אף כסימן של זיכרון או התכוונות.'],
+  ['הקשת','קשת|הקשת|חצים|חיצים','בקלף שמדבר על כיוון או מטרה, הקשת יכולה לרמוז למתח בין מיקוד לשחרור.'],
+  ['החוט','חוט|החוט|חוטים|חבלים','קשר בין חלקים. הוא יכול לחבר בעדינות, או לסמן מה שמחזיק חזק מדי.'],
+  ['הסירה','סירה|הסירה|ספינה|הספינה','דרך לנוע בתוך מרחב משתנה בלי צורך לשלוט בכל מה שמתרחש.'],
+  ['הגוף והריקוד','ריקוד|הריקוד|רוקדת','דרך לתת לרגש או לחופש צורה בגוף.'],
+  ['הקן והבית הפנימי','מחסה|מסתור|מקלט','מקום שמאפשר לעצור, להרגיש מוגנת ולהחליט מה לעשות הלאה.']
+].map(([name,forms,meaning])=>({name,meaning,pattern:new RegExp('(?:^|[^א-ת])(?:[והבכלמש]{0,2})(?:'+forms+')(?![א-ת])','u')}));
+function candidatesFromCardText(card){
+  const clean=s=>String(s||'').normalize('NFC').replace(/[\u0591-\u05c7]/g,'').replace(/\s+/g,' ').trim();
+  const name=clean(card.name), note=clean(card.note);
+  const sentences=note.split(/(?<=[.!?…;])\s+/u).filter(Boolean);
+  const results=[];
+  for(const rule of SYMBOL_TEXT_RULES){
+    const basis=sentences.find(line=>rule.pattern.test(line));
+    const inTitle=rule.pattern.test(name);
+    if(!basis&&!inTitle)continue;
+    results.push({name:rule.name,meaning:rule.meaning,basis:basis||name,rank:(inTitle?2:0)+(basis?1:0)});
+  }
+  return results.sort((a,b)=>b.rank-a.rank).slice(0,6);
+}
+function paintSymbolRows(items){
+  const list=document.getElementById('symbolsList');
+  list.replaceChildren();
+  for(const item of items){
+    const li=document.createElement('li'),label=document.createElement('strong'),p=document.createElement('p');
+    label.textContent=item.name;p.textContent=item.meaning;
+    li.append(label,p);
+    if(item.basis){
+      const tag=document.createElement('small');tag.className='symbol-basis';
+      const quote=item.basis.length>165?item.basis.slice(0,162)+'…':item.basis;
+      tag.textContent='מתוך הקלף: ״'+quote+'״';li.append(tag);
+    }
+    list.append(li);
+  }
+}
+function showCardSymbols(card){
+  const generation=++symbolScreenGeneration;
+  const title=document.getElementById('symbolsCardTitle');
+  const photo=document.getElementById('symbolsCardImage');
+  const status=document.getElementById('symbolsStatus');
+  title.textContent=card.name||'הקלף';
+  const img=document.querySelector('#detailBody .detail-img');
+  const source=img?.currentSrc||card.img;
+  photo.hidden=!source;
+  if(source){photo.src=source;photo.alt='תמונת קלף: '+(card.name||'');}
+  else{photo.removeAttribute('src');photo.alt='';}
+  status.textContent='טוענת את הרשימה…';
+  paintSymbolRows([]);
+  showScreen('cardSymbols');
+  Promise.all([loadCardSymbolsIndex(),loadCardVisualSymbolsIndex()]).then(([index,visual])=>{
+    if(generation!==symbolScreenGeneration||!document.getElementById('cardSymbols').classList.contains('active'))return;
+    const curated=!card.img?.startsWith('data:')&&Object.hasOwn(index,String(card.no))?index[String(card.no)]:null;
+    if(Array.isArray(curated)&&curated.length){
+      status.textContent='קריאה של הדימויים בקלף בהקשר לתיאור שלו.';
+      paintSymbolRows(curated.map(([name,meaning])=>({name,meaning})));
+      return;
+    }
+    const draft=candidatesFromCardText(card);
+    const suggested=(!card.img?.startsWith('data:')&&Object.hasOwn(visual,String(card.no))&&Array.isArray(visual[String(card.no)]))?visual[String(card.no)]:[];
+    if(suggested.length){
+      const grounded=[];
+      for(const label of suggested){
+        const rule=SYMBOL_TEXT_RULES.find(r=>r.name===label);
+        if(!rule)continue;
+        const existing=draft.find(i=>i.name===label);
+        if(existing){grounded.push(existing);continue;}
+        grounded.push({name:label,meaning:rule.meaning,basis:''});
+      }
+      for(const item of draft){if(!grounded.some(x=>x.name===item.name))grounded.push(item);}
+      if(grounded.length){
+        status.textContent='קריאה ראשונית לפי זיהוי אוטומטי בתמונה והטקסט של הקלף. הזיהוי עשוי לטעות.';
+        paintSymbolRows(grounded.slice(0,6));
+        return;
+      }
+    }
+    status.textContent=draft.length?'קריאה ראשונית מתוך שם הקלף והתיאור שלו. היא אינה ניתוח של התמונה.':'עדיין אין לקלף הזה רשימת סמלים בדוקה.';
+    paintSymbolRows(draft);
+  });
 }
 
 function setDetailSuitExpanded(open,restoreFocus=false){
@@ -2882,7 +3054,7 @@ function importBackup(ev){
 
 
 /* ================= READ-ONLY (viewer) MODE ================= */
-const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','search','thumbs','slideMenu','slideshow']);
+const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','cardSymbols','search','thumbs','slideMenu','slideshow']);
 function applyReadOnly(){
   if(!READONLY)return;
   document.body.classList.add('readonly');
