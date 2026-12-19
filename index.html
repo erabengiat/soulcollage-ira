@@ -1002,8 +1002,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.2';
-const APP_VERSION_LABEL = 'גרסה 80.2 · 12/26';
+const APP_VERSION = 'v80.3';
+const APP_VERSION_LABEL = 'גרסה 80.3 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1384,20 +1384,21 @@ function openBook(id){
 }
 let currentCard=null; // {bookId,no}
 function goBackFromCard(){ showScreen((currentCard&&currentCard.from)||'books'); }
-function openCard(bookId,no,fromScreen){
+function openCard(bookId,no,fromScreen,drawn=false){
   const b=books.find(x=>x.id===bookId);const c=b.cards.find(x=>x.no===no);
   currentCard={bookId,no,from:fromScreen||'bookCards'};
   const noteHtml=c.note?`<div class="note-box">${c.note}</div>`:`<div class="note-box note-empty">אין עדיין הערה לקלף זה</div>`;
   const imgHtml=c.img?`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
-${READONLY?'':`<button class="edit-btn-inline" id="editBtn" title="עריכה"><svg viewBox="0 0 24 24" fill="none" stroke="#C0673B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
+${READONLY||drawn?'':`<button class="edit-btn-inline" id="editBtn" title="עריכה"><svg viewBox="0 0 24 24" fill="none" stroke="#C0673B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}
     <div class="fld detail-meta-line">
       <span class="fld-label">סדרה:</span>
       ${READONLY?'<span class="fld-suit-txt" id="detailCardSuit"></span>':'<select class="suit-select" id="detailSuit" aria-label="סדרה"></select>'}
     </div>
     <div class="fld-label fld-note-label">תיאור הקלף:</div>
     ${noteHtml}
-    ${READONLY?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}`;
+    ${READONLY||drawn?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}
+    ${drawn?'<button class="btn secondary" style="margin-top:16px" onclick="drawOne()">שליפה נוספת</button>':''}`;
   document.getElementById('detailHead').textContent=c.name||'—';
   document.getElementById('detailCardNumber').textContent=b.id+'-'+c.no;
   renderDetailSuit(c);
@@ -1523,10 +1524,7 @@ function saveEdit(){
 function drawOne(){
   const pool=allCardsWithImg();if(!pool.length){tap('אין קלפים לשליפה');return;}
   const c=pool[Math.floor(Math.random()*pool.length)];
-  const noteHtml=c.note?`<div class="note-box" style="text-align:right">${c.note}</div>`:`<div class="note-box note-empty">אין הערה</div>`;
-  document.getElementById('singleBody').innerHTML=`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer"><div class="detail-name">${c.name}</div><div class="detail-meta">${c.bookId}- ${c.no}</div>${noteHtml}<button class="btn secondary" style="margin-top:16px" onclick="drawOne()">שליפה נוספת</button>`;
-  attachImgLoaders(document.getElementById('singleBody'));
-  showScreen('singleDraw');
+  openCard(c.bookId,c.no,'home',true);
 }
 
 /* ---- FOUR CARD READING ---- */
