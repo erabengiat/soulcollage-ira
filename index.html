@@ -664,7 +664,7 @@
   }
   #cardDetail .detail {padding-top:17px;}
   #cardDetail .detail-img {margin-bottom:17px;}
-  #cardDetail #detailSuit {font-weight:400;}
+  #cardDetail #detailSuit {font-weight:400;border:0;background-color:transparent;appearance:auto;}
   #cardDetail .fld-note-label {margin-top:11px;}
 </style>
   <meta name="theme-color" content="#244F5E">
@@ -1004,8 +1004,8 @@ if ('serviceWorker' in navigator) {
 let DATA = {books:[], cards:[]};
 let RAW_DATA = null;   // data.json exactly as fetched, before anything is layered on it
 
-const APP_VERSION = 'v80.4';
-const APP_VERSION_LABEL = 'גרסה 80.4 · 12/26';
+const APP_VERSION = 'v80.5';
+const APP_VERSION_LABEL = 'גרסה 80.5 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
