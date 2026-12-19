@@ -238,9 +238,10 @@
   .footer{text-align:center;padding:0 0 16px;font-size:13px;color:var(--teal);opacity:.5;}
   #homeFab{position:fixed;bottom:18px;inset-inline-start:18px;width:31px;height:31px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:150;}
   #homeFab svg{width:14px;height:14px;}
-  #bigView{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:#000;z-index:99999;align-items:center;justify-content:center;padding:8px;cursor:pointer;}
+  #bigView{display:none;position:fixed;inset:0;background:#000;z-index:99999;align-items:center;justify-content:center;padding:8px;cursor:pointer;touch-action:manipulation;}
+  #cardDetail .detail-img {touch-action:manipulation;}
   #bigView.show{display:flex;}
-  #bigImg{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);width:auto;height:auto;display:block;margin:auto;}
+  #bigImg{max-width:100%;max-height:calc(100dvh - 16px);object-fit:contain;width:auto;height:auto;display:block;margin:auto;}
   body.readonly .edit-btn-inline{display:none !important;}
   body.readonly #roBanner{position:fixed;top:0;left:0;right:0;background:var(--teal);color:var(--cream);
     font-family:'Varela Round',sans-serif;font-size:14px;text-align:center;padding:5px 8px;z-index:400;letter-spacing:.02em;}
@@ -1154,9 +1155,9 @@ const ORIGINAL_CARD_DATES = Object.freeze({
   1553:-20261218,1554:-20261218,1555:-20261218,1556:-20261219,1557:-20261219
 });
 /* Printed Lupa page numbers, verified against the original journal's rendered spreads. */
-const LUPA_PAGES = Object.freeze({14:Object.freeze({"1460":28,"1461":2,"1462":5,"1463":4,"1464":29,"1465":6,"1466":31,"1467":30,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":32,"1475":33,"1476":34,"1477":35,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":26})});
-const APP_VERSION = 'v80.16';
-const APP_VERSION_LABEL = 'גרסה 80.16 · 12/26';
+const LUPA_PAGES = Object.freeze({14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})});
+const APP_VERSION = 'v80.17';
+const APP_VERSION_LABEL = 'גרסה 80.17 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1612,7 +1613,7 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   if(!c)return;
   currentCard=live?{bookId,no,from:fromScreen||'bookCards',drawn,position}:null;
   const noteHtml='<div class="note-box'+(c.note?'':' note-empty')+'" id="detailNote" role="region" aria-label="תיאור הקלף" tabindex="0"></div>';
-  const imgHtml=c.img?`<img class="detail-img" src="${c.img}" ondblclick="openBig('${c.img}')" style="cursor:pointer">`:'';
+  const imgHtml=c.img?`<img class="detail-img" src="${c.img}" tabindex="0" role="button" aria-label="הגדלת תמונת הקלף" style="cursor:zoom-in">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
     ${position?'<div class="detail-meta" id="detailPosition"></div>':''}
     <div class="fld detail-meta-line">
@@ -1631,7 +1632,10 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   if(position)document.getElementById('detailPosition').textContent=position;
   renderDetailSuit(c);
   const detailImg=document.querySelector('#detailBody .detail-img');
-  if(detailImg)detailImg.addEventListener('load',fitCardDetailPage,{once:true});
+  if(detailImg){
+    detailImg.addEventListener('load',fitCardDetailPage,{once:true});
+    bindCardZoom(detailImg);
+  }
   attachImgLoaders(document.getElementById('detailBody'));
   showScreen('cardDetail');
   const _delb=document.getElementById('delBtn'); if(_delb) _delb.onclick=deleteCardPrompt;
@@ -2323,7 +2327,20 @@ function setSpeed(s){ slideDelay=SLIDE_SPEEDS[s]; if(slidePlaying) startSlidesho
 
 
 
-/* ---- FULLSCREEN CARD VIEW: one tap opens, one tap closes ---- */
+/* ---- Card photo: double-tap to open a separate overlay; tap once to close. ---- */
+function bindCardZoom(photo){
+  let last=null;
+  photo.addEventListener('click',()=>{
+    const now=performance.now();
+    if(last!==null&&now-last<=450){last=null;openBig(photo.currentSrc||photo.src);}
+    else last=now;
+  });
+  photo.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){
+      event.preventDefault();last=null;openBig(photo.currentSrc||photo.src);
+    }
+  });
+}
 function openBig(src){
   var v=document.getElementById('bigView'), im=document.getElementById('bigImg');
   if(!v||!im||!src) return;
@@ -2333,7 +2350,13 @@ function openBig(src){
 function closeBig(){
   var v=document.getElementById('bigView');
   if(v) v.classList.remove('show');
+  document.getElementById('detailBody')?.classList.remove('fullscreen');
 }
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.getElementById('bigView')?.classList.contains('show')){
+    event.preventDefault();closeBig();
+  }
+});
 
 
 function forceGrid(el){
@@ -2817,29 +2840,10 @@ function showScreen(id,track=true){
   }
   if(id==='cardDetail'){
     requestAnimationFrame(fitCardDetailPage);
-    setTimeout(attachCardImageListener,100);
   }
   if(MUSIC_SCREENS.includes(id)){startAmbient();updateMusicBtn();}else{stopAmbient();}
 }
 
-function attachCardImageListener(){
-  const img=document.querySelector('.detail-img');
-  if(img){
-    img.onclick=()=>{
-      const detail=document.getElementById('detailBody');
-      detail.classList.toggle('fullscreen');
-    };
-  }
-  // Add keyboard support (Escape to close fullscreen)
-  document.onkeydown=(e)=>{
-    if(e.key==='Escape'){
-      const detail=document.getElementById('detailBody');
-      if(detail && detail.classList.contains('fullscreen')){
-        detail.classList.remove('fullscreen');
-      }
-    }
-  };
-}
 function tap(name){const t=document.getElementById('toast');t.textContent=name;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),1800);}
 function _bind(id, handler){ const el=document.getElementById(id); if(el) el.onclick=handler; }
 _bind('editBack', ()=>showScreen('cardDetail'));
