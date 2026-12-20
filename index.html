@@ -768,9 +768,9 @@
   #cardSymbols .symbol-list p{margin:0;font-size:16px;line-height:1.5;color:#000;}
   #cardDetail .note-box {margin-bottom:4px;padding:6px 9px;}
   #cover{position:relative;}
-  .language-choice{position:absolute;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:52;white-space:nowrap;}
-  .language-choice button{font:inherit;font-size:14px;color:var(--teal);background:var(--cream);border:1px solid var(--teal);border-radius:999px;min-height:31px;padding:3px 10px;cursor:pointer;}
-  .language-choice button[aria-pressed="true"]{background:var(--teal);color:var(--cream);}
+  .language-choice{position:absolute;top:max(6px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:52;display:inline-flex;align-items:center;white-space:nowrap;}
+  .language-choice select{appearance:none;font:inherit;font-size:14px;line-height:1.2;color:var(--teal);background:var(--cream);border:1px solid var(--teal);border-radius:999px;min-height:36px;padding:4px 26px 4px 10px;cursor:pointer;text-align:center;}
+  .language-choice svg{position:absolute;right:9px;width:10px;height:7px;pointer-events:none;color:var(--teal);}
   html[lang="en"] :is(#homeFab,#detailNextCard) svg{transform:scaleX(-1);}
   html[lang="en"] :is(.field label,.field input,.field textarea,.edit-card-id,.detail-meta-line,.note-box){text-align:start;}
   html[lang="en"] .detail-card-number{direction:rtl;}
@@ -1021,7 +1021,33 @@ document.documentElement.lang=appLanguage;
 document.documentElement.dir=appLanguage==='en'?'ltr':'rtl';
 const ui=h=>appLanguage==='en'?(UI_EN[h]??h):h;
 const isEnglish=()=>appLanguage==='en';
-const UI_SUIT_EN={'ועדה':'Committee','קהילה':'Community','בני לוויה':'Companions','מועצה - ארכיטיפים':'Council – Archetypes','מועצה':'Council','שקט':'Silence'};
+let englishContent=null, englishLoad=null;
+function loadEnglishContent(){
+  if(englishContent)return Promise.resolve(englishContent);
+  if(!englishLoad)englishLoad=fetch(new URL('data/en.json',location.href),{signal:AbortSignal.timeout(9000)})
+    .then(res=>{if(!res.ok)throw Error('English content unavailable');return res.json();})
+    .then(data=>englishContent=data).catch(()=>null).finally(()=>{englishLoad=null;});
+  return englishLoad;
+}
+// Key by original text, so local edits do not pick up stale translations from the published copy.
+function englishText(value){
+  const raw=String(value??'');
+  if(!isEnglish()||!englishContent||!/[\u0590-\u05ff]/.test(raw))return raw;
+  const source=raw.replace(/\r\n/g,'\n').trim();
+  let key=2166136261;
+  for(let i=0;i<source.length;i++)key=Math.imul(key^source.charCodeAt(i),16777619);
+  return englishContent[(key>>>0).toString(16).padStart(8,'0')]||raw;
+}
+const cardTitle=c=>englishText(c.name);
+const englishSafe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+async function enterCollection(){
+  const btn=document.querySelector('.cover-enter');
+  if(btn)btn.disabled=true;
+  if(isEnglish())await loadEnglishContent();
+  if(btn)btn.disabled=false;
+  showScreen('home');
+}
+const UI_SUIT_EN={'ועדה':'Committee','קהילה':'Community','בני לוויה':'Companions','מועצה - ארכיטיפים':'Council – Archetypes','מועצה':'Council','שקט':'Silence','צ׳אקרה':'Chakra',"צ'אקרה":'Chakra','צ’אקרה':'Chakra'};
 const showSuit=s=>isEnglish()?(UI_SUIT_EN[s]??s):s;
 const showJournal=name=>isEnglish()?String(name).replace(/^יומן (\d+)$/,'Journal $1'):name;
 const staticLabels=[];
@@ -1048,9 +1074,8 @@ function visitUILabels(root,remember=false){
   if(root)visit(root);
 }
 function updateLanguageButtons(){
-  document.querySelectorAll('[data-language-choice]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.languageChoice===appLanguage)));
-  const bar=document.getElementById('languageChoice');
-  if(bar)bar.setAttribute('aria-label',isEnglish()?'Application language':'שפת האפליקציה');
+  const select=document.getElementById('languageChoice');
+  if(select){select.value=appLanguage;select.setAttribute('aria-label',isEnglish()?'Application language':'שפת האפליקציה');}
 }
 function chooseLanguage(language){
   if(language!=='he'&&language!=='en')return;
@@ -1068,6 +1093,7 @@ function chooseLanguage(language){
   const banner=document.getElementById('roBanner');
   if(banner)banner.textContent=ui('תצוגה בלבד | האוסף של עירא');
   updateLanguageButtons();
+  if(isEnglish())void loadEnglishContent();
   renderVersionLabels();
   applyEditLock();
   updateMusicBtn();
@@ -1102,9 +1128,11 @@ if (!READONLY && 'serviceWorker' in navigator) {
   
   <!-- COVER -->
   <div class="screen active" id="cover">
-    <div id="languageChoice" class="language-choice" role="group" aria-label="שפת האפליקציה" dir="ltr">
-      <button type="button" data-language-choice="he" lang="he" dir="rtl" onclick="chooseLanguage('he')"><span aria-hidden="true">🇮🇱</span> עברית</button>
-      <button type="button" data-language-choice="en" lang="en" onclick="chooseLanguage('en')"><span aria-hidden="true">🇬🇧</span> English</button>
+    <div class="language-choice" dir="ltr" data-language-choice>
+      <select id="languageChoice" aria-label="שפת האפליקציה" onchange="chooseLanguage(this.value)">
+        <option value="he" lang="he">עברית</option><option value="en" lang="en">English</option>
+      </select>
+      <svg viewBox="0 0 10 7" aria-hidden="true" focusable="false"><path d="M1 1.5 5 5.5 9 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <div class="cover-wrap">
       <div class="cover-mark"></div>
@@ -1119,7 +1147,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
       </div>
 
       <div class="cover-count"><b id="coverCount">0</b> קלפים</div>
-      <button class="cover-enter" onclick="showScreen('home')">כניסה לאוסף</button>
+      <button class="cover-enter" onclick="enterCollection()">כניסה לאוסף</button>
       <div class="cover-version" id="coverVersion"></div>
     </div>
   </div>
@@ -1547,7 +1575,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.0';
+const APP_VERSION = 'v81.1';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -1555,7 +1583,7 @@ function renderVersionLabels(){
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
-const SUITS=["ועדה","קהילה","בני לוויה","מועצה - ארכיטיפים","מועצה","שקט"];
+const SUITS=["ועדה","קהילה","בני לוויה","מועצה - ארכיטיפים","מועצה","שקט","צ׳אקרה"];
 const DEFAULT_SUIT="ועדה";
 
 /* ================= PERSISTENCE OF CARD CHANGES =================
@@ -1782,6 +1810,7 @@ async function loadData(){
     return;
   }
   applyCardTexts();
+  if(isEnglish())void loadEnglishContent();
   // Build a slot for every journal present in the data (never hardcode the count)
   books = [];
   const _maxBook = Math.max(
@@ -1905,7 +1934,7 @@ function openBook(id){
       'box-shadow:0 3px 10px rgba(42,58,71,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;">'+
         (c.img?'<img src="'+c.img+'" style="max-width:100%;max-height:100%;width:auto;height:auto;display:block;">':'')+
       '</div>'+
-      '<div style="font-family:\'Varela Round\',sans-serif;font-size:16px;text-align:center;color:#244F5E;margin-top:7px;">'+c.name+'</div>';
+      '<div style="font-family:\'Varela Round\',sans-serif;font-size:16px;text-align:center;color:#244F5E;margin-top:7px;">'+englishSafe(cardTitle(c))+'</div>';
 
     if (id === 14) {
       const cardNo = document.createElement('div');
@@ -2069,12 +2098,12 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
     ${noteHtml}
     <button id="openCardSymbols" type="button">רשימת הסמלים בקלף</button>
     ${drawn?'<button class="btn secondary draw-again" style="margin-top:6px" onclick="drawOne()">שליפה נוספת</button>':''}`;
-  document.getElementById('detailHead').textContent=c.name||'—';
+  document.getElementById('detailHead').textContent=cardTitle(c)||'—';
   document.getElementById('detailCardNumber').textContent=b?b.id+'-'+c.no:String(c.no||'');
   showOriginalCardDate(c.no);
   showLupaPage(b?.id,c.no);
   document.getElementById('detailNote').dir='auto';
-  document.getElementById('detailNote').textContent=c.note||ui('אין עדיין הערה לקלף זה');
+  document.getElementById('detailNote').textContent=englishText(c.note)||ui('אין עדיין הערה לקלף זה');
   visitUILabels(document.getElementById('detailBody'));
   document.getElementById('openCardSymbols').onclick=()=>showCardSymbols(c);
   if(position)document.getElementById('detailPosition').textContent=position;
@@ -2181,7 +2210,7 @@ function paintSymbolRows(items){
   list.replaceChildren();
   for(const item of items){
     const li=document.createElement('li'),label=document.createElement('span'),p=document.createElement('p');
-    label.className='symbol-label';label.dir='auto';p.dir='auto';label.textContent=item.name;p.textContent=item.meaning;
+    label.className='symbol-label';label.dir='auto';p.dir='auto';label.textContent=englishText(item.name);p.textContent=englishText(item.meaning);
     li.append(label,p);
     list.append(li);
   }
@@ -2191,11 +2220,11 @@ function showCardSymbols(card){
   const title=document.getElementById('symbolsCardTitle');
   const photo=document.getElementById('symbolsCardImage');
   const status=document.getElementById('symbolsStatus');
-  title.textContent=card.name||'—';
+  title.textContent=cardTitle(card)||'—';
   const img=document.querySelector('#detailBody .detail-img');
   const source=img?.currentSrc||card.img;
   photo.hidden=!source;
-  if(source){photo.src=source;photo.alt=ui('תמונת קלף: ')+(card.name||'');}
+  if(source){photo.src=source;photo.alt=ui('תמונת קלף: ')+(cardTitle(card)||'');}
   else{photo.removeAttribute('src');photo.alt='';}
   status.textContent=ui('טוענת את הרשימה…');
   paintSymbolRows([]);
@@ -2417,7 +2446,7 @@ function renderFourResult(){
   const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>${ui('השאלה:')}</b> ${readingText(fourState.question)}</div>`:'';
   let cardsHtml='<div class="reading-cards">';
   fourState.picks.forEach((c,i)=>{
-    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${ui(FOUR_POSITIONS[i])}</div><div class="rc-name" dir="auto">${readingText(c.name)}</div></div>`;
+    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${ui(FOUR_POSITIONS[i])}</div><div class="rc-name" dir="auto">${readingText(cardTitle(c))}</div></div>`;
   });
   cardsHtml+='</div>';
   document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}<button class="btn clay" onclick="saveFourReading()">${ui('שמירת הקריאה')}</button><button class="btn secondary" onclick="startFour()">${ui('קריאה חדשה')}</button>`;
@@ -2563,7 +2592,7 @@ function openThumbs(){
   all.forEach(c=>{
     const el=document.createElement('div'); el.className='thumb';
     el.onclick=()=>openCard(c.bookId,c.no,'thumbs');
-    el.innerHTML='<div style="display:block;width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:133%;border-radius:0;overflow:hidden;background:#ddd;box-shadow:0 3px 8px rgba(42,58,71,.18);"><img src="'+c.img+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;"></div><div style="font-size:12px;line-height:1.15;text-align:center;color:#244F5E;margin-top:4px;">'+c.name+'</div></div>';
+    el.innerHTML='<div style="display:block;width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:133%;border-radius:0;overflow:hidden;background:#ddd;box-shadow:0 3px 8px rgba(42,58,71,.18);"><img src="'+c.img+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;"></div><div style="font-size:12px;line-height:1.15;text-align:center;color:#244F5E;margin-top:4px;">'+englishSafe(cardTitle(c))+'</div></div>';
     g.appendChild(el);
   });
   attachImgLoaders(g);
@@ -2608,8 +2637,12 @@ function runSearch(){
     }
     all=all.slice().sort((a,b)=>a.no-b.no);
   }else if(q){
-    if(mode==='name') all=all.filter(c=>c.name && c.name.indexOf(q)!==-1);
-    else all=all.filter(c=>((c.name||'')+' '+(c.note||'')).indexOf(q)!==-1);
+    const needle=q.toLocaleLowerCase(appLanguage);
+    all=all.filter(c=>{
+      const fields=[c.name,cardTitle(c)];
+      if(mode!=='name')fields.push(c.note,englishText(c.note));
+      return fields.some(value=>String(value??'').toLocaleLowerCase(appLanguage).includes(needle));
+    });
   }
   if(book) all=all.filter(c=>String(c.bookId)===String(book));
   if(suit) all=all.filter(c=>c.suit===suit);
@@ -2619,7 +2652,7 @@ function runSearch(){
   all.forEach(c=>{
     const el=document.createElement('div');el.className='thumb';
     el.onclick=()=>openCard(c.bookId,c.no,'search');
-    el.innerHTML='<div style="display:block;width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:133%;border-radius:0;overflow:hidden;background:#ddd;box-shadow:0 3px 8px rgba(42,58,71,.18);"><img src="'+c.img+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;"><span style="position:absolute;top:4px;inset-inline-start:4px;background:rgba(36,79,94,.85);color:#fff;font-size:13px;font-weight:700;padding:1px 6px;border-radius:9px;">'+c.no+'</span></div><div style="font-size:14px;font-weight:600;line-height:1.15;text-align:center;color:#244F5E;margin-top:4px;">'+c.name+'</div></div>';
+    el.innerHTML='<div style="display:block;width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:133%;border-radius:0;overflow:hidden;background:#ddd;box-shadow:0 3px 8px rgba(42,58,71,.18);"><img src="'+c.img+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;"><span style="position:absolute;top:4px;inset-inline-start:4px;background:rgba(36,79,94,.85);color:#fff;font-size:13px;font-weight:700;padding:1px 6px;border-radius:9px;">'+c.no+'</span></div><div style="font-size:14px;font-weight:600;line-height:1.15;text-align:center;color:#244F5E;margin-top:4px;">'+englishSafe(cardTitle(c))+'</div></div>';
     g.appendChild(el);
   });
   attachImgLoaders(g);
