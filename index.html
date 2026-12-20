@@ -64,6 +64,16 @@
   #cardDetail .back{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);}
   .journal-plus{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:var(--teal);color:var(--cream);font:30px/1 sans-serif;cursor:pointer;}
   .journal-plus[hidden]{display:none;}
+  #archiveJournalDialog{width:min(92vw,440px);max-height:92dvh;overflow:auto;border:1px solid var(--teal);border-radius:16px;background:var(--cream);color:var(--ink);padding:15px;}
+  #archiveJournalDialog::backdrop{background:rgba(20,32,40,.58);}
+  #archiveJournalDialog .archive-actions{display:flex;gap:7px;flex-wrap:wrap;}
+  #archiveJournalDialog .archive-actions .btn{flex:1 1 120px;margin:0;}
+  #archiveJournalDialog [hidden],#archivedJournalsEmpty[hidden]{display:none!important;}
+  #journalManagement .archive-danger{background:#87332d;color:#fff;}
+  #journalManagement .archive-danger:disabled{opacity:.48;cursor:not-allowed;}
+  #journalManagement .archive-list{list-style:none;padding:0;margin:0;}
+  #journalManagement .archive-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-block-end:1px solid #b8aca1;padding:8px 0;}
+  #journalManagement .archive-list .btn{width:auto;margin:0;min-height:42px;padding:6px 10px;}
   .journal-plus:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
   .subhead .sub-count{margin-inline-start:auto;font-family:'Varela Round',sans-serif;font-size:16px;color:var(--clay);}
 
@@ -912,6 +922,24 @@ const UI_EN={
   "העתקת קישור לצפייה": "Copy view-only link",
   "קישור לצפייה בלבד": "View-only link",
   "הוספת יומן חדש": "Add a journal",
+  "ניהול יומנים": "Manage journals",
+  "יומנים בארכיון": "Archived journals",
+  "שחזור יומן": "Restore journal",
+  "הסרת יומן מהאוסף": "Remove journal from collection",
+  "בחרו יומן": "Choose a journal",
+  "אין יומנים בארכיון.": "There are no archived journals.",
+  "אין יומנים להסרה.": "There are no journals to remove.",
+  "המשך לאישור נוסף": "Continue to second confirmation",
+  "העברה לארכיון": "Move to archive",
+  "שינוי זה חל רק במכשיר הזה. היומן וכל הקלפים שלו נשמרים בארכיון ואפשר לשחזר אותם בכל עת.": "This change applies only on this device. The journal and all its cards are kept in the archive and can be restored at any time.",
+  "אישור 1 מתוך 2": "Confirmation 1 of 2",
+  "אישור 2 מתוך 2": "Confirmation 2 of 2",
+  "בדקו שזה היומן הנכון לפני שתמשיכו.": "Check that this is the correct journal before continuing.",
+  "היומן יוסר מהרשימה, מהחיפוש ומהשליפה במכשיר הזה. הוא והקלפים שלו לא יימחקו לצמיתות.": "The journal will be removed from the list, search, and draws on this device. It and its cards will not be permanently deleted.",
+  "היומן הועבר לארכיון": "Journal moved to archive",
+  "היומן שוחזר": "Journal restored",
+  "הועבר לארכיון: ": "Moved to archive: ",
+  "שוחזר מהארכיון: ": "Restored from archive: ",
   "שם היומן החדש...": "New journal name…",
   "יצירת יומן": "Create journal",
   "ביטול הפעולה האחרונה": "Undo last action",
@@ -1440,6 +1468,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
       </div>
       <button class="btn clay" onclick="createBook()">יצירת יומן</button>
 
+      <button class="btn secondary" id="manageJournalsBtn" type="button" onclick="openJournalManagement()">ניהול יומנים</button>
       <button class="btn secondary" onclick="undoLast()">ביטול הפעולה האחרונה</button>
 
       <button class="btn secondary" onclick="toggleMusic()"><span id="musicToggleTxt">מוזיקה בצפייה בקלף</span></button>
@@ -1452,6 +1481,28 @@ if (!READONLY && 'serviceWorker' in navigator) {
     </div>
   </div>
 
+
+  <div class="screen" id="journalManagement">
+    <div class="subhead"><h2>ניהול יומנים</h2></div>
+    <div class="add-form">
+      <p class="note-box">שינוי זה חל רק במכשיר הזה. היומן וכל הקלפים שלו נשמרים בארכיון ואפשר לשחזר אותם בכל עת.</p>
+      <div class="field"><label for="archiveJournalSelect">בחרו יומן</label><select id="archiveJournalSelect" onchange="document.getElementById('archiveJournalStart').disabled=!this.value"></select></div>
+      <button class="btn archive-danger" id="archiveJournalStart" type="button" onclick="beginJournalArchive()" disabled>הסרת יומן מהאוסף</button>
+      <h3 class="detail-section-label">יומנים בארכיון</h3>
+      <ul id="archivedJournalsList" class="archive-list"></ul>
+      <p class="empty-note" id="archivedJournalsEmpty">אין יומנים בארכיון.</p>
+    </div>
+    <dialog id="archiveJournalDialog" aria-labelledby="archiveJournalStep" aria-describedby="archiveJournalExplain">
+      <h3 id="archiveJournalStep"></h3>
+      <p id="archiveJournalSummary" dir="auto"></p>
+      <p class="note-box" id="archiveJournalExplain"></p>
+      <div class="archive-actions">
+        <button type="button" class="btn secondary" id="archiveCancel" onclick="document.getElementById('archiveJournalDialog').close()" autofocus>ביטול</button>
+        <button type="button" id="archiveContinue" class="btn secondary" onclick="advanceJournalArchive()">המשך לאישור נוסף</button>
+        <button type="button" id="archiveConfirm" class="btn archive-danger" onclick="confirmJournalArchive()" hidden>העברה לארכיון</button>
+      </div>
+    </dialog>
+  </div>
 
   <!-- HELP & BACKUP -->
   <div class="screen" id="help">
@@ -1638,7 +1689,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.7';
+const APP_VERSION = 'v81.8';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -1653,7 +1704,22 @@ const DEFAULT_SUIT="ועדה";
    Edits made inside the app are kept in localStorage and re-applied
    on every load, on top of whatever data/data.json currently holds.
    data.json stays the source of truth; this is only an overlay. */
-const EDITS_KEY='cardEdits', ADDED_KEY='addedCards';
+const EDITS_KEY='cardEdits', ADDED_KEY='addedCards', ARCHIVED_JOURNALS_KEY='soulcollage-ira-archived-journals';
+function archivedJournalIds(){
+  if(READONLY)return new Set();
+  const raw=readStore(ARCHIVED_JOURNALS_KEY,[]);
+  return new Set(Array.isArray(raw)?raw.filter(n=>Number.isSafeInteger(n)&&n>0):[]);
+}
+function visibleBooks(){
+  const archived=archivedJournalIds();
+  return books.filter(b=>!archived.has(b.id));
+}
+function setJournalArchived(id,archive){
+  if(!detailSuitEditingAllowed()||!books.some(b=>b.id===id))return false;
+  const ids=archivedJournalIds();
+  if(archive)ids.add(id);else ids.delete(id);
+  return writeStore(ARCHIVED_JOURNALS_KEY,[...ids]);
+}
 
 function readStore(key, fallback){
   try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }
@@ -1935,8 +2001,8 @@ function attachImgLoaders(root){
 let pastReadingsStore = [];
 let fourState = {question:'', picks:[]};
 
-function allCardsWithImg(){const p=[];books.forEach(b=>b.cards.forEach(c=>{if(c.img)p.push({bookId:b.id,book:b.name,no:c.no,name:c.name,note:c.note,suit:c.suit,img:c.img});}));return p;}
-function totalCards(){return books.reduce((s,b)=>s+b.cards.length,0);}
+function allCardsWithImg(){const p=[];visibleBooks().forEach(b=>b.cards.forEach(c=>{if(c.img)p.push({bookId:b.id,book:b.name,no:c.no,name:c.name,note:c.note,suit:c.suit,img:c.img});}));return p;}
+function totalCards(){return visibleBooks().reduce((s,b)=>s+b.cards.length,0);}
 function renderCounter(){
   const t=totalCards();
   const a=document.getElementById('cardCount'); if(a) a.textContent=t;
@@ -1949,8 +2015,9 @@ function today(){const d=new Date();return d.toISOString().slice(0,10);}
 function renderBooks(){
   const g=document.getElementById('booksGrid');g.innerHTML='';
   const _bc=document.getElementById('booksCount');
-  if(_bc) _bc.textContent = books.length + ui(' יומנים');
-  books.forEach(b=>{
+  const visible=visibleBooks();
+  if(_bc) _bc.textContent = visible.length + ui(' יומנים');
+  visible.forEach(b=>{
     const el=document.createElement('div');el.className='book';el.onclick=()=>openBook(b.id);
     const cover=b.cards.length&&b.cards[0].img?`<img class="cover-img" src="${b.cards[0].img}">`:'';
     el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name" dir="auto">${englishSafe(showJournal(b.name))}</span></div><div class="book-meta">${b.cards.length}${ui(' קלפים')}</div>`;
@@ -1960,7 +2027,7 @@ function renderBooks(){
 }
 let openJournalId=null;
 function openBook(id){
-  const b=books.find(x=>x.id===id);
+  const b=visibleBooks().find(x=>x.id===id);
   if(!b)return;
   openJournalId=id;
   document.getElementById('bookTitle').textContent=showJournal(b.name);
@@ -2146,6 +2213,7 @@ function showOriginalCardDate(no){
   text.setAttribute('datetime',year+'-'+month+'-'+day);
 }
 function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
+  if(archivedJournalIds().has(bookId))return;
   const b=books.find(x=>x.id===bookId);
   const live=b?.cards.find(x=>x.no===no);
   const c=live||snapshot;
@@ -2672,11 +2740,12 @@ function saveFourReading(){
 /* ---- PAST READINGS ---- */
 function showPastReadings(){
   const g=document.getElementById('pastBody');
-  document.getElementById('pastCount').textContent=pastReadingsStore.length+ui(' קריאות');
-  if(!pastReadingsStore.length){g.innerHTML=`<div class="empty-note">${ui('עדיין אין קריאות שמורות.')}<br>${ui('בצעו קריאת 4 קלפים ושמרו אותה.')}</div>`;}
+  const saved=pastReadingsStore.map((r,idx)=>({r,idx})).filter(({r})=>!r.picks.some(p=>archivedJournalIds().has(p.bookId)));
+  document.getElementById('pastCount').textContent=saved.length+ui(' קריאות');
+  if(!saved.length){g.innerHTML=`<div class="empty-note">${ui('עדיין אין קריאות שמורות.')}<br>${ui('בצעו קריאת 4 קלפים ושמרו אותה.')}</div>`;}
   else{
     g.innerHTML='';
-    pastReadingsStore.forEach((r,idx)=>{
+    saved.forEach(({r,idx})=>{
       const mini=r.picks.map(p=>`<div><img src="${p.img}"></div>`).join('');
       const el=document.createElement('div');el.className='reading-item';el.onclick=()=>openPastReading(idx);
       el.innerHTML=`<div class="ri-date">${readingText(r.date)}</div><div class="ri-q">${readingText(r.question||ui('קריאה ללא שאלה'))}</div><div class="ri-mini">${mini}</div>`;
@@ -2687,7 +2756,7 @@ function showPastReadings(){
 }
 function openPastReading(idx){
   const r=pastReadingsStore[idx];
-  if(!r)return;
+  if(!r||r.picks.some(p=>archivedJournalIds().has(p.bookId)))return;
   fourState={question:r.question,picks:r.picks};
   renderFourResult();
   // change back button target
@@ -2699,7 +2768,7 @@ function openPastReading(idx){
 let addImgData=null, addPageJournalId=null, addImageRequest=0;
 function showAddCard(journalId=null){
   if(!detailSuitEditingAllowed())return;
-  const journal=journalId===null?null:books.find(b=>b.id===journalId);
+  const journal=journalId===null?null:visibleBooks().find(b=>b.id===journalId);
   if(journalId!==null&&!journal)return;
   addPageJournalId=journal?.id??null;
   addImgData=null;
@@ -2712,7 +2781,7 @@ function showAddCard(journalId=null){
   document.getElementById('addNote').value='';
   
   const sel=document.getElementById('addBook');sel.innerHTML='';
-  books.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
+  visibleBooks().forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
   sel.disabled=!!journal;
   if(journal)sel.value=String(journal.id);
   else{const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent=ui('+ יצירת יומן חדש…');sel.appendChild(oNew);}
@@ -2751,7 +2820,7 @@ function saveNewCard(){
   const name=document.getElementById('addName').value.trim();
   if(!name){tap(ui('נא להזין שם לקלף'));return;}
   const intended=addPageJournalId??document.getElementById('addBook').value;
-  let b=books.find(x=>x.id===Number(intended)), newJournal=null;
+  let b=visibleBooks().find(x=>x.id===Number(intended)), newJournal=null;
   if(intended==='__new__'){
     const nm=document.getElementById('addBookNew').value.trim();
     if(!nm){tap(ui('נא להזין שם ליומן החדש'));return;}
@@ -2834,10 +2903,12 @@ function openThumbs(){
 /* ---- SEARCH ---- */
 function openSearch(){
   const sb=document.getElementById('searchBook');
-  if(sb.options.length<=1){ books.forEach(b=>{ if(b.cards.length){ const o=document.createElement('option'); o.value=b.id; o.textContent=showJournal(b.name); sb.appendChild(o);} }); }
+  const selected=sb.value;
+  while(sb.options.length>1)sb.remove(1);
+  visibleBooks().forEach(b=>{if(b.cards.length)sb.add(new Option(showJournal(b.name),b.id));});
+  if(Array.from(sb.options).some(o=>o.value===selected))sb.value=selected;
   const ss=document.getElementById('searchSuit');
   if(ss.options.length<=1){ SUITS.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o);}); }
-  for(const o of Array.from(sb.options).slice(1)){const b=books.find(b=>String(b.id)===o.value);if(b)o.textContent=showJournal(b.name);}
   for(const o of Array.from(ss.options).slice(1))o.textContent=showSuit(o.value);
   searchModeChanged();
   showScreen('search');
@@ -3051,6 +3122,7 @@ function applyEditLock(){
   });
   const pub=document.getElementById('publishWrap');
   if(pub) pub.style.display = lock ? 'none' : '';
+  const manage=document.getElementById('manageJournalsBtn');if(manage)manage.hidden=!detailSuitEditingAllowed();
   const t=document.getElementById('editDevTxt');
   if(t) t.textContent = lock ? ui('עריכה במכשיר זה: חסומה (מכשיר לצפייה בלבד)')
                              : ui('עריכה במכשיר זה: מותרת');
@@ -3378,6 +3450,78 @@ function clearLog(){
   tap(ui('הלוג נוקה'));
 }
 
+let journalArchivePending=null;
+function archiveJournalSummary(b){
+  return [showJournal(b.name),b.cards.length+ui(' קלפים')].join(' · ');
+}
+function renderJournalManagement(){
+  const sel=document.getElementById('archiveJournalSelect');
+  const archived=archivedJournalIds();
+  const active=books.filter(b=>!archived.has(b.id));
+  sel.replaceChildren(new Option(ui(active.length?'בחרו יומן':'אין יומנים להסרה.'),''));
+  for(const b of active)sel.add(new Option(archiveJournalSummary(b),b.id));
+  sel.disabled=!active.length;
+  document.getElementById('archiveJournalStart').disabled=true;
+  const list=document.getElementById('archivedJournalsList');
+  list.replaceChildren();
+  for(const b of books.filter(b=>archived.has(b.id))){
+    const li=document.createElement('li');
+    const title=document.createElement('span');title.dir='auto';title.textContent=archiveJournalSummary(b);
+    const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent=ui('שחזור יומן');
+    button.onclick=()=>{
+      if(!setJournalArchived(b.id,false)){tap(ui('לא ניתן לשמור במכשיר'));return;}
+      logAction('שוחזר מהארכיון: '+b.name);
+      renderCounter();
+      renderJournalManagement();
+      tap(ui('היומן שוחזר'));
+    };
+    li.append(title,button);
+    list.append(li);
+  }
+  document.getElementById('archivedJournalsEmpty').hidden=!!list.childElementCount;
+}
+function openJournalManagement(){
+  if(!detailSuitEditingAllowed())return;
+  renderJournalManagement();
+  showScreen('journalManagement');
+}
+function beginJournalArchive(){
+  if(!detailSuitEditingAllowed()||!document.getElementById('journalManagement').classList.contains('active'))return;
+  const b=visibleBooks().find(x=>x.id===Number(document.getElementById('archiveJournalSelect').value));
+  const dlg=document.getElementById('archiveJournalDialog');
+  if(!b||dlg.open)return;
+  journalArchivePending={id:b.id,step:1};
+  document.getElementById('archiveJournalSummary').textContent=archiveJournalSummary(b);
+  document.getElementById('archiveJournalStep').textContent=ui('אישור 1 מתוך 2');
+  document.getElementById('archiveJournalExplain').textContent=ui('בדקו שזה היומן הנכון לפני שתמשיכו.');
+  document.getElementById('archiveContinue').hidden=false;
+  document.getElementById('archiveConfirm').hidden=true;
+  dlg.showModal();
+}
+function advanceJournalArchive(){
+  if(journalArchivePending?.step!==1||!document.getElementById('archiveJournalDialog').open)return;
+  journalArchivePending.step=2;
+  document.getElementById('archiveCancel').focus();
+  document.getElementById('archiveJournalStep').textContent=ui('אישור 2 מתוך 2');
+  document.getElementById('archiveJournalExplain').textContent=ui('היומן יוסר מהרשימה, מהחיפוש ומהשליפה במכשיר הזה. הוא והקלפים שלו לא יימחקו לצמיתות.');
+  document.getElementById('archiveContinue').hidden=true;
+  const pending=journalArchivePending, button=document.getElementById('archiveConfirm');
+  button.hidden=false;
+  button.disabled=true;
+  setTimeout(()=>{if(journalArchivePending===pending)button.disabled=false;},450);
+}
+function confirmJournalArchive(){
+  const dlg=document.getElementById('archiveJournalDialog');
+  if(!dlg.open||journalArchivePending?.step!==2||document.getElementById('archiveConfirm').disabled)return;
+  const b=visibleBooks().find(x=>x.id===journalArchivePending.id);
+  if(!b||!setJournalArchived(b.id,true)){tap(ui('לא ניתן לשמור במכשיר'));return;}
+  dlg.close();
+  logAction('הועבר לארכיון: '+b.name);
+  renderCounter();
+  renderJournalManagement();
+  tap(ui('היומן הועבר לארכיון'));
+}
+document.getElementById('archiveJournalDialog')?.addEventListener('close',()=>{journalArchivePending=null;});
 function renderSettings(){
   document.getElementById('usageBox').textContent = usageSummary();
   let arr=[];
@@ -3387,7 +3531,7 @@ function renderSettings(){
   const translateLog=value=>{
     const text=String(value??'');
     if(!isEnglish())return text;
-    const prefix=['נמחק קלף: ','נערך קלף: ','נוצר יומן חדש: ','נוסף קלף: '].find(k=>text.startsWith(k));
+    const prefix=['נמחק קלף: ','נערך קלף: ','נוצר יומן חדש: ','נוסף קלף: ','הועבר לארכיון: ','שוחזר מהארכיון: '].find(k=>text.startsWith(k));
     return prefix?ui(prefix)+text.slice(prefix.length):ui(text);
   };
   box.textContent = arr.map(function(x){
@@ -3693,7 +3837,8 @@ function collectBackup(){
     readings:pastReadingsStore,
     log:log,
     usage:usage,
-    customBooks:cbooks
+    customBooks:cbooks,
+    archivedJournals:[...archivedJournalIds()]
   };
 }
 
@@ -3742,6 +3887,11 @@ function importBackup(ev){
           });
           b.cards.sort(function(x,y){ return x.no-y.no; });
         });
+      }
+      if(Array.isArray(d.archivedJournals)&&detailSuitEditingAllowed()){
+        const archived=archivedJournalIds();
+        for(const n of d.archivedJournals)if(Number.isSafeInteger(n)&&books.some(b=>b.id===n))archived.add(n);
+        if(!writeStore(ARCHIVED_JOURNALS_KEY,[...archived])){tap(ui('לא ניתן לשמור במכשיר'));return;}
       }
       if(d.readings) pastReadingsStore = d.readings;
       if(d.log){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(d.log)); }catch(x){} }
