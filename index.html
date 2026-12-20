@@ -62,6 +62,9 @@
   .subhead h2{font-family:'Varela Round',sans-serif;font-weight:700;font-size:24px;color:var(--teal);flex:1;text-align:center;}
   #cardDetail .subhead{position:-webkit-sticky;position:sticky;top:0;}
   #cardDetail .back{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);}
+  .journal-plus{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:var(--teal);color:var(--cream);font:30px/1 sans-serif;cursor:pointer;}
+  .journal-plus[hidden]{display:none;}
+  .journal-plus:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
   .subhead .sub-count{margin-inline-start:auto;font-family:'Varela Round',sans-serif;font-size:16px;color:var(--clay);}
 
 
@@ -469,6 +472,14 @@
   /* reading layouts */
   .reading-area{padding:8px 20px 40px;}
   .q-label{font-family:'Varela Round',sans-serif;font-size:19px;color:var(--teal);margin:6px 0 8px;}
+  .question-bank{margin:0 0 14px;border:1px solid rgba(36,79,94,.24);border-radius:12px;background:var(--cream);color:var(--teal);}
+  .question-bank summary{cursor:pointer;padding:11px 13px;font-weight:700;min-height:44px;}
+  .question-bank-panel{padding:0 10px 10px;}
+  .question-bank-help{font-size:.93rem;margin:3px 4px 9px;}
+  .question-bank-list{max-height:min(34dvh,275px);overflow:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0;}
+  .question-bank-list li+li{border-top:1px solid rgba(36,79,94,.15);}
+  .question-bank-list button{width:100%;padding:10px 6px;min-height:44px;text-align:start;font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+  .question-bank-list button:focus-visible,.question-bank-list button:hover{background:var(--cream-deep);}
   .q-input{width:100%;border:1.5px solid rgba(36,79,94,.3);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:17px;background:rgba(255,255,255,.6);margin-bottom:16px;resize:vertical;min-height:52px;}
   .q-mic-wrap{position:relative;}
   .q-mic-wrap .q-input{padding-inline-end:34px;margin-bottom:6px;}
@@ -868,6 +879,8 @@ const UI_EN={
   "העתקת קישור לצפייה": "Copy view-only link",
   "קישור לצפייה בלבד": "View-only link",
   "הוספת יומן חדש": "Add a journal",
+  "הוספת דף חדש": "Add a page",
+  "שמירת הדף": "Save page",
   "שם היומן החדש...": "New journal name…",
   "יצירת יומן": "Create journal",
   "ביטול הפעולה האחרונה": "Undo last action",
@@ -929,6 +942,8 @@ const UI_EN={
   "אחר...": "Other…",
   "נא להזין שם לקלף": "Enter a card name",
   "לא ניתן לשמור במכשיר": "Could not save on this device",
+  "לא ניתן לקרוא את התמונה": "Could not read the image",
+  "הדף נוסף ליומן ": "Page added to ",
   "נערך קלף: ": "Edited card: ",
   "השינויים נשמרו במכשיר": "Changes saved on this device",
   "אין קלפים לשליפה": "There are no cards to draw",
@@ -1207,14 +1222,23 @@ if (!READONLY && 'serviceWorker' in navigator) {
 
   <!-- BOOKS -->
   <div class="screen" id="books">
-    <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>היומנים</h2><span class="sub-count" id="booksCount"></span></div>
+    <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>היומנים</h2><span class="sub-count" id="booksCount"></span><button class="journal-plus" id="journalAdd" type="button" aria-label="הוספת יומן חדש" title="הוספת יומן חדש" onclick="showNewJournal()" hidden>+</button></div>
     <div class="books" id="booksGrid"></div>
     <div class="footer">בחרו יומן כדי לצפות בקלפים שבו</div>
   </div>
 
+  <!-- CREATE JOURNAL -->
+  <div class="screen" id="newJournal">
+    <div class="subhead"><h2>הוספת יומן חדש</h2></div>
+    <form class="add-form" onsubmit="event.preventDefault();createBook('journalName',true)">
+      <div class="field"><label for="journalName">שם היומן החדש</label><input type="text" id="journalName" dir="auto" required></div>
+      <button class="btn clay" type="submit">יצירת יומן</button>
+    </form>
+  </div>
+
   <!-- CARDS IN BOOK -->
   <div class="screen" id="bookCards">
-    <div class="subhead"><button class="back" onclick="showScreen('books')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="bookTitle">ספר</h2><span class="sub-count" id="bookCardCount"></span></div>
+    <div class="subhead"><button class="back" onclick="showScreen('books')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="bookTitle">ספר</h2><span class="sub-count" id="bookCardCount"></span><button class="journal-plus" id="journalPageAdd" type="button" aria-label="הוספת דף חדש" title="הוספת דף חדש" onclick="showAddCard(openJournalId)" hidden>+</button></div>
     <div class="cards" id="cardsGrid"></div>
   </div>
 
@@ -1279,7 +1303,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
 
   <!-- ADD CARD -->
   <div class="screen" id="addCard">
-    <div class="subhead"><h2>הוספת קלף חדש</h2></div>
+    <div class="subhead"><h2 id="addCardHeading">הוספת קלף חדש</h2></div>
     <div class="add-form">
       <div class="src-grid">
         <button type="button" class="src-btn" onclick="pickCamera()">
@@ -1306,7 +1330,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
       <div class="field"><label>סדרה</label><select id="addSuit"></select></div>
       <div class="field" id="addSuitCustomWrap" style="display:none"><label>שם הסדרה</label><input type="text" id="addSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
       <div class="field"><label class="lbl-mark">תאור הקלף</label><textarea id="addNote" placeholder=""></textarea></div>
-      <button class="btn clay" onclick="saveNewCard()">שמירת הקלף</button>
+      <button class="btn clay" id="addSave" type="button" onclick="saveNewCard()">שמירת הקלף</button>
     </div>
   </div>
 
@@ -1590,7 +1614,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.3';
+const APP_VERSION = 'v81.4';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -1712,7 +1736,7 @@ function restoreCardChanges(){
     if(!b) return;
     if(b.cards.find(function(c){ return c.no===rec.no; })) return;
     b.cards.push({no:rec.no, name:rec.name, note:rec.note,
-                  suit:rec.suit||DEFAULT_SUIT, img:rec.img||imgURL(rec.no)});
+                  suit:rec.suit||DEFAULT_SUIT, img:rec.img||null});
   });
   const edits = readStore(EDITS_KEY, {});
   Object.keys(edits).forEach(function(k){
@@ -1905,13 +1929,16 @@ function renderBooks(){
   books.forEach(b=>{
     const el=document.createElement('div');el.className='book';el.onclick=()=>openBook(b.id);
     const cover=b.cards.length&&b.cards[0].img?`<img class="cover-img" src="${b.cards[0].img}">`:'';
-    el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name" dir="auto">${showJournal(b.name)}</span></div><div class="book-meta">${b.cards.length}${ui(' קלפים')}</div>`;
+    el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name" dir="auto">${englishSafe(showJournal(b.name))}</span></div><div class="book-meta">${b.cards.length}${ui(' קלפים')}</div>`;
     g.appendChild(el);
   });
   attachImgLoaders(g);
 }
+let openJournalId=null;
 function openBook(id){
   const b=books.find(x=>x.id===id);
+  if(!b)return;
+  openJournalId=id;
   document.getElementById('bookTitle').textContent=showJournal(b.name);
   document.getElementById('bookCardCount').textContent=b.cards.length+ui(' קלפים');
 
@@ -2433,7 +2460,131 @@ function startFour(){
   visitUILabels(document.getElementById('fourBody'));
   showScreen('fourReading');
 }
+const FOUR_QUESTIONS = [
+ [
+  "מי אתה? מה יש לך לתת לי? אילו מתנות אתה מביא לחיי?",
+  "Who are you? What do you have to give me? What gifts do you bring to my life?"
+ ],
+ [
+  "מה אתה רוצה ממני?",
+  "What do you want from me?"
+ ],
+ [
+  "מה אתה צריך ממני? (שימי לב עד כמה הרצון עשוי להיות שונה מהצורך.)",
+  "What do you need from me? (Notice how different a want can be from a need.)"
+ ],
+ [
+  "האם אתה קשור לחלקים פנימיים שלי?",
+  "Are you connected to any parts of me?"
+ ],
+ [
+  "האם אתה קשור לקלפים אחרים בחפיסה שלי?",
+  "Are you connected to other cards in my deck?"
+ ],
+ [
+  "על מה אתה חושב?",
+  "What are you thinking about?"
+ ],
+ [
+  "איזה מסר יש לך ספציפית היום?",
+  "What message do you have for me today, specifically?"
+ ],
+ [
+  "ממה אתה מפחד? ממה אתה הכי מפחד?",
+  "What are you afraid of? What are you most afraid of?"
+ ],
+ [
+  "מתי הופעת לראשונה בחיי?",
+  "When did you first appear in my life?"
+ ],
+ [
+  "מה הצבע האהוב עליך? שיר? סרט? משחק? ספר?",
+  "What is your favorite color? Song? Film? Game? Book?"
+ ],
+ [
+  "מה האמונה הכי חזקה שלך?",
+  "What is your strongest belief?"
+ ],
+ [
+  "מה מכעיס אותך?",
+  "What makes you angry?"
+ ],
+ [
+  "אם היית אחראי על חיי, מה הייתי משחרר? מה היית רוצה שאשמור?",
+  "If you were in charge of my life, what would I let go of? What would you want me to keep?"
+ ],
+ [
+  "מה הדבר החשוב ביותר עבורי להיות מודע אליו?",
+  "What is the most important thing for me to be aware of?"
+ ],
+ [
+  "מה היית רוצה שאדע על אתגר ספציפי שעומד בפניי עכשיו?",
+  "What would you like me to know about a specific challenge I am facing now?"
+ ],
+ [
+  "מה מביא לך הכי הרבה שמחה? הכי הרבה עצב?",
+  "What brings you the most joy? The most sadness?"
+ ],
+ [
+  "מה מזין אותך?",
+  "What nourishes you?"
+ ],
+ [
+  "היכן האנרגיה שלך מופיעה בגופי?",
+  "Where in my body does your energy show up?"
+ ],
+ [
+  "מה העונה האהובה עליך? למה?",
+  "What is your favorite season? Why?"
+ ],
+ [
+  "מה אתה הכי אוהב בעצמך?",
+  "What do you love most about yourself?"
+ ],
+ [
+  "מה אהבת לעשות כשהיית ילדה?",
+  "What did you love doing as a child?"
+ ],
+ [
+  "מה לא אהבת לעשות בילדותך?",
+  "What did you dislike doing as a child?"
+ ],
+ [
+  "אילו סמלים, תמונות או שירים היו חשובים לך לאורך השנים?",
+  "What symbols, images, or songs have mattered to you over the years?"
+ ],
+ [
+  "מהו הסרט או מי הדמות האהובים עליך בטלוויזיה? למה?",
+  "What is your favorite film or TV character? Why?"
+ ],
+ [
+  "מה הדבר החשוב ביותר שאתה חושב שעליי להיות מודע אליו?",
+  "What is the most important thing you think I should be aware of?"
+ ],
+ [
+  "מה תרצה שאדע על אתגר שעומד בפניי כרגע?",
+  "What would you like me to know about a challenge I am facing right now?"
+ ],
+ [
+  "מה קורה בחיי כשיש יותר מדי מהאנרגיה שלך? מעט מדי?",
+  "What happens in my life when there is too much of your energy? Too little?"
+ ]
+];
+function chooseFourQuestion(index){
+  const text=FOUR_QUESTIONS[index]?.[isEnglish()?1:0];
+  const field=document.getElementById('fourQ');
+  if(!text||!field)return;
+  const lines=field.value.trim();
+  if(!lines.split('\n').includes(text))field.value=lines?lines+'\n'+text:text;
+  document.getElementById('fourQuestionBank').open=false;
+  field.focus();
+  field.setSelectionRange(field.value.length,field.value.length);
+}
 function renderFourStart(){
+  const en=isEnglish(), lang=en?1:0;
+  const bankTitle=en?'Question bank':'מאגר שאלות';
+  const bankNote=en?'These questions are a starting point for getting to know a card, usually from any suit. Read through the list and choose the questions that resonate. You don’t have to use them all.':'השאלות הן נקודת פתיחה להיכרות עם קלף, בדרך כלל מכל סדרה. קראי את הרשימה ובחרי את השאלות שמהדהדות לך. אין צורך להשתמש בכולן.';
+  const bankItems=FOUR_QUESTIONS.map((pair,i)=>'<li><button type="button" onclick="chooseFourQuestion('+i+')">'+englishSafe(pair[lang])+'</button></li>').join('');
   document.getElementById('fourBody').innerHTML=`
     <div class="q-label">מהי השאלה או הכוונה שלך?</div>
     <div class="q-mic-wrap">
@@ -2443,6 +2594,10 @@ function renderFourStart(){
       </button>
     </div>
     <div class="mic-status" id="micStatus"></div>
+    <details class="question-bank" id="fourQuestionBank">
+      <summary>${bankTitle}</summary>
+      <div class="question-bank-panel"><p class="question-bank-help">${bankNote}</p><ul class="question-bank-list">${bankItems}</ul></div>
+    </details>
     <button class="btn" onclick="doFourDraw()">שליפת ארבעה קלפים</button>
     <button class="btn secondary" onclick="showScreen('home')">ביטול</button>`;
 }
@@ -2506,16 +2661,28 @@ function openPastReading(idx){
 }
 
 /* ---- ADD CARD ---- */
-let addImgData=null;
-function showAddCard(){
+let addImgData=null, addPageJournalId=null, addImageRequest=0;
+function showAddCard(journalId=null){
+  if(!detailSuitEditingAllowed())return;
+  const journal=journalId===null?null:books.find(b=>b.id===journalId);
+  if(journalId!==null&&!journal)return;
+  addPageJournalId=journal?.id??null;
   addImgData=null;
+  addImageRequest++;
+  for(const id of ['addFileCamera','addFileGallery','addFileAny'])document.getElementById(id).value='';
+  document.getElementById('addCardHeading').textContent=ui(journal?'הוספת דף חדש':'הוספת קלף חדש');
+  const save=document.getElementById('addSave');
+  save.disabled=false;
+  save.textContent=ui(journal?'שמירת הדף':'שמירת הקלף');
   document.getElementById('addPreview').style.display='none';
   document.getElementById('addName').value='';
   document.getElementById('addNote').value='';
   
   const sel=document.getElementById('addBook');sel.innerHTML='';
   books.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
-  const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent=ui('+ יצירת יומן חדש…');sel.appendChild(oNew);
+  sel.disabled=!!journal;
+  if(journal)sel.value=String(journal.id);
+  else{const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent=ui('+ יצירת יומן חדש…');sel.appendChild(oNew);}
   sel.onchange=function(){document.getElementById('addBookNewWrap').style.display=(sel.value==='__new__')?'block':'none';};
   document.getElementById('addBookNewWrap').style.display='none';
   document.getElementById('addBookNew').value='';
@@ -2535,38 +2702,54 @@ function pickFiles(){ document.getElementById('addFileAny').click(); }
 
 function previewAdd(e){
   const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=ev=>{shrinkImage(ev.target.result,function(small){addImgData=small;const p=document.getElementById('addPreview');p.src=addImgData;p.style.display='block';});};
+  const r=new FileReader(), request=++addImageRequest;
+  const save=document.getElementById('addSave');
+  save.disabled=true;
+  r.onload=ev=>{shrinkImage(ev.target.result,function(small){
+    if(request!==addImageRequest)return;
+    addImgData=small;const p=document.getElementById('addPreview');p.src=addImgData;p.style.display='block';
+    save.disabled=false;
+  });};
+  r.onerror=()=>{if(request===addImageRequest){save.disabled=false;tap(ui('לא ניתן לקרוא את התמונה'));}};
   r.readAsDataURL(f);
 }
 function saveNewCard(){
+  if(!detailSuitEditingAllowed()||document.getElementById('addSave').disabled||!document.getElementById('addCard').classList.contains('active'))return;
   const name=document.getElementById('addName').value.trim();
   if(!name){tap(ui('נא להזין שם לקלף'));return;}
-  let bookId, b;
-  if(document.getElementById('addBook').value==='__new__'){
-    const nm=(document.getElementById('addBookNew').value||'').trim();
-    if(!nm){ tap(ui('נא להזין שם ליומן החדש')); return; }
-    bookId=books.reduce((m,x)=>Math.max(m,x.id),0)+1;
-    const colors=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468'];
-    b={id:bookId,name:nm,color:colors[(bookId-1)%colors.length],cards:[]};
-    books.push(b);
-    try{ const cb=JSON.parse(localStorage.getItem(BOOKS_KEY)||'[]'); cb.push({id:bookId,name:nm}); localStorage.setItem(BOOKS_KEY, JSON.stringify(cb)); }catch(e){}
-    logAction('נוצר יומן חדש: '+nm);
-  }else{
-    bookId=parseInt(document.getElementById('addBook').value);
-    b=books.find(x=>x.id===bookId);
+  const intended=addPageJournalId??document.getElementById('addBook').value;
+  let b=books.find(x=>x.id===Number(intended)), newJournal=null;
+  if(intended==='__new__'){
+    const nm=document.getElementById('addBookNew').value.trim();
+    if(!nm){tap(ui('נא להזין שם ליומן החדש'));return;}
+    newJournal=makeJournal(nm);
+    if(!newJournal){tap(ui('לא ניתן לשמור במכשיר'));return;}
+    b=newJournal;
   }
-  // numbers are unique across every journal, not per journal
-  const maxNo=books.reduce((m,bb)=>bb.cards.reduce((n,c)=>Math.max(n,c.no),m),0);
-  const card={no:maxNo+1,name:name,note:document.getElementById('addNote').value.trim(),suit:((document.getElementById('addSuit').value==='__custom__')?(document.getElementById('addSuitCustom').value.trim()||DEFAULT_SUIT):document.getElementById('addSuit').value),img:addImgData};
+  if(!b)return;
+  const maxNo=Math.max(
+    books.reduce((m,bb)=>bb.cards.reduce((n,c)=>Math.max(n,c.no),m),0),
+    ...(DATA?.cards??[]).map(c=>Number(c.no)||0),
+    ...readStore(DELETED_KEY,[]).map(n=>Number(n)||0)
+  );
+  const card={no:maxNo+1,name,note:document.getElementById('addNote').value.trim(),suit:((document.getElementById('addSuit').value==='__custom__')?(document.getElementById('addSuitCustom').value.trim()||DEFAULT_SUIT):document.getElementById('addSuit').value),img:addImgData};
+  if(!persistNewCard(card,b.id)){
+    if(newJournal){
+      writeStore(BOOKS_KEY,readStore(BOOKS_KEY,[]).filter(x=>x.id!==newJournal.id));
+      books=books.filter(x=>x.id!==newJournal.id);
+    }
+    tap(ui('לא ניתן לשמור במכשיר'));
+    return;
+  }
   b.cards.push(card);
   b.cards.sort((x,y)=>x.no-y.no);
-  const saved=persistNewCard(card,b.id);
   undoStack.push({type:'addCard', bookId:b.id, no:card.no});
+  if(newJournal)logAction('נוצר יומן חדש: '+b.name);
   logAction('נוסף קלף: '+name+' ('+b.name+')');
   renderCounter();
-  tap(saved ? (ui('הקלף נוסף ליומן ')+b.name) : ui('הקלף נוסף, אך לא ניתן היה לשמור אותו במכשיר'));
-  showScreen('home');
+  tap(ui(addPageJournalId===null?'הקלף נוסף ליומן ':'הדף נוסף ליומן ')+b.name);
+  if(addPageJournalId!==null)openBook(b.id);
+  else showScreen('home');
 }
 
 
@@ -2823,6 +3006,7 @@ function toggleEditingAllowed(){ setEditingAllowed(!editingAllowed()); }
 
 function applyEditLock(){
   const lock=!editingAllowed();
+  for(const el of document.querySelectorAll('.journal-plus'))el.hidden=!detailSuitEditingAllowed();
   document.querySelectorAll('.edit-btn-inline, .del-card-btn').forEach(function(e){
     e.style.display = lock ? 'none' : '';
   });
@@ -3089,24 +3273,38 @@ function usageSummary(){
 }
 
 /* --- create a new journal --- */
-function createBook(){
-  if(READONLY)return;
-  const name=(document.getElementById('newBookName').value||'').trim();
-  if(!name){ tap(ui('נא להזין שם ליומן')); return; }
+function makeJournal(name){
+  if(!detailSuitEditingAllowed())return null;
   const id=books.reduce((m,b)=>Math.max(m,b.id),0)+1;
-  const colors=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468'];
-  books.push({id:id, name:name, color:colors[(id-1)%colors.length], cards:[]});
-  try{
-    const cb=JSON.parse(localStorage.getItem(BOOKS_KEY)||'[]');
-    cb.push({id:id,name:name});
-    localStorage.setItem(BOOKS_KEY, JSON.stringify(cb));
-  }catch(e){}
-  undoStack.push({type:'createBook', id:id});
+  const saved=readStore(BOOKS_KEY,[]);
+  if(!Array.isArray(saved)||!writeStore(BOOKS_KEY,[...saved,{id,name}]))return null;
+  const colors=BOOK_COLORS.slice(0,12);
+  const journal={id,name,color:colors[(id-1)%colors.length],cards:[]};
+  books.push(journal);
+  return journal;
+}
+function showNewJournal(){
+  if(!detailSuitEditingAllowed())return;
+  document.getElementById('journalName').value='';
+  showScreen('newJournal');
+}
+function createBook(inputId='newBookName',fromList=false){
+  if(!detailSuitEditingAllowed())return;
+  const input=document.getElementById(inputId);
+  const name=(input?.value||'').trim();
+  if(!name){tap(ui('נא להזין שם ליומן'));return;}
+  const journal=makeJournal(name);
+  if(!journal){tap(ui('לא ניתן לשמור במכשיר'));return;}
+  undoStack.push({type:'createBook', id:journal.id});
   logAction('נוצר יומן חדש: '+name);
-  document.getElementById('newBookName').value='';
+  input.value='';
   renderCounter();
   tap(ui('היומן "')+name+ui('" נוצר'));
-  renderSettings();
+  if(fromList){
+    if(screenTrail.at(-1)==='books')screenTrail.pop();
+    showScreen('books',false);
+    openBook(journal.id);
+  }else renderSettings();
 }
 
 /* --- undo last action --- */
@@ -3540,7 +3738,7 @@ const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','c
 function applyReadOnly(){
   if(!READONLY)return;
   document.body.classList.add('readonly');
-  document.querySelectorAll('#home .bottom-row,#home [onclick="showAddCard()"],#installBar').forEach(e=>e.remove());
+  document.querySelectorAll('#home .bottom-row,#home [onclick="showAddCard()"],#installBar,.journal-plus').forEach(e=>e.remove());
   document.querySelectorAll('.screen').forEach(e=>{if(!VIEWER_SCREENS.has(e.id))e.remove();});
   document.querySelectorAll('#home .group-row').forEach(row=>{
     if(row.childElementCount===1){
