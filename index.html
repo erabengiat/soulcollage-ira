@@ -757,6 +757,34 @@
     #cardEdit .edit-media.no-photo{flex:0 0 14%;}
     #cardEdit .add-preview{flex:0 1 auto;height:auto;max-height:min(48dvh,360px);}
   }
+  /* A phone-size add form, with overflow fallback for the keyboard or zoom. */
+  html:has(#addCard.active),body:has(#addCard.active){height:100dvh;min-height:0;overflow:hidden;}
+  body:has(#addCard.active) .app{height:100dvh;min-height:0;}
+  body:has(#addCard.active) #homeFab{top:calc(var(--card-action-top) + var(--add-viewport-top,0px));}
+  #addCard.screen.active{position:relative;top:var(--add-viewport-top,0px);min-height:0;height:var(--add-viewport-height,100dvh);padding:0;overflow:hidden;}
+  #addCard .subhead{min-height:calc(64px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 68px 0;flex:none;}
+  #addCard .subhead h2{font-size:clamp(18px,5vw,23px);line-height:1.1;margin:0;}
+  #addCard .add-compact{display:flex;flex-direction:column;gap:7px;width:min(100%,570px);min-height:0;max-width:none;margin:0 auto;padding:5px 13px max(9px,env(safe-area-inset-bottom,0px));overflow-y:auto;}
+  #addCard .add-compact > :not(.add-compact-desc){flex:none;}
+  #addCard .src-grid{margin:0;gap:6px;}
+  #addCard .src-btn{min-height:46px;padding:3px 4px;gap:3px;font-size:14px;line-height:1.1;}
+  #addCard .src-btn svg{width:19px;height:19px;}
+  #addCard .src-hint{margin:0;font-size:12px;line-height:1.2;}
+  #addCard #addPreview{width:100%;height:clamp(42px,13dvh,108px);object-fit:contain;margin:0;}
+  #addCard .add-compact-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;}
+  #addCard .add-compact-wide{grid-column:1/-1;}
+  #addCard .add-compact .field{min-width:0;margin:0;}
+  #addCard .add-compact label{font-size:16px;line-height:1.12;margin:0 0 3px;padding:0;}
+  #addCard .add-compact :is(.field input[type="text"],.field select,.field textarea){display:block;min-height:0;padding:5px 8px;font-size:16px;line-height:1.22;border-radius:8px;}
+  #addCard .add-compact :is(.field input[type="text"],.field select){height:39px;}
+  #addCard .add-compact select:disabled{opacity:1;}
+  #addCard .add-compact-desc{display:flex;flex-direction:column;flex:1 1 auto;min-height:66px;}
+  #addCard #addNote{flex:1 1 0;height:0;resize:none;overflow-y:auto;overscroll-behavior:contain;}
+  #addCard #addSave{min-height:43px;margin:0;padding:6px 8px;font-size:17px;line-height:1.15;}
+  @media(max-height:500px){
+    #addCard .add-compact{gap:4px;}
+    #addCard #addPreview{height:42px;}
+  }
   #cardEdit.edit-short .subhead{min-height:44px;}
   #cardEdit.edit-short .edit-layout{padding-block:4px;gap:5px;}
   #cardEdit.edit-short .edit-media{flex:0 0 auto;}
@@ -879,8 +907,6 @@ const UI_EN={
   "העתקת קישור לצפייה": "Copy view-only link",
   "קישור לצפייה בלבד": "View-only link",
   "הוספת יומן חדש": "Add a journal",
-  "הוספת דף חדש": "Add a page",
-  "שמירת הדף": "Save page",
   "שם היומן החדש...": "New journal name…",
   "יצירת יומן": "Create journal",
   "ביטול הפעולה האחרונה": "Undo last action",
@@ -943,7 +969,6 @@ const UI_EN={
   "נא להזין שם לקלף": "Enter a card name",
   "לא ניתן לשמור במכשיר": "Could not save on this device",
   "לא ניתן לקרוא את התמונה": "Could not read the image",
-  "הדף נוסף ליומן ": "Page added to ",
   "נערך קלף: ": "Edited card: ",
   "השינויים נשמרו במכשיר": "Changes saved on this device",
   "אין קלפים לשליפה": "There are no cards to draw",
@@ -1222,23 +1247,14 @@ if (!READONLY && 'serviceWorker' in navigator) {
 
   <!-- BOOKS -->
   <div class="screen" id="books">
-    <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>היומנים</h2><span class="sub-count" id="booksCount"></span><button class="journal-plus" id="journalAdd" type="button" aria-label="הוספת יומן חדש" title="הוספת יומן חדש" onclick="showNewJournal()" hidden>+</button></div>
+    <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>היומנים</h2><span class="sub-count" id="booksCount"></span></div>
     <div class="books" id="booksGrid"></div>
     <div class="footer">בחרו יומן כדי לצפות בקלפים שבו</div>
   </div>
 
-  <!-- CREATE JOURNAL -->
-  <div class="screen" id="newJournal">
-    <div class="subhead"><h2>הוספת יומן חדש</h2></div>
-    <form class="add-form" onsubmit="event.preventDefault();createBook('journalName',true)">
-      <div class="field"><label for="journalName">שם היומן החדש</label><input type="text" id="journalName" dir="auto" required></div>
-      <button class="btn clay" type="submit">יצירת יומן</button>
-    </form>
-  </div>
-
   <!-- CARDS IN BOOK -->
   <div class="screen" id="bookCards">
-    <div class="subhead"><button class="back" onclick="showScreen('books')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="bookTitle">ספר</h2><span class="sub-count" id="bookCardCount"></span><button class="journal-plus" id="journalPageAdd" type="button" aria-label="הוספת דף חדש" title="הוספת דף חדש" onclick="showAddCard(openJournalId)" hidden>+</button></div>
+    <div class="subhead"><button class="back" onclick="showScreen('books')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="bookTitle">ספר</h2><span class="sub-count" id="bookCardCount"></span><button class="journal-plus" id="journalPageAdd" type="button" aria-label="הוספת קלף חדש" title="הוספת קלף חדש" onclick="showAddCard(openJournalId)" hidden>+</button></div>
     <div class="cards" id="cardsGrid"></div>
   </div>
 
@@ -1304,7 +1320,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- ADD CARD -->
   <div class="screen" id="addCard">
     <div class="subhead"><h2 id="addCardHeading">הוספת קלף חדש</h2></div>
-    <div class="add-form">
+    <div class="add-form add-compact">
       <div class="src-grid">
         <button type="button" class="src-btn" onclick="pickCamera()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -1323,13 +1339,15 @@ if (!READONLY && 'serviceWorker' in navigator) {
       <input type="file" id="addFileCamera" accept="image/*" capture="environment" style="display:none" onchange="previewAdd(event)">
       <input type="file" id="addFileGallery" accept="image/*" style="display:none" onchange="previewAdd(event)">
       <input type="file" id="addFileAny" accept="image/*,.heic,.heif" style="display:none" onchange="previewAdd(event)">
-      <img id="addPreview" class="add-preview">
-      <div class="field"><label>שם הקלף</label><input type="text" id="addName" placeholder=""></div>
-      <div class="field"><label>יומן</label><select id="addBook"></select></div>
-      <div class="field" id="addBookNewWrap" style="display:none"><label>שם היומן החדש</label><input type="text" id="addBookNew" placeholder="שם היומן..."></div>
-      <div class="field"><label>סדרה</label><select id="addSuit"></select></div>
-      <div class="field" id="addSuitCustomWrap" style="display:none"><label>שם הסדרה</label><input type="text" id="addSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
-      <div class="field"><label class="lbl-mark">תאור הקלף</label><textarea id="addNote" placeholder=""></textarea></div>
+      <img id="addPreview" class="add-preview" alt="" style="display:none">
+      <div class="add-compact-meta">
+        <div class="field add-compact-wide"><label for="addName">שם הקלף</label><input type="text" id="addName" dir="auto"></div>
+        <div class="field"><label for="addBook">יומן</label><select id="addBook"></select></div>
+        <div class="field"><label for="addSuit">סדרה</label><select id="addSuit"></select></div>
+        <div class="field add-compact-wide" id="addBookNewWrap" style="display:none"><label for="addBookNew">שם היומן החדש</label><input type="text" id="addBookNew" dir="auto" placeholder="שם היומן..."></div>
+        <div class="field add-compact-wide" id="addSuitCustomWrap" style="display:none"><label for="addSuitCustom">שם הסדרה</label><input type="text" id="addSuitCustom" dir="auto" placeholder="כתבו שם סדרה חדש..."></div>
+      </div>
+      <div class="field add-compact-desc"><label class="lbl-mark" for="addNote">תאור הקלף</label><textarea id="addNote" dir="auto"></textarea></div>
       <button class="btn clay" id="addSave" type="button" onclick="saveNewCard()">שמירת הקלף</button>
     </div>
   </div>
@@ -1614,7 +1632,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.4';
+const APP_VERSION = 'v81.5';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -2388,6 +2406,17 @@ function fitCardEditor(){
 window.addEventListener('resize',fitCardEditor);
 window.visualViewport?.addEventListener('resize',fitCardEditor);
 window.visualViewport?.addEventListener('scroll',fitCardEditor);
+function fitAddCard(){
+  const page=document.getElementById('addCard');
+  if(!page?.classList.contains('active'))return;
+  const vv=window.visualViewport;
+  const vp=vv&&Math.abs(vv.scale-1)<.05?vv:null;
+  page.style.setProperty('--add-viewport-height',Math.floor(vp?.height??window.innerHeight)+'px');
+  document.body.style.setProperty('--add-viewport-top',Math.floor(vp?.offsetTop??0)+'px');
+}
+window.addEventListener('resize',fitAddCard);
+window.visualViewport?.addEventListener('resize',fitAddCard);
+window.visualViewport?.addEventListener('scroll',fitAddCard);
 function openEdit(){
   if(!currentCard||!detailSuitEditingAllowed())return;
   const b=books.find(x=>x.id===currentCard.bookId);
@@ -2670,10 +2699,8 @@ function showAddCard(journalId=null){
   addImgData=null;
   addImageRequest++;
   for(const id of ['addFileCamera','addFileGallery','addFileAny'])document.getElementById(id).value='';
-  document.getElementById('addCardHeading').textContent=ui(journal?'הוספת דף חדש':'הוספת קלף חדש');
   const save=document.getElementById('addSave');
   save.disabled=false;
-  save.textContent=ui(journal?'שמירת הדף':'שמירת הקלף');
   document.getElementById('addPreview').style.display='none';
   document.getElementById('addName').value='';
   document.getElementById('addNote').value='';
@@ -2747,7 +2774,7 @@ function saveNewCard(){
   if(newJournal)logAction('נוצר יומן חדש: '+b.name);
   logAction('נוסף קלף: '+name+' ('+b.name+')');
   renderCounter();
-  tap(ui(addPageJournalId===null?'הקלף נוסף ליומן ':'הדף נוסף ליומן ')+b.name);
+  tap(ui('הקלף נוסף ליומן ')+b.name);
   if(addPageJournalId!==null)openBook(b.id);
   else showScreen('home');
 }
@@ -3283,14 +3310,9 @@ function makeJournal(name){
   books.push(journal);
   return journal;
 }
-function showNewJournal(){
+function createBook(){
   if(!detailSuitEditingAllowed())return;
-  document.getElementById('journalName').value='';
-  showScreen('newJournal');
-}
-function createBook(inputId='newBookName',fromList=false){
-  if(!detailSuitEditingAllowed())return;
-  const input=document.getElementById(inputId);
+  const input=document.getElementById('newBookName');
   const name=(input?.value||'').trim();
   if(!name){tap(ui('נא להזין שם ליומן'));return;}
   const journal=makeJournal(name);
@@ -3300,11 +3322,7 @@ function createBook(inputId='newBookName',fromList=false){
   input.value='';
   renderCounter();
   tap(ui('היומן "')+name+ui('" נוצר'));
-  if(fromList){
-    if(screenTrail.at(-1)==='books')screenTrail.pop();
-    showScreen('books',false);
-    openBook(journal.id);
-  }else renderSettings();
+  renderSettings();
 }
 
 /* --- undo last action --- */
@@ -3826,6 +3844,7 @@ function showScreen(id,track=true,journalTile=null){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   target.classList.add('active');
   if(id==='cardEdit')fitCardEditor();
+  if(id==='addCard')fitAddCard();
   if(id==='books')renderBooks();
   if(journalTile){
     scrollResetGeneration++;
