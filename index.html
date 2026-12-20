@@ -683,7 +683,6 @@
   #cardDetail .detail-meta-line .edit-btn-inline {margin-inline-start:auto;}
   #cardDetail .fld-note-label {font-size:16px;margin:5px 0 3px;}
   #cardDetail .note-box {margin:0 0 7px;padding:8px 9px;font-size:16px;line-height:1.36;}
-  #cardDetail .del-card-btn {margin-top:3px;}
   :is(#cardDetail,#cardSymbols) .detail-title-group {flex:1;min-width:0;text-align:center;}
   #cardDetail .detail-page-label {display:block;font-size:13px;font-weight:500;line-height:1.15;color:var(--teal);}
   :is(#detailHead,#symbolsCardTitle) {margin:0;font-size:calc(clamp(15px,4.5vw,20px) + 2px);font-weight:800;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.12;}
@@ -718,8 +717,43 @@
   #cardDetail #detailSuit {font-weight:400;appearance:none;}
   #cardEditPencil:not([hidden]){margin-inline-start:auto;align-self:center;flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--teal);color:var(--cream);cursor:pointer;}
   #cardEditPencil svg{width:19px;height:19px;}
-  #cardEdit .edit-card-id{text-align:right;margin:5px 0 12px;font-size:16px;color:var(--teal);}
-  #cardEdit .add-preview{object-fit:contain;max-height:30dvh;}
+  html:has(#cardEdit.active),body:has(#cardEdit.active){height:100dvh;min-height:0;overflow:hidden;}
+  body:has(#cardEdit.active) .app{height:100dvh;min-height:0;}
+  body:has(#cardEdit.active) #homeFab{top:calc(var(--card-action-top) + var(--edit-top,0px));}
+  #cardEdit.screen.active{position:fixed;inset-inline:0;top:var(--edit-top,0px);bottom:auto;height:var(--edit-height,100dvh);min-height:0;padding:0;overflow:hidden;align-items:center;background:var(--cream);}
+  #cardEdit .subhead{width:100%;min-height:52px;flex:none;padding:3px 66px;position:relative;}
+  #cardEdit .subhead h2{color:var(--clay);font-size:22px;}
+  #cardEdit .edit-layout{width:min(100%,760px);min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding:8px 14px max(9px,env(safe-area-inset-bottom,0px));}
+  #cardEdit .edit-media{flex:0 1 clamp(48px,calc(var(--edit-height,100dvh)*.26),220px);display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:3px;}
+  #cardEdit .edit-media.no-photo{flex:0 0 auto;}
+  #cardEdit .edit-card-id{flex:none;text-align:center;font-size:15px;line-height:1.2;color:var(--teal);}
+  #cardEdit .add-preview{flex:1 1 0;min-height:0;width:100%;height:0;object-fit:contain;margin:0;}
+  #cardEdit .edit-fields{min-width:0;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:7px;}
+  #cardEdit .edit-meta-fields{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:6px 9px;}
+  #cardEdit #editSuitCustomWrap{grid-column:1/-1;}
+  #cardEdit .edit-fields .field{min-width:0;margin:0;}
+  #cardEdit .edit-fields label{font-size:16px;line-height:1.2;margin:0 0 3px;padding:0;}
+  #cardEdit .edit-fields :is(.field input[type="text"],.field select,.field textarea){display:block;min-height:0;padding:6px 9px;font-size:17px;line-height:1.3;border-radius:8px;}
+  #cardEdit .edit-fields :is(.field input[type="text"],.field select){height:40px;}
+  #cardEdit .edit-description{min-height:0;display:flex;flex-direction:column;flex:1 1 auto;}
+  #cardEdit #editNote{flex:1 1 0;height:0;resize:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+  #cardEdit .edit-actions{flex:none;display:flex;align-items:stretch;gap:6px;}
+  #cardEdit .edit-actions :is(.btn,.del-card-btn){flex:1 1 0;min-width:0;width:auto;min-height:42px;margin:0;padding:5px 4px;font-size:16px;line-height:1.15;border-radius:8px;}
+  #cardEdit .edit-actions button[hidden]{display:none!important;}
+  @media(min-width:650px){
+    #cardEdit .edit-layout{flex-direction:row;gap:20px;}
+    #cardEdit .edit-media{flex:0 0 37%;justify-content:center;}
+    #cardEdit .edit-media.no-photo{flex:0 0 14%;}
+    #cardEdit .add-preview{flex:0 1 auto;height:auto;max-height:min(48dvh,360px);}
+  }
+  #cardEdit.edit-short .subhead{min-height:44px;}
+  #cardEdit.edit-short .edit-layout{padding-block:4px;gap:5px;}
+  #cardEdit.edit-short .edit-media{flex:0 0 auto;}
+  #cardEdit.edit-short #editImg{display:none!important;}
+  #cardEdit.edit-short .edit-fields{gap:4px;}
+  #cardEdit.edit-short .edit-meta-fields{row-gap:3px;}
+  #cardEdit.edit-short .edit-actions button{min-height:36px;}
+  #cardEdit.edit-short .edit-fields :is(.field input[type="text"],.field select){height:35px;}
   #cardDetail .fld-note-label {margin-top:4px;}
   #cardDetail #openCardSymbols{align-self:center;min-height:36px;border:0;background:transparent;color:var(--clay);font:inherit;font-size:15px;padding:3px 8px;cursor:pointer;}
   #cardSymbols .symbol-body{width:100%;max-width:430px;margin-inline:auto;padding:8px 14px 26px;}
@@ -862,16 +896,24 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- CARD EDIT -->
   <div class="screen" id="cardEdit">
     <div class="subhead"><button class="back" id="editBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>עריכת קלף</h2></div>
-    <div class="add-form">
-      <img id="editImg" class="add-preview" alt="">
-      <div class="edit-card-id"><bdi id="editCardNumber" dir="ltr"></bdi></div>
-      <div class="field"><label for="editName">שם הקלף</label><input type="text" id="editName"></div>
-      <div class="field"><label>סדרה</label><select id="editSuit"></select></div>
-      <div class="field" id="editSuitCustomWrap" style="display:none"><label>שם הסדרה</label><input type="text" id="editSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
-
-      <div class="field"><label class="lbl-mark">תאור הקלף</label><textarea id="editNote" style="min-height:160px"></textarea></div>
-      <button class="btn clay" onclick="saveEdit()">שמירה</button>
-      <button class="btn secondary" onclick="showScreen('cardDetail')">ביטול</button>
+    <div class="edit-layout">
+      <div class="edit-media">
+        <img id="editImg" class="add-preview" alt="">
+        <div class="edit-card-id"><bdi id="editCardNumber" dir="ltr"></bdi></div>
+      </div>
+      <div class="edit-fields">
+        <div class="edit-meta-fields">
+          <div class="field"><label for="editName">שם הקלף</label><input type="text" id="editName"></div>
+          <div class="field"><label for="editSuit">סדרה</label><select id="editSuit"></select></div>
+          <div class="field" id="editSuitCustomWrap" style="display:none"><label for="editSuitCustom">שם הסדרה</label><input type="text" id="editSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
+        </div>
+        <div class="field edit-description"><label for="editNote">תיאור הקלף</label><textarea id="editNote"></textarea></div>
+        <div class="edit-actions">
+          <button type="button" class="btn clay" onclick="saveEdit()">שמירה</button>
+          <button type="button" class="btn secondary" onclick="showScreen('cardDetail')">ביטול</button>
+          <button type="button" class="del-card-btn" id="editDeleteBtn" onclick="deleteCardPrompt()" hidden>מחיקת הקלף</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1207,8 +1249,8 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.35';
-const APP_VERSION_LABEL = 'גרסה 80.35 · 12/26';
+const APP_VERSION = 'v80.36';
+const APP_VERSION_LABEL = 'גרסה 80.36 · 12/26';
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1293,9 +1335,9 @@ function unpersistDelete(no){
 }
 
 /* Asks for the word, then removes the card. */
+function canDeleteEditedCard(){return !!currentCard&&!currentCard.drawn&&!currentCard.position&&editingAllowed();}
 function deleteCardPrompt(){
-  if(!currentCard) return;
-  if(typeof READONLY!=='undefined' && READONLY) return;
+  if(!document.querySelector('#cardEdit.active')||!canDeleteEditedCard())return;
   const b = books.find(x=>x.id===currentCard.bookId);
   const c = b && b.cards.find(x=>x.no===currentCard.no);
   if(!c) return;
@@ -1310,8 +1352,13 @@ function deleteCardPrompt(){
   logAction('נמחק קלף: ' + (c.name||c.no));
   renderCounter();
   tap('הקלף נמחק');
-  showScreen(currentCard.from||'bookCards');
+  const from=currentCard.from||'bookCards';
   currentCard=null;
+  while(['cardDetail','cardEdit',from].includes(screenTrail.at(-1)))screenTrail.pop();
+  showScreen(from,false);
+  if(from==='bookCards')openBook(b.id);
+  else if(from==='search')runSearch();
+  else if(from==='thumbs')openThumbs();
 }
 
 /* Re-applies everything that was saved. Called once, from loadData(). */
@@ -1720,7 +1767,6 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
     <div class="fld-label fld-note-label">תיאור הקלף:</div>
     ${noteHtml}
     <button id="openCardSymbols" type="button">רשימת הסמלים בקלף</button>
-    ${READONLY||drawn||!live||position?'':`<button class="del-card-btn" id="delBtn">מחיקת הקלף</button>`}
     ${drawn?'<button class="btn secondary draw-again" style="margin-top:6px" onclick="drawOne()">שליפה נוספת</button>':''}`;
   document.getElementById('detailHead').textContent=c.name||'—';
   document.getElementById('detailCardNumber').textContent=b?b.id+'-'+c.no:String(c.no||'');
@@ -1737,7 +1783,6 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   }
   attachImgLoaders(document.getElementById('detailBody'));
   showScreen('cardDetail');
-  const _delb=document.getElementById('delBtn'); if(_delb) _delb.onclick=deleteCardPrompt;
   applyEditLock();
 }
 
@@ -1954,6 +1999,20 @@ function changeSuitInline(val){
 }
 
 /* ---- EDIT CARD ---- */
+function fitCardEditor(){
+  const page=document.getElementById('cardEdit');
+  if(!page?.classList.contains('active'))return;
+  const vv=window.visualViewport;
+  const useVisual=vv&&Math.abs(vv.scale-1)<.05;
+  const height=Math.floor(useVisual?vv.height:window.innerHeight);
+  const top=Math.floor(useVisual?vv.offsetTop:0);
+  document.documentElement.style.setProperty('--edit-height',height+'px');
+  document.documentElement.style.setProperty('--edit-top',top+'px');
+  page.classList.toggle('edit-short',height<420);
+}
+window.addEventListener('resize',fitCardEditor);
+window.visualViewport?.addEventListener('resize',fitCardEditor);
+window.visualViewport?.addEventListener('scroll',fitCardEditor);
 function openEdit(){
   if(!currentCard||!detailSuitEditingAllowed())return;
   const b=books.find(x=>x.id===currentCard.bookId);
@@ -1962,6 +2021,8 @@ function openEdit(){
   const image=document.getElementById('editImg');
   if(c.img)image.src=c.img;else image.removeAttribute('src');
   image.style.display=c.img?'block':'none';
+  image.parentElement.classList.toggle('no-photo',!c.img);
+  document.getElementById('editDeleteBtn').hidden=!canDeleteEditedCard();
   document.getElementById('editCardNumber').textContent=b.id+'-'+c.no;
   document.getElementById('editName').value=c.name||'';
   document.getElementById('editNote').value=c.note||'';
@@ -3204,6 +3265,7 @@ function showScreen(id,track=true,journalTile=null){
   }
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   target.classList.add('active');
+  if(id==='cardEdit')fitCardEditor();
   if(id==='books')renderBooks();
   if(journalTile){
     scrollResetGeneration++;
