@@ -700,10 +700,10 @@
   :is(#cardDetail,#cardSymbols) .subhead.title-wide {padding:68px 14px 2px;}
   body.readonly :is(#cardDetail,#cardSymbols) .subhead.title-wide {padding-top:92px;}
   #cardDetail #detailCardId {position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:var(--teal);}
-  #cardDetail .detail-card-number {margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:6px;padding:5px 14px 8px;text-align:right;font-size:14px;color:var(--teal);}
-  #cardDetail #detailCardNumber{grid-column:1;}
-  #cardDetail #detailCardPage{grid-column:2;text-align:center;white-space:nowrap;}
-  #cardDetail #detailCardDate {grid-column:3;text-align:left;}
+  #cardDetail .detail-card-number {margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);direction:rtl;align-items:baseline;gap:6px;padding:5px 14px 8px;text-align:right;font-size:14px;color:var(--teal);}
+  #cardDetail .detail-number-and-page{grid-column:1;justify-self:start;white-space:nowrap;}
+  #cardDetail #detailCardPage:not([hidden]){margin-inline-start:.35em;}
+  #cardDetail #detailCardDate {grid-column:2;text-align:left;}
   #cardDetail :is(#detailCardNumber,#detailCardPage,#detailCardDate){white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2;}
   #cardDetail .detail > .edit-btn-inline {display:block;margin:0 0 2px auto;}
   #cardDetail .detail-suit-picker {position:relative;min-width:0;max-width:100%;}
@@ -1262,7 +1262,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <div class="screen" id="cardDetail">
     <div class="subhead"><div class="detail-title-group"><h2 id="detailHead"></h2></div></div>
     <div class="detail" id="detailBody"></div>
-    <footer class="detail-card-number"><bdi id="detailCardNumber" dir="ltr"></bdi><span id="detailCardPage" title="מספר עמוד בלופה" hidden><bdi id="detailCardPageValue" dir="ltr"></bdi></span><span id="detailCardDate" hidden><bdi dir="ltr"><time id="detailCardDateValue"></time></bdi></span></footer>
+    <footer class="detail-card-number"><bdi class="detail-number-and-page" dir="ltr"><span id="detailCardNumber"></span><span id="detailCardPage" title="מספר עמוד בלופה" hidden><span id="detailCardPageValue"></span></span></bdi><span id="detailCardDate" hidden><bdi dir="ltr"><time id="detailCardDateValue"></time></bdi></span></footer>
   </div>
   <!-- SYMBOLS FOR THE CURRENT CARD -->
   <div class="screen" id="cardSymbols">
@@ -1632,7 +1632,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.5';
+const APP_VERSION = 'v81.6';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -2125,7 +2125,7 @@ function showLupaPage(bookId,no){
   const text=document.getElementById('detailCardPageValue');
   const page=LUPA_PAGES[bookId]?.[no];
   wrap.hidden=!Number.isInteger(page);
-  text.textContent=wrap.hidden?'':String(page);
+  text.textContent=wrap.hidden?'':'('+page+')';
 }
 function showOriginalCardDate(no){
   const wrap=document.getElementById('detailCardDate');
