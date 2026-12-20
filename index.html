@@ -767,6 +767,15 @@
   #cardSymbols .symbol-label{display:block;margin-bottom:3px;font-size:17px;font-weight:400;}
   #cardSymbols .symbol-list p{margin:0;font-size:16px;line-height:1.5;color:#000;}
   #cardDetail .note-box {margin-bottom:4px;padding:6px 9px;}
+  #cover{position:relative;}
+  .language-choice{position:absolute;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:52;white-space:nowrap;}
+  .language-choice button{font:inherit;font-size:14px;color:var(--teal);background:var(--cream);border:1px solid var(--teal);border-radius:999px;min-height:31px;padding:3px 10px;cursor:pointer;}
+  .language-choice button[aria-pressed="true"]{background:var(--teal);color:var(--cream);}
+  html[lang="en"] :is(#homeFab,#detailNextCard) svg{transform:scaleX(-1);}
+  html[lang="en"] :is(.field label,.field input,.field textarea,.edit-card-id,.detail-meta-line,.note-box){text-align:start;}
+  html[lang="en"] .detail-card-number{direction:rtl;}
+  html[lang="en"] :is(.detail-note-header,.detail-section-label,.tile-label){overflow-wrap:normal;}
+  :is(#detailHead,#symbolsCardTitle,#detailNote,#editName,#editNote,#fourQ){unicode-bidi:plaintext;}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -778,6 +787,291 @@
   <meta http-equiv="Expires" content="0">
 
 <script>
+const UI_EN={
+  "טוען את האוסף…": "Loading the collection…",
+  "רגע אחד, הקלפים בדרך": "The cards will be ready in a moment",
+  "סול קולאז'": "SoulCollage",
+  "של עירא": "by Ira",
+  "סול קולאז' של עירא": "Ira’s SoulCollage",
+  "תודות": "Acknowledgments",
+  "תודה לסינה פרוסט מייסדת שיטת סול קולאז' ולמיכל שהם שביב המנחה שלי.": "Thank you to Seena Frost, founder of SoulCollage, and to my facilitator, Michal Shoham Shaviv.",
+  "תודה לכל האמנים, צלמים, עיתונים, חוברות, ספרים ששימשו אותי ביצירת הקלפים.": "Thank you to the artists, photographers, newspapers, magazines, and books that helped inspire these cards.",
+  "תודה חמה ומיוחדת לשמי בן זוגי על העידוד להגשים חלום למציאות — ביצירת האפליקציה.": "A warm thank-you to my partner, Shemi, for encouraging me to make this app and turn a dream into reality.",
+  "תודה לקלוד – הרובוט שעזר לנו בצד הטכני.": "Thank you to Claude, the AI assistant that helped us with the technical work.",
+  "קלפים": "Cards",
+  "כניסה לאוסף": "Enter the collection",
+  "צפייה": "Explore",
+  "מצגת הקלפים": "Card slideshow",
+  "היומנים": "Journals",
+  "חיפוש קלף": "Find a card",
+  "שליפת קלף": "Draw a card",
+  "קריאת קלפים": "Card readings",
+  "קריאת 4 קלפים": "Four-card reading",
+  "קריאות קודמות": "Past readings",
+  "הגדרות": "Settings",
+  "עזרה וגיבוי": "Help & Backup",
+  "מאז יולי 2026": "Since July 2026",
+  "בחרו יומן כדי לצפות בקלפים שבו": "Choose a journal to see its cards",
+  "ספר": "Journal",
+  "מספר עמוד בלופה": "Lupa page number",
+  "רשימת הסמלים בקלף": "Card symbols",
+  "עריכת קלף": "Edit card",
+  "שם הקלף": "Card name",
+  "סדרה": "Suit",
+  "יומן": "Journal",
+  "שם הסדרה": "Suit name",
+  "כתבו שם סדרה חדש...": "Enter a new suit name…",
+  "תיאור הקלף": "Card description",
+  "תאור הקלף": "Card description",
+  "שמירה": "Save",
+  "ביטול": "Cancel",
+  "מחיקת הקלף": "Delete card",
+  "הוספת קלף חדש": "Add a card",
+  "הוספת קלף": "Add card",
+  "מצלמה": "Camera",
+  "גלריה /": "Gallery /",
+  "תמונות": "Photos",
+  "קבצים /": "Files /",
+  "בגלריה/קבצים יופיעו גם Google Photos ו-Drive אם הם מותקנים": "Google Photos and Drive may also appear if installed.",
+  "שם היומן החדש": "New journal name",
+  "שם היומן...": "Journal name…",
+  "שמירת הקלף": "Save card",
+  "בחרו את סדר הקלפים במצגת": "Choose the slideshow order",
+  "מהאחרון לראשון": "Newest first",
+  "מהראשון לאחרון": "Oldest first",
+  "אקראי": "Random order",
+  "להתקין את האפליקציה על המסך?": "Install the app on your home screen?",
+  "התקנה": "Install",
+  "לא עכשיו": "Not now",
+  "תמונות ממוזערות": "Thumbnails",
+  "סוג החיפוש": "Search method",
+  "לפי מילת מפתח (שם + הערה)": "By keyword (name and description)",
+  "לפי שם הקלף": "By card name",
+  "לפי מספר קלף": "By card number",
+  "נוסף לאחרונה": "Recently added",
+  "טקסט לחיפוש": "Search text",
+  "הקלידו מילה...": "Enter a keyword…",
+  "לפי יומן": "Filter by journal",
+  "כל היומנים": "All journals",
+  "לפי סדרה (Suit)": "Filter by suit",
+  "כל הסדרות": "All suits",
+  "חזרה למסך הקודם": "Go back",
+  "חזרה למסך הפתיחה": "Back to welcome",
+  "לקלף הבא": "Next card",
+  "לקלף הקודם": "Previous card",
+  "חזרה לרשימת הקלפים": "Back to the card list",
+  "שיתוף לצפייה בלבד": "Share the view-only link",
+  "הקישור פותח את ששת הכפתורים הראשיים באוסף שפורסם, בלי עריכת קלפים, הגדרות או גיבוי. קריאות חדשות אינן משנות את האוסף.": "The link opens the six main options in the published collection, without card editing, settings, or backup. New readings do not change the collection.",
+  "שליחה בוואטסאפ": "Share on WhatsApp",
+  "שליחה במייל": "Share by email",
+  "העתקת קישור לצפייה": "Copy view-only link",
+  "קישור לצפייה בלבד": "View-only link",
+  "הוספת יומן חדש": "Add a journal",
+  "שם היומן החדש...": "New journal name…",
+  "יצירת יומן": "Create journal",
+  "ביטול הפעולה האחרונה": "Undo last action",
+  "מוזיקה בצפייה בקלף": "Slideshow music",
+  "זמן שימוש באפליקציה": "Time in the app",
+  "לוג פעילות": "Activity log",
+  "מוזיקה": "Music",
+  "המוזיקה במצגת:": "Slideshow music:",
+  "מאת": "by",
+  ", מוזיקה חופשית לשימוש שהורדה מ-chosic.com.": ", free-to-use music downloaded from chosic.com.",
+  "מדריכים": "Guides",
+  "מדריך מקוצר": "Quick guide (Hebrew)",
+  "מדריך מפורט": "Full guide (Hebrew)",
+  "גיבוי": "Backup",
+  "הגיבוי שומר את מה שנוסף באפליקציה: יומנים חדשים, קלפים שהוספתם, עריכות, קריאות שמורות ולוג הפעילות.": "A backup includes new journals and cards, edits, saved readings, and the activity log.",
+  "שמירת גיבוי לקובץ": "Save a backup file",
+  "פרסום שינויים לכל המכשירים": "Publish changes to all devices",
+  "עריכה באפליקציה נשמרת רק במכשיר שבו נעשתה. כדי שכל המכשירים יראו אותה, הורידו כאן קובץ data.json מעודכן, החליפו בו את הקובץ שבתיקיית הפרויקט, ובצעו Commit ואז Push.": "Edits are saved in the browser where you made them. To publish them to all devices, download the updated data.json, replace the project's copy, then commit and push the change.",
+  "הורדת data.json מעודכן": "Download updated data.json",
+  "עריכה במכשיר זה": "Editing on this device",
+  "שחזור מגיבוי": "Restore from backup",
+  "מידע": "About",
+  "סדרה:": "Suit:",
+  "בחירת סדרה": "Choose a suit",
+  "תיאור הקלף:": "Card description:",
+  "הגדלת תמונת הקלף": "Enlarge the card image",
+  "שליפה נוספת": "Draw again",
+  "מהי השאלה או הכוונה שלך?": "What is your question or intention?",
+  "כתבו כאן את השאלה, או הקישו על המיקרופון כדי להכתיב...": "Type your question or tap the microphone to dictate…",
+  "הכתבה קולית": "Dictation",
+  "שליפת ארבעה קלפים": "Draw four cards",
+  "השאלה:": "Question:",
+  "שמירת הקריאה": "Save reading",
+  "קריאה חדשה": "New reading",
+  "עדיין אין קריאות שמורות.": "No saved readings yet.",
+  "בצעו קריאת 4 קלפים ושמרו אותה.": "Start a four-card reading and save it.",
+  "אין עדיין קלפים ביומן זה.": "There are no cards in this journal yet.",
+  "שגיאה בטעינת הנתונים:": "Could not load the collection:",
+  "נתיב: data/data.json": "Path: data/data.json",
+  "שגיאה:": "Error:",
+  "מחיקת קלף ": "Delete card ",
+  "\n\nהקלידו את סיסמת המחיקה:": "\n\nEnter the deletion password:",
+  "סיסמה שגויה — הקלף לא נמחק": "Incorrect password. The card was not deleted.",
+  "למחוק את הקלף \"": "Delete the card \"",
+  "\"?\n\nאפשר לבטל מיד לאחר מכן.": "\"?\n\nYou can undo this immediately afterward.",
+  "נמחק קלף: ": "Deleted card: ",
+  "הקלף נמחק": "Card deleted",
+  "לא נמצא data/data.json": "data/data.json was not found",
+  "קובץ הנתונים ריק": "The data file is empty",
+  "תאריך צילום": "Photo date",
+  "תאריך מהקובץ": "Date from the file",
+  "אין עדיין הערה לקלף זה": "This card has no description yet",
+  "תמונת קלף: ": "Card image: ",
+  "טוענת את הרשימה…": "Loading symbols…",
+  "עדיין אין לקלף הזה רשימת סמלים בדוקה.": "This card does not have a reviewed symbol list yet.",
+  "סדרה: ": "Suit: ",
+  "לא ניתן לשמור את הסדרה במכשיר": "Could not save the suit on this device",
+  "הסדרה נשמרה במכשיר": "Suit saved on this device",
+  "אחר...": "Other…",
+  "נא להזין שם לקלף": "Enter a card name",
+  "לא ניתן לשמור במכשיר": "Could not save on this device",
+  "נערך קלף: ": "Edited card: ",
+  "השינויים נשמרו במכשיר": "Changes saved on this device",
+  "אין קלפים לשליפה": "There are no cards to draw",
+  "צריך לפחות 4 קלפים לקריאה": "A reading needs at least four cards",
+  "מי אני": "Who am I?",
+  "מה המצב": "What is happening?",
+  "מה עוזר לי": "What helps me?",
+  "לאן אני הולכת": "Where am I headed?",
+  "הקריאה נשמרה": "Reading saved",
+  "קריאה ללא שאלה": "Reading without a question",
+  "+ יצירת יומן חדש…": "+ Create a new journal…",
+  "סדרה אחרת (כתיבה ידנית)…": "Custom suit…",
+  "נא להזין שם ליומן החדש": "Enter a name for the new journal",
+  "נוצר יומן חדש: ": "Created journal: ",
+  "נוסף קלף: ": "Added card: ",
+  "הקלף נוסף ליומן ": "Card added to ",
+  "הקלף נוסף, אך לא ניתן היה לשמור אותו במכשיר": "The card was added, but could not be saved on this device",
+  "הדפדפן לא תומך בהכתבה קולית. נסו Chrome.": "This browser does not support dictation. Try Chrome.",
+  "מקשיב... דברו עכשיו": "Listening… speak now",
+  "שגיאה בהכתבה: ": "Dictation error: ",
+  "הקלידו מספר קלף, למשל 218": "Enter a card number, for example 218",
+  "(לא נדרש טקסט)": "(No text needed)",
+  "הקלידו חלק משם הקלף...": "Enter part of the card name…",
+  "הקובץ data.json ירד למחשב.\n\n": "The data.json file has been downloaded.\n\n",
+  "1. העתיקו אותו אל התיקייה data שבתוך soulcollage-ira (במקום הקובץ הקיים)\n": "1. Replace the existing file in the soulcollage-ira project's data folder.\n",
+  "2. ב-GitHub Desktop: Commit to main\n": "2. In GitHub Desktop, commit to main.\n",
+  "3. ואז Push origin\n\n": "3. Then choose Push origin.\n\n",
+  "תוך דקה-שתיים האנדרואיד יראה את השינויים.": "Once the update is published, reopen the app while online.",
+  "\n\nשימו לב: לקלפים ": "\n\nNote: cards ",
+  " יש תמונה שצולמה באפליקציה. ": " have a photo added in the app. ",
+  "התמונות אינן נכנסות לקובץ הזה — שלחו לי אותן בנפרד.": "The photos are not included in this file and need to be supplied separately.",
+  "לנקות את העריכות המקומיות מהמכשיר הזה?\n\n": "Clear local edits from this device?\n\n",
+  "מומלץ לאשר לאחר שביצעתם Push — מכאן ואילך הקובץ שבגיטהאב יהיה המקור. ": "Only confirm after you have pushed the changes. From then on, the GitHub file is the source. ",
+  "אם עדיין לא עשיתם Push, בחרו ביטול.": "If you have not pushed yet, choose Cancel.",
+  "העריכות המקומיות נוקו": "Local edits cleared",
+  "עריכה במכשיר זה: מותרת": "Editing on this device: enabled",
+  "עריכה במכשיר זה: חסומה": "Editing on this device: disabled",
+  "עריכה הופעלה במכשיר זה": "Editing enabled on this device",
+  "עריכה נחסמה במכשיר זה": "Editing disabled on this device",
+  "עריכה במכשיר זה: חסומה (מכשיר לצפייה בלבד)": "Editing on this device: disabled (view only)",
+  "מוזיקה פועלת — לחצו להשתקה": "Music is on. Tap to mute.",
+  "מוזיקה מושתקת — לחצו להפעלה": "Music is muted. Tap to turn it on.",
+  "מוזיקה במצגת: פועלת": "Slideshow music: on",
+  "מוזיקה במצגת: מושתקת": "Slideshow music: muted",
+  "אין קלפים": "There are no cards",
+  " שעות ו-": " hours and ",
+  " דקות": " minutes",
+  "היום: ": "Today: ",
+  "\nהחודש: ": "\nThis month: ",
+  "\nהשנה: ": "\nThis year: ",
+  "נא להזין שם ליומן": "Enter a journal name",
+  "היומן \"": "Journal \"",
+  "\" נוצר": "\" was created",
+  "אין פעולה לביטול": "There is no action to undo",
+  "בוטלה יצירת יומן": "Journal creation undone",
+  "בוטלה הוספת קלף": "Adding the card was undone",
+  "בוטלה מחיקת קלף": "Card deletion undone",
+  "בוטל שינוי בקלף": "Card edit undone",
+  "הפעולה האחרונה בוטלה": "The last action was undone",
+  "הלוג נוקה": "Activity log cleared",
+  "אין עדיין פעילות רשומה.": "No activity has been logged yet.",
+  "נשמר גיבוי": "Backup saved",
+  "הגיבוי נשמר": "Backup saved",
+  "שגיאה בשמירת הגיבוי": "Could not save the backup",
+  "קובץ גיבוי לא מתאים": "This is not a compatible backup",
+  "שוחזר גיבוי": "Backup restored",
+  "הגיבוי שוחזר": "Backup restored",
+  "שגיאה בקריאת הגיבוי": "Could not read the backup",
+  "הקישור הועתק": "Link copied",
+  "אפשר להעתיק את הקישור המסומן": "Copy the selected link",
+  " יומנים": " journals",
+  " קלפים": " cards",
+  " קריאות": " readings",
+  " תוצאות": " results",
+  "קלפים לרוחב": "Landscape cards",
+  "שלום,\n\nמזמינה אותך לצפות באוסף הקלפים שלי:\n": "Hello,\n\nI’d like to invite you to view my card collection:\n",
+  "סה\"כ קלפים: ": "Total cards: ",
+  "קלפים עם הערה: ": "Cards with a description: ",
+  "יומנים: ": "Journals: ",
+  "גרסה: ": "Version: ",
+  "תצוגה בלבד | האוסף של עירא": "View only | Ira’s collection"
+};
+const UI_LANG_KEY='soulcollage-ira-ui-language';
+let appLanguage='he';
+try{
+  const asked=new URLSearchParams(location.search).get('lang');
+  const saved=localStorage.getItem(UI_LANG_KEY);
+  appLanguage=asked==='en'||asked==='he'?asked:saved==='en'?'en':'he';
+}catch(_){ if(new URLSearchParams(location.search).get('lang')==='en')appLanguage='en'; }
+document.documentElement.lang=appLanguage;
+document.documentElement.dir=appLanguage==='en'?'ltr':'rtl';
+const ui=h=>appLanguage==='en'?(UI_EN[h]??h):h;
+const isEnglish=()=>appLanguage==='en';
+const UI_SUIT_EN={'ועדה':'Committee','קהילה':'Community','בני לוויה':'Companions','מועצה - ארכיטיפים':'Council – Archetypes','מועצה':'Council','שקט':'Silence'};
+const showSuit=s=>isEnglish()?(UI_SUIT_EN[s]??s):s;
+const showJournal=name=>isEnglish()?String(name).replace(/^יומן (\d+)$/,'Journal $1'):name;
+const staticLabels=[];
+function visitUILabels(root,remember=false){
+  const norm=s=>s.trim().replace(/\s+/g,' ');
+  const visit=node=>{
+    if(node.nodeType===3){
+      const raw=node.nodeValue, key=norm(raw);
+      if(!Object.hasOwn(UI_EN,key))return;
+      const out=raw.replace(/\S[\s\S]*\S|\S/,UI_EN[key]);
+      if(remember)staticLabels.push([node,null,raw,out]);
+      if(isEnglish())node.nodeValue=out;
+    }else if(node.nodeType===1&&!node.matches('script,style,[data-ui-content],[data-language-choice],svg')){
+      for(const name of ['aria-label','title','placeholder','alt']){
+        const raw=node.getAttribute(name);
+        if(!raw||!Object.hasOwn(UI_EN,norm(raw)))continue;
+        const out=UI_EN[norm(raw)];
+        if(remember)staticLabels.push([node,name,raw,out]);
+        if(isEnglish())node.setAttribute(name,out);
+      }
+      for(const child of node.childNodes)visit(child);
+    }
+  };
+  if(root)visit(root);
+}
+function updateLanguageButtons(){
+  document.querySelectorAll('[data-language-choice]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.languageChoice===appLanguage)));
+  const bar=document.getElementById('languageChoice');
+  if(bar)bar.setAttribute('aria-label',isEnglish()?'Application language':'שפת האפליקציה');
+}
+function chooseLanguage(language){
+  if(language!=='he'&&language!=='en')return;
+  appLanguage=language;
+  try{localStorage.setItem(UI_LANG_KEY,language);}catch(_){}
+  const url=new URL(location.href);
+  if(url.searchParams.has('lang')){url.searchParams.set('lang',language);history.replaceState(null,'',url);}
+  document.documentElement.lang=language;
+  document.documentElement.dir=isEnglish()?'ltr':'rtl';
+  document.title=ui("סול קולאז' של עירא");
+  for(const [node,attr,he,en] of staticLabels){
+    const label=isEnglish()?en:he;
+    if(attr)node.setAttribute(attr,label);else node.nodeValue=label;
+  }
+  const banner=document.getElementById('roBanner');
+  if(banner)banner.textContent=ui('תצוגה בלבד | האוסף של עירא');
+  updateLanguageButtons();
+  renderVersionLabels();
+  applyEditLock();
+  updateMusicBtn();
+}
 const READONLY = window.__VIEW_ONLY__ === true || new URLSearchParams(location.search).get('view') === '1';
 if(!READONLY){
   const manifest=document.createElement('link');
@@ -808,6 +1102,10 @@ if (!READONLY && 'serviceWorker' in navigator) {
   
   <!-- COVER -->
   <div class="screen active" id="cover">
+    <div id="languageChoice" class="language-choice" role="group" aria-label="שפת האפליקציה" dir="ltr">
+      <button type="button" data-language-choice="he" lang="he" dir="rtl" onclick="chooseLanguage('he')"><span aria-hidden="true">🇮🇱</span> עברית</button>
+      <button type="button" data-language-choice="en" lang="en" onclick="chooseLanguage('en')"><span aria-hidden="true">🇬🇧</span> English</button>
+    </div>
     <div class="cover-wrap">
       <div class="cover-mark"></div>
       <h1 class="cover-title">סול קולאז'<br><span>של עירא</span></h1>
@@ -903,11 +1201,11 @@ if (!READONLY && 'serviceWorker' in navigator) {
       </div>
       <div class="edit-fields">
         <div class="edit-meta-fields">
-          <div class="field"><label for="editName">שם הקלף</label><input type="text" id="editName"></div>
+          <div class="field"><label for="editName">שם הקלף</label><input type="text" id="editName" dir="auto"></div>
           <div class="field"><label for="editSuit">סדרה</label><select id="editSuit"></select></div>
           <div class="field" id="editSuitCustomWrap" style="display:none"><label for="editSuitCustom">שם הסדרה</label><input type="text" id="editSuitCustom" placeholder="כתבו שם סדרה חדש..."></div>
         </div>
-        <div class="field edit-description"><label for="editNote">תיאור הקלף</label><textarea id="editNote"></textarea></div>
+        <div class="field edit-description"><label for="editNote">תיאור הקלף</label><textarea id="editNote" dir="auto"></textarea></div>
         <div class="edit-actions">
           <button type="button" class="btn clay" onclick="saveEdit()">שמירה</button>
           <button type="button" class="btn secondary" onclick="showScreen('cardDetail')">ביטול</button>
@@ -1249,8 +1547,11 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v80.36';
-const APP_VERSION_LABEL = 'גרסה 80.36 · 12/26';
+const APP_VERSION = 'v81.0';
+function renderVersionLabels(){
+  const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
+  for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
+}
 const BOOK_COLORS=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468','#7A6A4F'];
 function bookColor(id){ return BOOK_COLORS[(id-1) % BOOK_COLORS.length]; }
 let books=[];
@@ -1341,17 +1642,17 @@ function deleteCardPrompt(){
   const b = books.find(x=>x.id===currentCard.bookId);
   const c = b && b.cards.find(x=>x.no===currentCard.no);
   if(!c) return;
-  const pw = prompt('מחיקת קלף ' + c.no + '\n\nהקלידו את סיסמת המחיקה:');
+  const pw = prompt(ui('מחיקת קלף ') + c.no + ui('\n\nהקלידו את סיסמת המחיקה:'));
   if(pw===null) return;                       // cancelled
-  if(!checkDeletePass(pw)){ tap('סיסמה שגויה — הקלף לא נמחק'); return; }
-  if(!confirm('למחוק את הקלף "' + (c.name||c.no) + '"?\n\nאפשר לבטל מיד לאחר מכן.')) return;
+  if(!checkDeletePass(pw)){ tap(ui('סיסמה שגויה — הקלף לא נמחק')); return; }
+  if(!confirm(ui('למחוק את הקלף "') + (c.name||c.no) + ui('"?\n\nאפשר לבטל מיד לאחר מכן.'))) return;
   const snapshot = {no:c.no, name:c.name, note:c.note, suit:c.suit, img:c.img, book:b.id};
   b.cards = b.cards.filter(x=>x.no!==c.no);
   persistDelete(c.no);
   undoStack.push({type:'deleteCard', bookId:b.id, card:snapshot});
   logAction('נמחק קלף: ' + (c.name||c.no));
   renderCounter();
-  tap('הקלף נמחק');
+  tap(ui('הקלף נמחק'));
   const from=currentCard.from||'bookCards';
   currentCard=null;
   while(['cardDetail','cardEdit',from].includes(screenTrail.at(-1)))screenTrail.pop();
@@ -1471,12 +1772,12 @@ async function loadData(){
         lastErr = 'HTTP '+r.status+' → '+url;
       }catch(err){ lastErr = err.message+' → '+url; }
     }
-    if(!res) throw new Error(lastErr||'לא נמצא data/data.json');
+    if(!res) throw new Error(lastErr||ui('לא נמצא data/data.json'));
     DATA = await res.json();
     try{ RAW_DATA = JSON.parse(JSON.stringify(DATA)); }catch(e){ RAW_DATA=null; }
-    if(!DATA || !DATA.cards || !DATA.cards.length) throw new Error('קובץ הנתונים ריק');
+    if(!DATA || !DATA.cards || !DATA.cards.length) throw new Error(ui('קובץ הנתונים ריק'));
   }catch(e){
-    document.body.insertAdjacentHTML('afterbegin','<div style="padding:16px;margin:10px;background:#fff;border:2px solid #a33;border-radius:10px;color:#a33;font-size:16px;line-height:1.6;direction:rtl">שגיאה בטעינת הנתונים:<br><b>'+e.message+'</b><br>נתיב: data/data.json</div>');
+    document.body.insertAdjacentHTML('afterbegin','<div style="padding:16px;margin:10px;background:#fff;border:2px solid #a33;border-radius:10px;color:#a33;font-size:16px;line-height:1.6;direction:'+document.documentElement.dir+'">'+ui('שגיאה בטעינת הנתונים:')+'<br><b>'+e.message+'</b><br>'+ui('נתיב: data/data.json')+'</div>');
     hideBootLoader();
     return;
   }
@@ -1503,7 +1804,7 @@ async function loadData(){
     restoreCustomBooks();
     restoreCardChanges();
   }
-  for (const id of ['appVersion','coverVersion']) { const el=document.getElementById(id); if(el) el.textContent=APP_VERSION_LABEL; }
+  renderVersionLabels();
   const _cc=document.getElementById('coverCount'); if(_cc) _cc.textContent=totalCards();
   applyEditLock();
   renderCounter();
@@ -1556,19 +1857,19 @@ function today(){const d=new Date();return d.toISOString().slice(0,10);}
 function renderBooks(){
   const g=document.getElementById('booksGrid');g.innerHTML='';
   const _bc=document.getElementById('booksCount');
-  if(_bc) _bc.textContent = books.length + ' יומנים';
+  if(_bc) _bc.textContent = books.length + ui(' יומנים');
   books.forEach(b=>{
     const el=document.createElement('div');el.className='book';el.onclick=()=>openBook(b.id);
     const cover=b.cards.length&&b.cards[0].img?`<img class="cover-img" src="${b.cards[0].img}">`:'';
-    el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name">${b.name}</span></div><div class="book-meta">${b.cards.length} קלפים</div>`;
+    el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name" dir="auto">${showJournal(b.name)}</span></div><div class="book-meta">${b.cards.length}${ui(' קלפים')}</div>`;
     g.appendChild(el);
   });
   attachImgLoaders(g);
 }
 function openBook(id){
   const b=books.find(x=>x.id===id);
-  document.getElementById('bookTitle').textContent=b.name;
-  document.getElementById('bookCardCount').textContent=b.cards.length+' קלפים';
+  document.getElementById('bookTitle').textContent=showJournal(b.name);
+  document.getElementById('bookCardCount').textContent=b.cards.length+ui(' קלפים');
 
   const g=document.getElementById('cardsGrid');
   g.innerHTML='';
@@ -1576,7 +1877,7 @@ function openBook(id){
   g.style.padding='10px 14px 30px';
 
   if(!b.cards.length){
-    g.innerHTML='<div class="empty-note">אין עדיין קלפים ביומן זה.</div>';
+    g.innerHTML='<div class="empty-note">'+ui('אין עדיין קלפים ביומן זה.')+'</div>';
     showScreen('bookCards');
     return;
   }
@@ -1585,7 +1886,7 @@ function openBook(id){
   const tallWrap=document.createElement('div');
 
   const wideTitle=document.createElement('div');
-  wideTitle.textContent='קלפים לרוחב';
+  wideTitle.textContent=ui('קלפים לרוחב');
   wideTitle.style.cssText="font-family:'Varela Round',sans-serif;font-size:18px;color:#C0673B;margin:26px 2px 12px;padding-top:14px;border-top:1px solid rgba(36,79,94,.18);";
   wideTitle.style.display='none';
 
@@ -1671,9 +1972,9 @@ function updateCardNavigation(id){
   const arrow=document.getElementById('homeFab');
   if(!arrow)return;
   arrow.style.display=(id==='cover'||id==='slideshow')?'none':'flex';
-  const label=id==='home'?'חזרה למסך הפתיחה':journal
-    ?(journal.index>0?'לקלף הקודם':'חזרה לרשימת הקלפים')
-    :'חזרה למסך הקודם';
+  const label=id==='home'?ui('חזרה למסך הפתיחה'):journal
+    ?(journal.index>0?ui('לקלף הקודם'):ui('חזרה לרשימת הקלפים'))
+    :ui('חזרה למסך הקודם');
   arrow.setAttribute('aria-label',label);
   arrow.title=label;
 }
@@ -1745,7 +2046,7 @@ function showOriginalCardDate(no){
   if(!value){text.textContent='';text.removeAttribute('datetime');wrap.removeAttribute('title');return;}
   const d=String(Math.abs(value));
   const year=d.slice(0,4),month=d.slice(4,6),day=d.slice(6,8);
-  wrap.title=value>0?'תאריך צילום':'תאריך מהקובץ';
+  wrap.title=value>0?ui('תאריך צילום'):ui('תאריך מהקובץ');
   text.textContent=day+'.'+month+'.'+year;
   text.setAttribute('datetime',year+'-'+month+'-'+day);
 }
@@ -1772,7 +2073,9 @@ function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
   document.getElementById('detailCardNumber').textContent=b?b.id+'-'+c.no:String(c.no||'');
   showOriginalCardDate(c.no);
   showLupaPage(b?.id,c.no);
-  document.getElementById('detailNote').textContent=c.note||'אין עדיין הערה לקלף זה';
+  document.getElementById('detailNote').dir='auto';
+  document.getElementById('detailNote').textContent=c.note||ui('אין עדיין הערה לקלף זה');
+  visitUILabels(document.getElementById('detailBody'));
   document.getElementById('openCardSymbols').onclick=()=>showCardSymbols(c);
   if(position)document.getElementById('detailPosition').textContent=position;
   renderDetailSuit(c);
@@ -1878,7 +2181,7 @@ function paintSymbolRows(items){
   list.replaceChildren();
   for(const item of items){
     const li=document.createElement('li'),label=document.createElement('span'),p=document.createElement('p');
-    label.className='symbol-label';label.textContent=item.name;p.textContent=item.meaning;
+    label.className='symbol-label';label.dir='auto';p.dir='auto';label.textContent=item.name;p.textContent=item.meaning;
     li.append(label,p);
     list.append(li);
   }
@@ -1892,9 +2195,9 @@ function showCardSymbols(card){
   const img=document.querySelector('#detailBody .detail-img');
   const source=img?.currentSrc||card.img;
   photo.hidden=!source;
-  if(source){photo.src=source;photo.alt='תמונת קלף: '+(card.name||'');}
+  if(source){photo.src=source;photo.alt=ui('תמונת קלף: ')+(card.name||'');}
   else{photo.removeAttribute('src');photo.alt='';}
-  status.textContent='טוענת את הרשימה…';
+  status.textContent=ui('טוענת את הרשימה…');
   paintSymbolRows([]);
   showScreen('cardSymbols');
   Promise.all([loadCardSymbolsIndex(),loadCardVisualSymbolsIndex()]).then(([index,visual])=>{
@@ -1923,7 +2226,7 @@ function showCardSymbols(card){
         return;
       }
     }
-    status.textContent=draft.length?'':'עדיין אין לקלף הזה רשימת סמלים בדוקה.';
+    status.textContent=draft.length?'':ui('עדיין אין לקלף הזה רשימת סמלים בדוקה.');
     paintSymbolRows(draft);
   });
 }
@@ -1939,7 +2242,7 @@ function setDetailSuitExpanded(open,restoreFocus=false){
 }
 function renderDetailSuit(c){
   const readonlySuit=document.getElementById('detailCardSuit');
-  if(readonlySuit)readonlySuit.textContent=c.suit||'—';
+  if(readonlySuit)readonlySuit.textContent=showSuit(c.suit)||'—';
   const trigger=document.getElementById('detailSuit');
   const choices=document.getElementById('detailSuitChoices');
   if(!trigger||!choices)return;
@@ -1947,15 +2250,15 @@ function renderDetailSuit(c){
   const values=SUITS.includes(current)?SUITS:[...SUITS,current];
   const refreshChoice=()=>{
     const selected=c.suit||DEFAULT_SUIT;
-    document.getElementById('detailSuitValue').textContent=selected;
-    trigger.setAttribute('aria-label','סדרה: '+selected);
+    document.getElementById('detailSuitValue').textContent=showSuit(selected);
+    trigger.setAttribute('aria-label',ui('סדרה: ')+showSuit(selected));
     [...choices.children].forEach(btn=>btn.setAttribute('aria-pressed',String(btn.value===selected)));
   };
   choices.replaceChildren();
   for(const suit of values){
     const option=document.createElement('button');
     option.type='button';option.className='detail-suit-option';
-    option.value=suit;option.textContent=suit;
+    option.value=suit;option.textContent=showSuit(suit);
     option.onclick=()=>{changeSuitInline(suit);refreshChoice();setDetailSuitExpanded(false,true);};
     choices.appendChild(option);
   }
@@ -1991,11 +2294,11 @@ function changeSuitInline(val){
   const c=book?.cards.find(x=>x.no===currentCard.no);
   if(!c||!SUITS.includes(val)||val===c.suit)return;
   if(!persistDetailSuit(c.no,val)){
-    tap('לא ניתן לשמור את הסדרה במכשיר');
+    tap(ui('לא ניתן לשמור את הסדרה במכשיר'));
     return;
   }
   c.suit=val;
-  tap('הסדרה נשמרה במכשיר');
+  tap(ui('הסדרה נשמרה במכשיר'));
 }
 
 /* ---- EDIT CARD ---- */
@@ -2028,9 +2331,9 @@ function openEdit(){
   document.getElementById('editNote').value=c.note||'';
   const ss=document.getElementById('editSuit');ss.replaceChildren();
   for(const suit of SUITS){
-    const option=document.createElement('option');option.value=suit;option.textContent=suit;ss.appendChild(option);
+    const option=document.createElement('option');option.value=suit;option.textContent=showSuit(suit);ss.appendChild(option);
   }
-  const other=document.createElement('option');other.value='__custom__';other.textContent='אחר...';ss.appendChild(other);
+  const other=document.createElement('option');other.value='__custom__';other.textContent=ui('אחר...');ss.appendChild(other);
   const custom=document.getElementById('editSuitCustom');
   ss.value=SUITS.includes(c.suit)?c.suit:c.suit?'__custom__':DEFAULT_SUIT;
   custom.value=ss.value==='__custom__'?c.suit:'';
@@ -2053,7 +2356,7 @@ function persistCardText(c,fields){
 function saveEdit(){
   if(!currentCard||!detailSuitEditingAllowed())return;
   const name=document.getElementById('editName').value.trim();
-  if(!name){tap('נא להזין שם לקלף');return;}
+  if(!name){tap(ui('נא להזין שם לקלף'));return;}
   const {bookId,no,from,drawn,position}=currentCard;
   const c=books.find(x=>x.id===bookId)?.cards.find(x=>x.no===no);
   if(!c)return;
@@ -2061,17 +2364,17 @@ function saveEdit(){
   const suit=choice==='__custom__'?(document.getElementById('editSuitCustom').value.trim()||DEFAULT_SUIT):choice;
   const note=document.getElementById('editNote').value.trim();
   const fields={name,note,suit};
-  if(!persistCardText(c,fields)){tap('לא ניתן לשמור במכשיר');return;}
+  if(!persistCardText(c,fields)){tap(ui('לא ניתן לשמור במכשיר'));return;}
   undoStack.push({type:'editCard',bookId,no,prev:{name:c.name,note:c.note,suit:c.suit}});
   Object.assign(c,fields);
   logAction('נערך קלף: '+c.name);
-  tap('השינויים נשמרו במכשיר');
+  tap(ui('השינויים נשמרו במכשיר'));
   openCard(bookId,no,from,drawn,position);
 }
 
 /* ---- DRAW ONE ---- */
 function drawOne(){
-  const pool=allCardsWithImg();if(!pool.length){tap('אין קלפים לשליפה');return;}
+  const pool=allCardsWithImg();if(!pool.length){tap(ui('אין קלפים לשליפה'));return;}
   const c=pool[Math.floor(Math.random()*pool.length)];
   openCard(c.bookId,c.no,'home',true);
 }
@@ -2080,15 +2383,16 @@ function drawOne(){
 function startFour(){
   fourState={question:'',picks:[]};
   const pool=allCardsWithImg();
-  if(pool.length<4){tap('צריך לפחות 4 קלפים לקריאה');return;}
+  if(pool.length<4){tap(ui('צריך לפחות 4 קלפים לקריאה'));return;}
   renderFourStart();
+  visitUILabels(document.getElementById('fourBody'));
   showScreen('fourReading');
 }
 function renderFourStart(){
   document.getElementById('fourBody').innerHTML=`
     <div class="q-label">מהי השאלה או הכוונה שלך?</div>
     <div class="q-mic-wrap">
-      <textarea class="q-input" id="fourQ" placeholder="כתבו כאן את השאלה, או הקישו על המיקרופון כדי להכתיב..."></textarea>
+      <textarea class="q-input" id="fourQ" dir="auto" placeholder="כתבו כאן את השאלה, או הקישו על המיקרופון כדי להכתיב..."></textarea>
       <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="הכתבה קולית">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
       </button>
@@ -2110,37 +2414,37 @@ function readingText(value){
   return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 }
 function renderFourResult(){
-  const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>השאלה:</b> ${readingText(fourState.question)}</div>`:'';
+  const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>${ui('השאלה:')}</b> ${readingText(fourState.question)}</div>`:'';
   let cardsHtml='<div class="reading-cards">';
   fourState.picks.forEach((c,i)=>{
-    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${FOUR_POSITIONS[i]}</div><div class="rc-name">${readingText(c.name)}</div></div>`;
+    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${ui(FOUR_POSITIONS[i])}</div><div class="rc-name" dir="auto">${readingText(c.name)}</div></div>`;
   });
   cardsHtml+='</div>';
-  document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}<button class="btn clay" onclick="saveFourReading()">שמירת הקריאה</button><button class="btn secondary" onclick="startFour()">קריאה חדשה</button>`;
+  document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}<button class="btn clay" onclick="saveFourReading()">${ui('שמירת הקריאה')}</button><button class="btn secondary" onclick="startFour()">${ui('קריאה חדשה')}</button>`;
 }
 function openReadingCard(i){
   const c=fourState.picks[i];
   if(!c)return;
   const b=books.find(book=>book.cards.some(card=>card.no===c.no));
-  openCard(b?.id,c.no,'fourReading',false,FOUR_POSITIONS[i],c);
+  openCard(b?.id,c.no,'fourReading',false,ui(FOUR_POSITIONS[i]),c);
 }
 function saveFourReading(){
   pastReadingsStore.unshift({date:today(),question:fourState.question,picks:fourState.picks.map(c=>({name:c.name,img:c.img,no:c.no,book:c.book,note:c.note}))});
-  tap('הקריאה נשמרה');
+  tap(ui('הקריאה נשמרה'));
   showScreen('home');
 }
 
 /* ---- PAST READINGS ---- */
 function showPastReadings(){
   const g=document.getElementById('pastBody');
-  document.getElementById('pastCount').textContent=pastReadingsStore.length+' קריאות';
-  if(!pastReadingsStore.length){g.innerHTML=`<div class="empty-note">עדיין אין קריאות שמורות.<br>בצעו קריאת 4 קלפים ושמרו אותה.</div>`;}
+  document.getElementById('pastCount').textContent=pastReadingsStore.length+ui(' קריאות');
+  if(!pastReadingsStore.length){g.innerHTML=`<div class="empty-note">${ui('עדיין אין קריאות שמורות.')}<br>${ui('בצעו קריאת 4 קלפים ושמרו אותה.')}</div>`;}
   else{
     g.innerHTML='';
     pastReadingsStore.forEach((r,idx)=>{
       const mini=r.picks.map(p=>`<div><img src="${p.img}"></div>`).join('');
       const el=document.createElement('div');el.className='reading-item';el.onclick=()=>openPastReading(idx);
-      el.innerHTML=`<div class="ri-date">${readingText(r.date)}</div><div class="ri-q">${readingText(r.question||'קריאה ללא שאלה')}</div><div class="ri-mini">${mini}</div>`;
+      el.innerHTML=`<div class="ri-date">${readingText(r.date)}</div><div class="ri-q">${readingText(r.question||ui('קריאה ללא שאלה'))}</div><div class="ri-mini">${mini}</div>`;
       g.appendChild(el);
     });
   }
@@ -2165,14 +2469,14 @@ function showAddCard(){
   document.getElementById('addNote').value='';
   
   const sel=document.getElementById('addBook');sel.innerHTML='';
-  books.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=b.name;sel.appendChild(o);});
-  const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent='+ יצירת יומן חדש…';sel.appendChild(oNew);
+  books.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
+  const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent=ui('+ יצירת יומן חדש…');sel.appendChild(oNew);
   sel.onchange=function(){document.getElementById('addBookNewWrap').style.display=(sel.value==='__new__')?'block':'none';};
   document.getElementById('addBookNewWrap').style.display='none';
   document.getElementById('addBookNew').value='';
   const ss=document.getElementById('addSuit');ss.innerHTML='';
-  SUITS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(s===DEFAULT_SUIT)o.selected=true;ss.appendChild(o);});
-  const oOther=document.createElement('option');oOther.value='__custom__';oOther.textContent='סדרה אחרת (כתיבה ידנית)…';ss.appendChild(oOther);
+  SUITS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=showSuit(s);if(s===DEFAULT_SUIT)o.selected=true;ss.appendChild(o);});
+  const oOther=document.createElement('option');oOther.value='__custom__';oOther.textContent=ui('סדרה אחרת (כתיבה ידנית)…');ss.appendChild(oOther);
   ss.onchange=function(){document.getElementById('addSuitCustomWrap').style.display=(ss.value==='__custom__')?'block':'none';};
   document.getElementById('addSuitCustomWrap').style.display='none';
   document.getElementById('addSuitCustom').value='';
@@ -2192,11 +2496,11 @@ function previewAdd(e){
 }
 function saveNewCard(){
   const name=document.getElementById('addName').value.trim();
-  if(!name){tap('נא להזין שם לקלף');return;}
+  if(!name){tap(ui('נא להזין שם לקלף'));return;}
   let bookId, b;
   if(document.getElementById('addBook').value==='__new__'){
     const nm=(document.getElementById('addBookNew').value||'').trim();
-    if(!nm){ tap('נא להזין שם ליומן החדש'); return; }
+    if(!nm){ tap(ui('נא להזין שם ליומן החדש')); return; }
     bookId=books.reduce((m,x)=>Math.max(m,x.id),0)+1;
     const colors=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468'];
     b={id:bookId,name:nm,color:colors[(bookId-1)%colors.length],cards:[]};
@@ -2216,7 +2520,7 @@ function saveNewCard(){
   undoStack.push({type:'addCard', bookId:b.id, no:card.no});
   logAction('נוסף קלף: '+name+' ('+b.name+')');
   renderCounter();
-  tap(saved ? ('הקלף נוסף ליומן '+b.name) : 'הקלף נוסף, אך לא ניתן היה לשמור אותו במכשיר');
+  tap(saved ? (ui('הקלף נוסף ליומן ')+b.name) : ui('הקלף נוסף, אך לא ניתן היה לשמור אותו במכשיר'));
   showScreen('home');
 }
 
@@ -2227,17 +2531,17 @@ function toggleMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const status=document.getElementById('micStatus');
   const btn=document.getElementById('micBtn');
-  if(!SR){ status.textContent='הדפדפן לא תומך בהכתבה קולית. נסו Chrome.'; return; }
+  if(!SR){ status.textContent=ui('הדפדפן לא תומך בהכתבה קולית. נסו Chrome.'); return; }
   if(listening){ recognition && recognition.stop(); return; }
   recognition = new SR();
-  recognition.lang='he-IL';
+  recognition.lang=isEnglish()?'en-US':'he-IL';
   recognition.interimResults=true;
   recognition.continuous=true;
   const ta=document.getElementById('fourQ');
   const base=ta.value?ta.value+' ':'';
-  recognition.onstart=()=>{listening=true;btn.classList.add('listening');status.textContent='מקשיב... דברו עכשיו';};
-  recognition.onerror=(e)=>{status.textContent='שגיאה בהכתבה: '+e.error;listening=false;btn.classList.remove('listening');};
-  recognition.onend=()=>{listening=false;btn.classList.remove('listening');if(status.textContent==='מקשיב... דברו עכשיו')status.textContent='';};
+  recognition.onstart=()=>{listening=true;btn.classList.add('listening');status.textContent=ui('מקשיב... דברו עכשיו');};
+  recognition.onerror=(e)=>{status.textContent=ui('שגיאה בהכתבה: ')+e.error;listening=false;btn.classList.remove('listening');};
+  recognition.onend=()=>{listening=false;btn.classList.remove('listening');if(status.textContent===ui('מקשיב... דברו עכשיו'))status.textContent='';};
   recognition.onresult=(ev)=>{
     let interim='',final='';
     for(let i=ev.resultIndex;i<ev.results.length;i++){
@@ -2254,7 +2558,7 @@ function toggleMic(){
 /* ---- THUMBNAILS ---- */
 function openThumbs(){
   const all = allCardsWithImg();
-  document.getElementById('thumbsCount').textContent = all.length + ' קלפים';
+  document.getElementById('thumbsCount').textContent = all.length + ui(' קלפים');
   const g = document.getElementById('thumbsGrid'); g.innerHTML=''; forceGrid(g);
   all.forEach(c=>{
     const el=document.createElement('div'); el.className='thumb';
@@ -2269,20 +2573,22 @@ function openThumbs(){
 /* ---- SEARCH ---- */
 function openSearch(){
   const sb=document.getElementById('searchBook');
-  if(sb.options.length<=1){ books.forEach(b=>{ if(b.cards.length){ const o=document.createElement('option'); o.value=b.id; o.textContent=b.name; sb.appendChild(o);} }); }
+  if(sb.options.length<=1){ books.forEach(b=>{ if(b.cards.length){ const o=document.createElement('option'); o.value=b.id; o.textContent=showJournal(b.name); sb.appendChild(o);} }); }
   const ss=document.getElementById('searchSuit');
   if(ss.options.length<=1){ SUITS.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o);}); }
-  runSearch();
+  for(const o of Array.from(sb.options).slice(1)){const b=books.find(b=>String(b.id)===o.value);if(b)o.textContent=showJournal(b.name);}
+  for(const o of Array.from(ss.options).slice(1))o.textContent=showSuit(o.value);
+  searchModeChanged();
   showScreen('search');
 }
 
 function searchModeChanged(){
   const m=document.getElementById('searchMode').value;
   const inp=document.getElementById('searchName');
-  if(m==='num'){ inp.placeholder='הקלידו מספר קלף, למשל 218'; inp.setAttribute('inputmode','numeric'); }
-  else if(m==='recent'){ inp.placeholder='(לא נדרש טקסט)'; inp.removeAttribute('inputmode'); }
-  else if(m==='name'){ inp.placeholder='הקלידו חלק משם הקלף...'; inp.removeAttribute('inputmode'); }
-  else { inp.placeholder='הקלידו מילה...'; inp.removeAttribute('inputmode'); }
+  if(m==='num'){ inp.placeholder=ui('הקלידו מספר קלף, למשל 218'); inp.setAttribute('inputmode','numeric'); }
+  else if(m==='recent'){ inp.placeholder=ui('(לא נדרש טקסט)'); inp.removeAttribute('inputmode'); }
+  else if(m==='name'){ inp.placeholder=ui('הקלידו חלק משם הקלף...'); inp.removeAttribute('inputmode'); }
+  else { inp.placeholder=ui('הקלידו מילה...'); inp.removeAttribute('inputmode'); }
   runSearch();
 }
 
@@ -2308,7 +2614,7 @@ function runSearch(){
   if(book) all=all.filter(c=>String(c.bookId)===String(book));
   if(suit) all=all.filter(c=>c.suit===suit);
 
-  document.getElementById('searchCount').textContent=all.length+' תוצאות';
+  document.getElementById('searchCount').textContent=all.length+ui(' תוצאות');
   const g=document.getElementById('searchGrid'); g.innerHTML=''; forceGrid(g);
   all.forEach(c=>{
     const el=document.createElement('div');el.className='thumb';
@@ -2398,25 +2704,25 @@ function exportDataJson(){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 
-  let msg='הקובץ data.json ירד למחשב.\n\n'
-        + '1. העתיקו אותו אל התיקייה data שבתוך soulcollage-ira (במקום הקובץ הקיים)\n'
-        + '2. ב-GitHub Desktop: Commit to main\n'
-        + '3. ואז Push origin\n\n'
-        + 'תוך דקה-שתיים האנדרואיד יראה את השינויים.';
+  let msg=ui('הקובץ data.json ירד למחשב.\n\n')
+        + ui('1. העתיקו אותו אל התיקייה data שבתוך soulcollage-ira (במקום הקובץ הקיים)\n')
+        + ui('2. ב-GitHub Desktop: Commit to main\n')
+        + ui('3. ואז Push origin\n\n')
+        + ui('תוך דקה-שתיים האנדרואיד יראה את השינויים.');
   if(embedded.length){
-    msg += '\n\nשימו לב: לקלפים ' + embedded.join(', ') + ' יש תמונה שצולמה באפליקציה. '
-         + 'התמונות אינן נכנסות לקובץ הזה — שלחו לי אותן בנפרד.';
+    msg += ui('\n\nשימו לב: לקלפים ') + embedded.join(', ') + ui(' יש תמונה שצולמה באפליקציה. ')
+         + ui('התמונות אינן נכנסות לקובץ הזה — שלחו לי אותן בנפרד.');
   }
   alert(msg);
 
-  if(confirm('לנקות את העריכות המקומיות מהמכשיר הזה?\n\n'
-           + 'מומלץ לאשר לאחר שביצעתם Push — מכאן ואילך הקובץ שבגיטהאב יהיה המקור. '
-           + 'אם עדיין לא עשיתם Push, בחרו ביטול.')){
+  if(confirm(ui('לנקות את העריכות המקומיות מהמכשיר הזה?\n\n')
+           + ui('מומלץ לאשר לאחר שביצעתם Push — מכאן ואילך הקובץ שבגיטהאב יהיה המקור. ')
+           + ui('אם עדיין לא עשיתם Push, בחרו ביטול.'))){
     try{
       localStorage.removeItem(EDITS_KEY);
       localStorage.removeItem(ADDED_KEY);
       localStorage.removeItem(DELETED_KEY);
-      tap('העריכות המקומיות נוקו');
+      tap(ui('העריכות המקומיות נוקו'));
     }catch(e){}
   }
 }
@@ -2461,8 +2767,8 @@ function setEditingAllowed(on){
   try{ localStorage.setItem(EDITDEV_KEY, on?'on':'off'); }catch(e){}
   applyEditLock();
   const t=document.getElementById('editDevTxt');
-  if(t) t.textContent = on ? 'עריכה במכשיר זה: מותרת' : 'עריכה במכשיר זה: חסומה';
-  tap(on?'עריכה הופעלה במכשיר זה':'עריכה נחסמה במכשיר זה');
+  if(t) t.textContent = on ? ui('עריכה במכשיר זה: מותרת') : ui('עריכה במכשיר זה: חסומה');
+  tap(on?ui('עריכה הופעלה במכשיר זה'):ui('עריכה נחסמה במכשיר זה'));
 }
 function toggleEditingAllowed(){ setEditingAllowed(!editingAllowed()); }
 
@@ -2475,13 +2781,13 @@ function applyEditLock(){
   const ds=document.getElementById('detailSuit'); if(ds){ds.disabled=!detailSuitEditingAllowed();if(ds.disabled)setDetailSuitExpanded(false);}
   document.querySelectorAll('.tile').forEach(function(t){
     const lab=t.querySelector('.tile-label');
-    if(lab && lab.textContent.trim()==='הוספת קלף') t.style.display = lock ? 'none' : '';
+    if(lab && (lab.textContent.trim()==='הוספת קלף'||lab.textContent.trim()===UI_EN['הוספת קלף'])) t.style.display = lock ? 'none' : '';
   });
   const pub=document.getElementById('publishWrap');
   if(pub) pub.style.display = lock ? 'none' : '';
   const t=document.getElementById('editDevTxt');
-  if(t) t.textContent = lock ? 'עריכה במכשיר זה: חסומה (מכשיר לצפייה בלבד)'
-                             : 'עריכה במכשיר זה: מותרת';
+  if(t) t.textContent = lock ? ui('עריכה במכשיר זה: חסומה (מכשיר לצפייה בלבד)')
+                             : ui('עריכה במכשיר זה: מותרת');
 }
 
 /* ================= SLIDESHOW MUSIC =================
@@ -2522,10 +2828,10 @@ function updateMusicBtn(){
   const on=musicEnabled();
   document.querySelectorAll('.music-btn').forEach(function(b){
     b.classList.toggle('muted', !on);
-    b.title = on ? 'מוזיקה פועלת — לחצו להשתקה' : 'מוזיקה מושתקת — לחצו להפעלה';
+    b.title = on ? ui('מוזיקה פועלת — לחצו להשתקה') : ui('מוזיקה מושתקת — לחצו להפעלה');
   });
   const t=document.getElementById('musicToggleTxt');
-  if(t) t.textContent = on ? 'מוזיקה במצגת: פועלת' : 'מוזיקה במצגת: מושתקת';
+  if(t) t.textContent = on ? ui('מוזיקה במצגת: פועלת') : ui('מוזיקה במצגת: מושתקת');
 }
 
 function _getAudio(){
@@ -2596,14 +2902,14 @@ let slideOrder=[], slideIdx=0, slideTimer=null, slideDelay=5000, slidePlaying=fa
 const SLIDE_SPEEDS={slow:8000, medium:5000, fast:3000};
 function openSlideshowMenu(){
   const pool=allCardsWithImg();
-  if(!pool.length){ tap('אין קלפים'); return; }
+  if(!pool.length){ tap(ui('אין קלפים')); return; }
   showScreen('slideMenu');
 }
 
 /* order: 'desc' (last->first, default) | 'asc' (first->last) | 'random' */
 function startSlides(order){
   const pool=allCardsWithImg();
-  if(!pool.length){ tap('אין קלפים'); return; }
+  if(!pool.length){ tap(ui('אין קלפים')); return; }
   let list = pool.slice();
   if(order==='random')      list = shuffle(list);
   else if(order==='asc')    list.sort(function(a,b){ return a.no-b.no; });
@@ -2728,16 +3034,16 @@ function usageSummary(){
   });
   function fmt(mins){
     const h=Math.floor(mins/60), mm=mins%60;
-    return h? (h+' שעות ו-'+mm+' דקות') : (mm+' דקות');
+    return h? (h+ui(' שעות ו-')+mm+ui(' דקות')) : (mm+ui(' דקות'));
   }
-  return 'היום: '+fmt(d)+'\nהחודש: '+fmt(m)+'\nהשנה: '+fmt(y);
+  return ui('היום: ')+fmt(d)+ui('\nהחודש: ')+fmt(m)+ui('\nהשנה: ')+fmt(y);
 }
 
 /* --- create a new journal --- */
 function createBook(){
   if(READONLY)return;
   const name=(document.getElementById('newBookName').value||'').trim();
-  if(!name){ tap('נא להזין שם ליומן'); return; }
+  if(!name){ tap(ui('נא להזין שם ליומן')); return; }
   const id=books.reduce((m,b)=>Math.max(m,b.id),0)+1;
   const colors=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468'];
   books.push({id:id, name:name, color:colors[(id-1)%colors.length], cards:[]});
@@ -2750,7 +3056,7 @@ function createBook(){
   logAction('נוצר יומן חדש: '+name);
   document.getElementById('newBookName').value='';
   renderCounter();
-  tap('היומן "'+name+'" נוצר');
+  tap(ui('היומן "')+name+ui('" נוצר'));
   renderSettings();
 }
 
@@ -2758,7 +3064,7 @@ function createBook(){
 function undoLast(){
   if(READONLY)return;
   const a=undoStack.pop();
-  if(!a){ tap('אין פעולה לביטול'); return; }
+  if(!a){ tap(ui('אין פעולה לביטול')); return; }
   if(a.type==='createBook'){
     books=books.filter(b=>b.id!==a.id);
     try{
@@ -2790,7 +3096,7 @@ function undoLast(){
     logAction('בוטל שינוי בקלף');
   }
   renderCounter();
-  tap('הפעולה האחרונה בוטלה');
+  tap(ui('הפעולה האחרונה בוטלה'));
   renderSettings();
 }
 
@@ -2798,7 +3104,7 @@ function clearLog(){
   if(READONLY)return;
   try{ localStorage.removeItem(LOG_KEY); }catch(e){}
   renderSettings();
-  tap('הלוג נוקה');
+  tap(ui('הלוג נוקה'));
 }
 
 function renderSettings(){
@@ -2806,11 +3112,17 @@ function renderSettings(){
   let arr=[];
   try{ arr=JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); }catch(e){}
   const box=document.getElementById('logBox');
-  if(!arr.length){ box.textContent='אין עדיין פעילות רשומה.'; return; }
+  if(!arr.length){ box.textContent=ui('אין עדיין פעילות רשומה.'); return; }
+  const translateLog=value=>{
+    const text=String(value??'');
+    if(!isEnglish())return text;
+    const prefix=['נמחק קלף: ','נערך קלף: ','נוצר יומן חדש: ','נוסף קלף: '].find(k=>text.startsWith(k));
+    return prefix?ui(prefix)+text.slice(prefix.length):ui(text);
+  };
   box.textContent = arr.map(function(x){
     const d=new Date(x.t);
     const p=n=>String(n).padStart(2,'0');
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+' — '+x.text;
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+' — '+translateLog(x.text);
   }).join('\n');
 }
 
@@ -2842,10 +3154,10 @@ function openHelp(){
   const withNotes = books.reduce((s,b)=>s+b.cards.filter(c=>c.note).length,0);
   document.getElementById('aboutBox').textContent =
     'סול קולאז\' של עירא\n' +
-    'סה"כ קלפים: ' + n + '\n' +
-    'קלפים עם הערה: ' + withNotes + '\n' +
-    'יומנים: ' + books.filter(b=>b.cards.length).length + '\n' +
-    'גרסה: ' + APP_VERSION;
+    ui('סה"כ קלפים: ') + n + '\n' +
+    ui('קלפים עם הערה: ') + withNotes + '\n' +
+    ui('יומנים: ') + books.filter(b=>b.cards.length).length + '\n' +
+    ui('גרסה: ') + APP_VERSION;
   document.getElementById('guideBox').style.display='none';
   showScreen('help');
 }
@@ -3128,8 +3440,8 @@ function exportBackup(){
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
     logAction('נשמר גיבוי');
-    tap('הגיבוי נשמר');
-  }catch(e){ tap('שגיאה בשמירת הגיבוי'); }
+    tap(ui('הגיבוי נשמר'));
+  }catch(e){ tap(ui('שגיאה בשמירת הגיבוי')); }
 }
 
 function importBackup(ev){
@@ -3140,7 +3452,7 @@ function importBackup(ev){
   r.onload = function(e){
     try{
       const d = JSON.parse(e.target.result);
-      if(d.app!=='sole-collage-era'){ tap('קובץ גיבוי לא מתאים'); return; }
+      if(d.app!=='sole-collage-era'){ tap(ui('קובץ גיבוי לא מתאים')); return; }
 
       if(d.customBooks){
         try{ localStorage.setItem(BOOKS_KEY, JSON.stringify(d.customBooks)); }catch(x){}
@@ -3166,9 +3478,9 @@ function importBackup(ev){
 
       renderCounter();
       logAction('שוחזר גיבוי');
-      tap('הגיבוי שוחזר');
+      tap(ui('הגיבוי שוחזר'));
       openHelp();
-    }catch(err){ tap('שגיאה בקריאת הגיבוי'); }
+    }catch(err){ tap(ui('שגיאה בקריאת הגיבוי')); }
   };
   r.readAsText(f);
 }
@@ -3190,7 +3502,7 @@ function applyReadOnly(){
   });
   const banner=document.createElement('div');
   banner.id='roBanner';
-  banner.textContent='תצוגה בלבד | האוסף של עירא';
+  banner.textContent=ui('תצוגה בלבד | האוסף של עירא');
   document.body.appendChild(banner);
 }
 
@@ -3198,13 +3510,14 @@ function applyReadOnly(){
 function viewerURL(){
   const url=new URL('./',location.href);
   url.searchParams.set('view','1');
+  if(isEnglish())url.searchParams.set('lang','en');
   return url.href;
 }
 function renderSharing(){
   const url=viewerURL();
   document.getElementById('viewerLinkBox').value=url;
-  const title="סול קולאז' של עירא";
-  const body='שלום,\n\nמזמינה אותך לצפות באוסף הקלפים שלי:\n'+url;
+  const title=ui("סול קולאז' של עירא");
+  const body=ui('שלום,\n\nמזמינה אותך לצפות באוסף הקלפים שלי:\n')+url;
   document.getElementById('viewerWhatsApp').href='https://wa.me/?text='+encodeURIComponent(body);
   document.getElementById('viewerEmail').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
 }
@@ -3213,13 +3526,13 @@ async function copyViewerLink(){
   const url=viewerURL();
   try{
     await navigator.clipboard.writeText(url);
-    tap('הקישור הועתק');
+    tap(ui('הקישור הועתק'));
   }catch(e){
     const input=document.getElementById('viewerLinkBox');
     input.focus();
     input.select();
     input.setSelectionRange(0,input.value.length);
-    tap('אפשר להעתיק את הקישור המסומן');
+    tap(ui('אפשר להעתיק את הקישור המסומן'));
   }
 }
 
@@ -3285,8 +3598,11 @@ function showScreen(id,track=true,journalTile=null){
 function tap(name){const t=document.getElementById('toast');t.textContent=name;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),1800);}
 function _bind(id, handler){ const el=document.getElementById(id); if(el) el.onclick=handler; }
 _bind('editBack', ()=>showScreen('cardDetail'));
+visitUILabels(document.body,true);
+updateLanguageButtons();
+document.title=ui("סול קולאז' של עירא");
 applyReadOnly();
-window.addEventListener('load', function(){ try{ loadData(); }catch(e){ document.body.insertAdjacentHTML('afterbegin','<div style="padding:16px;color:#a33;direction:rtl">שגיאה: '+e.message+'</div>'); } });
+window.addEventListener('load', function(){ try{ loadData(); }catch(e){ document.body.insertAdjacentHTML('afterbegin','<div style="padding:16px;color:#a33;direction:'+document.documentElement.dir+'">'+ui('שגיאה:')+' '+e.message+'</div>'); } });
 </script>
 
 <script>
