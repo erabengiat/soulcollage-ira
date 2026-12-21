@@ -1608,7 +1608,6 @@ if (!READONLY && 'serviceWorker' in navigator) {
         <div class="field add-compact-wide"><label for="addName">שם הקלף</label><input type="text" id="addName" dir="auto"></div>
         <div class="field"><label for="addBook">אוסף</label><select id="addBook"></select></div>
         <div class="field"><label for="addSuit">סדרה</label><select id="addSuit"></select></div>
-        <div class="field add-compact-wide" id="addBookNewWrap" style="display:none"><label for="addBookNew">שם האוסף החדש</label><input type="text" id="addBookNew" dir="auto" placeholder="שם האוסף..."></div>
         <div class="field add-compact-wide" id="addSuitCustomWrap" style="display:none"><label for="addSuitCustom">שם הסדרה</label><input type="text" id="addSuitCustom" dir="auto" placeholder="כתבו שם סדרה חדש..."></div>
       </div>
       <div class="field add-compact-desc"><label class="lbl-mark" for="addNote">תאור הקלף</label><textarea id="addNote" dir="auto"></textarea></div>
@@ -1928,7 +1927,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.27';
+const APP_VERSION = 'v81.28';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -1993,6 +1992,7 @@ function persistCardEdit(c, bookId){
 }
 
 function persistNewCard(c, bookId){
+  if(!canAddCardsToCollection(bookId))return false;
   const added = readStore(ADDED_KEY, []);
   added.push({no:c.no, book:bookId, name:c.name, note:c.note, suit:c.suit, img:c.img});
   return writeStore(ADDED_KEY, added);
@@ -2302,6 +2302,7 @@ function openBook(id){
   const b=visibleBooks().find(x=>x.id===id);
   if(!b)return;
   openJournalId=id;
+  document.getElementById('journalPageAdd')?.toggleAttribute('hidden',!canAddCardsToCollection(id));
   document.getElementById('bookTitle').textContent=showJournal(b.name);
   document.getElementById('bookCardCount').textContent=b.cards.length+ui(' קלפים');
 
@@ -2312,7 +2313,7 @@ function openBook(id){
 
   if(!b.cards.length){
     g.innerHTML='<div class="empty-note">'+ui('אין עדיין קלפים באוסף זה.')+'</div>';
-    if(detailSuitEditingAllowed()){
+    if(canAddCardsToCollection(id)){
       const add=document.createElement('button');
       add.id='emptyCollectionAdd';
       add.type='button';
@@ -3056,10 +3057,19 @@ function openPastReading(idx){
 
 /* ---- ADD CARD ---- */
 let addImgData=null, addPageJournalId=null, addImageRequest=0;
+function canAddCardsToCollection(id){
+  return detailSuitEditingAllowed()&&visibleBooks().some(b=>b.id===id&&b.userCreated===true);
+}
 function showAddCard(journalId=null){
   if(!detailSuitEditingAllowed())return;
-  const journal=journalId===null?null:visibleBooks().find(b=>b.id===journalId);
-  if(journalId!==null&&!journal)return;
+  if(journalId!==null&&!canAddCardsToCollection(journalId))return;
+  const eligible=visibleBooks().filter(b=>b.userCreated===true);
+  if(!eligible.length){
+    showScreen('books');
+    setBooksCreateOpen(true);
+    return;
+  }
+  const journal=eligible.find(b=>b.id===journalId);
   addPageJournalId=journal?.id??null;
   addImgData=null;
   addImageRequest++;
@@ -3071,13 +3081,9 @@ function showAddCard(journalId=null){
   document.getElementById('addNote').value='';
   
   const sel=document.getElementById('addBook');sel.innerHTML='';
-  visibleBooks().forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
+  eligible.forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=showJournal(b.name);sel.appendChild(o);});
   sel.disabled=!!journal;
-  if(journal)sel.value=String(journal.id);
-  else{const oNew=document.createElement('option');oNew.value='__new__';oNew.textContent=ui('+ יצירת אוסף חדש…');sel.appendChild(oNew);}
-  sel.onchange=function(){document.getElementById('addBookNewWrap').style.display=(sel.value==='__new__')?'block':'none';};
-  document.getElementById('addBookNewWrap').style.display='none';
-  document.getElementById('addBookNew').value='';
+  sel.value=String(journal?.id??eligible[0].id);
   const ss=document.getElementById('addSuit');ss.innerHTML='';
   SUITS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=showSuit(s);if(s===DEFAULT_SUIT)o.selected=true;ss.appendChild(o);});
   const oOther=document.createElement('option');oOther.value='__custom__';oOther.textContent=ui('סדרה אחרת (כתיבה ידנית)…');ss.appendChild(oOther);
@@ -3109,16 +3115,9 @@ function saveNewCard(){
   if(!detailSuitEditingAllowed()||document.getElementById('addSave').disabled||!document.getElementById('addCard').classList.contains('active'))return;
   const name=document.getElementById('addName').value.trim();
   if(!name){tap(ui('נא להזין שם לקלף'));return;}
-  const intended=addPageJournalId??document.getElementById('addBook').value;
-  let b=visibleBooks().find(x=>x.id===Number(intended)), newJournal=null;
-  if(intended==='__new__'){
-    const nm=document.getElementById('addBookNew').value.trim();
-    if(!nm){tap(ui('נא להזין שם לאוסף החדש'));return;}
-    newJournal=makeJournal(nm);
-    if(!newJournal){tap(ui('לא ניתן לשמור במכשיר'));return;}
-    b=newJournal;
-  }
-  if(!b)return;
+  const intended=Number(addPageJournalId??document.getElementById('addBook').value);
+  if(!canAddCardsToCollection(intended))return;
+  const b=visibleBooks().find(x=>x.id===intended);
   const maxNo=Math.max(
     books.reduce((m,bb)=>bb.cards.reduce((n,c)=>Math.max(n,c.no),m),0),
     ...(DATA?.cards??[]).map(c=>Number(c.no)||0),
@@ -3126,17 +3125,12 @@ function saveNewCard(){
   );
   const card={no:maxNo+1,name,note:document.getElementById('addNote').value.trim(),suit:((document.getElementById('addSuit').value==='__custom__')?(document.getElementById('addSuitCustom').value.trim()||DEFAULT_SUIT):document.getElementById('addSuit').value),img:addImgData};
   if(!persistNewCard(card,b.id)){
-    if(newJournal){
-      writeStore(BOOKS_KEY,readStore(BOOKS_KEY,[]).filter(x=>x.id!==newJournal.id));
-      books=books.filter(x=>x.id!==newJournal.id);
-    }
     tap(ui('לא ניתן לשמור במכשיר'));
     return;
   }
   b.cards.push(card);
   b.cards.sort((x,y)=>x.no-y.no);
   undoStack.push({type:'addCard', bookId:b.id, no:card.no});
-  if(newJournal)logAction('נוצר יומן חדש: '+b.name);
   logAction('נוסף קלף: '+name+' ('+b.name+')');
   renderCounter();
   tap(ui('הקלף נוסף לאוסף ')+showJournal(b.name));
@@ -3402,8 +3396,10 @@ function applyEditLock(){
   const lock=!editingAllowed();
   if(!detailSuitEditingAllowed())setBooksCreateOpen(false);
   else document.getElementById('booksCreate').hidden=false;
-  for(const el of document.querySelectorAll('.collection-first-card'))el.hidden=!detailSuitEditingAllowed();
-  for(const el of document.querySelectorAll('.journal-plus'))el.hidden=!detailSuitEditingAllowed();
+  const collectionAdd=document.getElementById('journalPageAdd');
+  if(collectionAdd)collectionAdd.hidden=!canAddCardsToCollection(openJournalId);
+  const firstCard=document.getElementById('emptyCollectionAdd');
+  if(firstCard)firstCard.hidden=!canAddCardsToCollection(openJournalId);
   document.querySelectorAll('.edit-btn-inline, .del-card-btn').forEach(function(e){
     e.style.display = lock ? 'none' : '';
   });
@@ -3677,7 +3673,7 @@ function makeJournal(name){
   const saved=readStore(BOOKS_KEY,[]);
   if(!Array.isArray(saved)||!writeStore(BOOKS_KEY,[...saved,{id,name}]))return null;
   const colors=BOOK_COLORS.slice(0,12);
-  const journal={id,name,color:colors[(id-1)%colors.length],cards:[]};
+  const journal={id,name,color:colors[(id-1)%colors.length],cards:[],userCreated:true};
   books.push(journal);
   return journal;
 }
@@ -3852,7 +3848,7 @@ function restoreCustomBooks(){
     cb.forEach(function(x){
       if(!books.find(b=>b.id===x.id)){
         const colors=['#C0673B','#244F5E','#D9A441','#8A5A44','#3E6E5E','#B0443B','#6E5A8A','#4A7C8C','#C98A3B','#5E7A44','#A84B6B','#3B5468'];
-        books.push({id:x.id,name:x.name,color:colors[(x.id-1)%colors.length],cards:[]});
+        books.push({id:x.id,name:x.name,color:colors[(x.id-1)%colors.length],cards:[],userCreated:true});
       }
     });
   }catch(e){}
