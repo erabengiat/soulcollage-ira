@@ -549,10 +549,18 @@
   .reading-list{padding:8px 20px 40px;}
   .reading-item{background:rgba(255,255,255,.55);border:1px solid rgba(36,79,94,.15);border-radius:12px;padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:transform .1s;}
   .reading-item:active{transform:scale(.99);}
+  .past-reading-row{display:flex;align-items:stretch;gap:7px;}
+  .past-reading-open{flex:1 1 auto;min-width:0;text-align:start;font:inherit;color:inherit;}
+  .past-reading-open:focus-visible,#pastDeleteBtn:focus-visible,.past-reading-check input:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .past-reading-check{display:grid;place-items:center;min-width:44px;min-height:44px;margin-bottom:12px;cursor:pointer;}
+  .past-reading-check input{width:20px;height:20px;accent-color:var(--teal);}
+  #pastActions:not([hidden]){display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+  #pastActions button{width:auto;margin:0;padding:8px 12px;min-height:44px;font-size:16px;}
+  #pastActions button:disabled{opacity:.6;cursor:default;}
   .reading-item .ri-date{font-size:14px;color:var(--clay);margin-bottom:4px;}
   .reading-item .ri-q{font-family:'Varela Round',sans-serif;font-size:18px;color:var(--teal);}
   .reading-item .ri-mini{display:flex;gap:5px;margin-top:8px;}
-  .reading-item .ri-mini div{width:30px;height:40px;border-radius:3px;overflow:hidden;background:#ccc;}
+  .reading-item .ri-mini > span{width:30px;height:40px;border-radius:3px;overflow:hidden;background:#ccc;}
   .reading-item .ri-mini img{width:100%;height:100%;object-fit:cover;}
   .add-form{padding:8px 20px 40px;}
   .src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px;}
@@ -1308,6 +1316,13 @@ const UI_EN={
   "מה עוזר לי": "What helps me?",
   "לאן אני הולכת": "Where am I headed?",
   "הקריאה נשמרה": "Reading saved",
+  "הקריאה נשמרה עד לסגירת הדף": "Reading saved for this visit",
+  "לא ניתן לגשת לקריאות השמורות במכשיר הזה.": "Could not access saved readings on this device.",
+  "בחירת קריאה למחיקה": "Select reading for deletion",
+  "מחיקת הקריאות שנבחרו": "Delete selected readings",
+  "מספר הקריאות שנבחרו: {count}": "Selected readings: {count}",
+  "למחוק את הקריאות שנבחרו? מספר הקריאות: {count}. אי אפשר לבטל את המחיקה.": "Delete the selected readings? Count: {count}. This can’t be undone.",
+  "הקריאות שנבחרו נמחקו": "Selected readings deleted",
   "קריאה ללא שאלה": "Reading without a question",
   "+ יצירת אוסף חדש…": "+ Create a new collection…",
   "סדרה אחרת (כתיבה ידנית)…": "Custom suit…",
@@ -1676,7 +1691,13 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- PAST READINGS -->
   <div class="screen" id="pastReadings">
     <div class="subhead"><h2>קריאות קודמות</h2><span class="sub-count" id="pastCount"></span></div>
-    <div class="reading-list" id="pastBody"></div>
+    <div class="reading-list">
+      <div id="pastActions" hidden>
+        <span id="pastSelectedCount" role="status" aria-live="polite"></span>
+        <button id="pastDeleteBtn" class="btn secondary" type="button" onclick="deleteSelectedReadings()" disabled>מחיקת הקריאות שנבחרו</button>
+      </div>
+      <div id="pastBody"></div>
+    </div>
   </div>
 
   <!-- ADD CARD -->
@@ -2051,7 +2072,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.44';
+const APP_VERSION = 'v81.45';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -2360,8 +2381,10 @@ function attachImgLoaders(root){
 
 
 
-// in-memory readings store (prototype; resets on reload)
-let pastReadingsStore = [];
+// Only the original app’s owner-mode browser uses this device-local storage.
+const OWNER_READINGS_KEY='soulcollage-ira-owner-readings-v1';
+const viewerReadingSession=[];
+const selectedPastReadings=new Set();
 let fourState = {question:'', picks:[]};
 
 function allCardsWithImg(){const p=[];visibleBooks().forEach(b=>b.cards.forEach(c=>{if(c.img)p.push({bookId:b.id,book:b.name,no:c.no,name:c.name,note:c.note,suit:c.suit,img:c.img});}));return p;}
@@ -2705,16 +2728,16 @@ function showOriginalCardDate(no){
   text.textContent=day+'.'+month+'.'+year;
   text.setAttribute('datetime',year+'-'+month+'-'+day);
 }
-function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null){
+function openCard(bookId,no,fromScreen,drawn=false,position='',snapshot=null,preferSnapshot=false){
   if(archivedJournalIds().has(bookId))return;
   const b=books.find(x=>x.id===bookId);
-  const live=b?.cards.find(x=>x.no===no);
+  const live=preferSnapshot?null:b?.cards.find(x=>x.no===no);
   const c=live||snapshot;
   if(!c)return;
   currentCard=live?{bookId,no,from:fromScreen||'bookCards',drawn,position}:null;
   const displayNote=cardDescription(c);
   const noteHtml='<div class="note-box'+(displayNote?'':' note-empty')+'" id="detailNote" role="region" aria-label="תיאור הקלף" tabindex="0"></div>';
-  const imgHtml=c.img?`<img class="detail-img" src="${c.img}" tabindex="0" role="button" aria-label="הגדלת תמונת הקלף" style="cursor:zoom-in">`:'';
+  const imgHtml=c.img?`<img class="detail-img" src="${englishSafe(c.img)}" tabindex="0" role="button" aria-label="הגדלת תמונת הקלף" style="cursor:zoom-in">`:'';
   document.getElementById('detailBody').innerHTML=`${imgHtml}
     ${position?'<div class="detail-meta" id="detailPosition"></div>':''}
     <div class="fld detail-meta-line">
@@ -3203,6 +3226,7 @@ const FOUR_POSITIONS=['מי אני','מה המצב','מה עוזר לי','לאן
 function doFourDraw(){
   fourState.question=document.getElementById('fourQ').value.trim();
   const pool=allCardsWithImg();
+  if(pool.length<4){tap(ui('צריך לפחות 4 קלפים לקריאה'));return;}
   const picks=[];const used=new Set();
   while(picks.length<4){const i=Math.floor(Math.random()*pool.length);if(used.has(i))continue;used.add(i);picks.push(pool[i]);}
   fourState.picks=picks;
@@ -3215,46 +3239,124 @@ function renderFourResult(){
   const q=fourState.question?`<div class="note-box" style="margin-bottom:16px"><b>${ui('השאלה:')}</b> ${readingText(fourState.question)}</div>`:'';
   let cardsHtml='<div class="reading-cards">';
   fourState.picks.forEach((c,i)=>{
-    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${c.img}"></div><div class="rc-pos">${ui(FOUR_POSITIONS[i])}</div><div class="rc-name" dir="auto">${readingText(cardTitle(c))}</div></div>`;
+    cardsHtml+=`<div class="rc" onclick="openReadingCard(${i})"><div class="rc-img"><img src="${englishSafe(c.img)}" alt=""></div><div class="rc-pos">${ui(FOUR_POSITIONS[i])}</div><div class="rc-name" dir="auto">${readingText(cardTitle(c))}</div></div>`;
   });
   cardsHtml+='</div>';
-  document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}<button class="btn clay" onclick="saveFourReading()">${ui('שמירת הקריאה')}</button><button class="btn secondary" onclick="startFour()">${ui('קריאה חדשה')}</button>`;
+  const save=fourState.savedReadingId?'':`<button type="button" class="btn clay" onclick="saveFourReading()">${ui('שמירת הקריאה')}</button>`;
+  document.getElementById('fourBody').innerHTML=`${q}${cardsHtml}${save}<button class="btn secondary" onclick="startFour()">${ui('קריאה חדשה')}</button>`;
 }
 function openReadingCard(i){
   const c=fourState.picks[i];
   if(!c)return;
-  const b=books.find(book=>book.cards.some(card=>card.no===c.no));
-  openCard(b?.id,c.no,'fourReading',false,ui(FOUR_POSITIONS[i]),c);
+  const bookId=c.bookId??books.find(book=>book.cards.some(card=>card.no===c.no))?.id;
+  openCard(bookId,c.no,'fourReading',false,ui(FOUR_POSITIONS[i]),c,Boolean(fourState.savedReadingId));
+}
+function newReadingId(occupied){
+  let id;
+  do{id=crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}while(occupied.has(id));
+  return id;
+}
+function readingPickSnapshot(p){
+  const no=Number(p?.no);
+  if(!Number.isSafeInteger(no)||no<1)return null;
+  const original=Number(p.bookId);
+  const bookId=Number.isSafeInteger(original)&&original>0?original:books.find(b=>b.cards.some(c=>c.no===no))?.id??null;
+  return {no,bookId,book:String(p.book??''),name:String(p.name??''),note:String(p.note??''),
+    suit:typeof p.suit==='string'?p.suit:'',img:typeof p.img==='string'?p.img:''};
+}
+function validatedReadings(raw,allowLegacy=false){
+  if(!Array.isArray(raw))return null;
+  const ids=new Set(),rows=[];
+  for(const r of raw){
+    if(!Array.isArray(r?.picks)||r.picks.length!==4)return null;
+    const picks=r.picks.map(readingPickSnapshot);
+    if(picks.includes(null))return null;
+    let id=r.id;
+    if(typeof id!=='string'||!id||ids.has(id)){if(!allowLegacy)return null;id=newReadingId(ids);}
+    ids.add(id);
+    rows.push({id,date:String(r.date??''),question:String(r.question??''),picks});
+  }
+  return rows;
+}
+function activeReadingRecords(){
+  if(READONLY)return viewerReadingSession;
+  try{
+    const saved=localStorage.getItem(OWNER_READINGS_KEY);
+    return saved===null?[]:validatedReadings(JSON.parse(saved));
+  }catch(_){return null;}
+}
+function readingIsVisible(row,archived=archivedJournalIds()){
+  return !row.picks.some(p=>archived.has(p.bookId));
 }
 function saveFourReading(){
-  pastReadingsStore.unshift({date:today(),question:fourState.question,picks:fourState.picks.map(c=>({name:c.name,img:c.img,no:c.no,book:c.book,note:c.note}))});
-  tap(ui('הקריאה נשמרה'));
+  if(!document.getElementById('fourReading').classList.contains('active')||fourState.savedReadingId||fourState.picks.length!==4)return;
+  const rows=activeReadingRecords(),picks=fourState.picks.map(readingPickSnapshot);
+  if(!rows||picks.includes(null)){tap(ui('לא ניתן לשמור במכשיר'));return;}
+  const row={id:newReadingId(new Set(rows.map(r=>r.id))),date:today(),question:fourState.question,picks};
+  if(READONLY)viewerReadingSession.unshift(row);
+  else if(!writeStore(OWNER_READINGS_KEY,[row,...rows])){tap(ui('לא ניתן לשמור במכשיר'));return;}
+  tap(ui(READONLY?'הקריאה נשמרה עד לסגירת הדף':'הקריאה נשמרה'));
   showScreen('home');
 }
 
 /* ---- PAST READINGS ---- */
+function updatePastSelection(){
+  const n=selectedPastReadings.size;
+  document.getElementById('pastDeleteBtn').disabled=READONLY||!n;
+  document.getElementById('pastSelectedCount').textContent=ui('מספר הקריאות שנבחרו: {count}').replace('{count}',String(n));
+}
 function showPastReadings(){
-  const g=document.getElementById('pastBody');
-  const saved=pastReadingsStore.map((r,idx)=>({r,idx})).filter(({r})=>!r.picks.some(p=>archivedJournalIds().has(p.bookId)));
-  document.getElementById('pastCount').textContent=saved.length+ui(' קריאות');
-  if(!saved.length){g.innerHTML=`<div class="empty-note">${ui('עדיין אין קריאות שמורות.')}<br>${ui('בצעו קריאת 4 קלפים ושמרו אותה.')}</div>`;}
-  else{
-    g.innerHTML='';
-    saved.forEach(({r,idx})=>{
-      const mini=r.picks.map(p=>`<div><img src="${p.img}"></div>`).join('');
-      const el=document.createElement('div');el.className='reading-item';el.onclick=()=>openPastReading(idx);
-      el.innerHTML=`<div class="ri-date">${readingText(r.date)}</div><div class="ri-q">${readingText(r.question||ui('קריאה ללא שאלה'))}</div><div class="ri-mini">${mini}</div>`;
-      g.appendChild(el);
-    });
-  }
+  selectedPastReadings.clear();
+  const panel=document.getElementById('pastActions'),g=document.getElementById('pastBody');
+  const rows=activeReadingRecords(),archived=archivedJournalIds();
+  const saved=rows?.filter(r=>readingIsVisible(r,archived))??[];
+  panel.hidden=READONLY||!saved.length;
+  updatePastSelection();
+  document.getElementById('pastCount').textContent=rows?saved.length+ui(' קריאות'):'';
+  g.replaceChildren();
+  if(!rows)g.innerHTML=`<div class="empty-note" role="status">${ui('לא ניתן לגשת לקריאות השמורות במכשיר הזה.')}</div>`;
+  else if(!saved.length)g.innerHTML=`<div class="empty-note">${ui('עדיין אין קריאות שמורות.')}<br>${ui('בצעו קריאת 4 קלפים ושמרו אותה.')}</div>`;
+  else saved.forEach(r=>{
+    const row=document.createElement('div');row.className='past-reading-row';
+    const title=r.question||ui('קריאה ללא שאלה');
+    if(!READONLY){
+      const label=document.createElement('label');label.className='past-reading-check';
+      const check=document.createElement('input');check.type='checkbox';
+      check.setAttribute('aria-label',ui('בחירת קריאה למחיקה')+': '+title+' ('+r.date+')');
+      check.onchange=()=>{if(check.checked)selectedPastReadings.add(r.id);else selectedPastReadings.delete(r.id);updatePastSelection();};
+      label.appendChild(check);row.appendChild(label);
+    }
+    const open=document.createElement('button');open.className='reading-item past-reading-open';open.type='button';
+    open.onclick=()=>openPastReading(r.id);
+    const date=document.createElement('span');date.className='ri-date';date.style.display='block';date.textContent=r.date;date.dir='ltr';
+    const question=document.createElement('span');question.className='ri-q';question.style.display='block';question.textContent=title;question.dir='auto';
+    const images=document.createElement('span');images.className='ri-mini';images.setAttribute('aria-hidden','true');
+    for(const p of r.picks){const cell=document.createElement('span');const img=document.createElement('img');img.alt='';if(p.img)img.src=p.img;cell.appendChild(img);images.appendChild(cell);}
+    open.append(date,question,images);row.appendChild(open);g.appendChild(row);
+  });
   showScreen('pastReadings');
 }
-function openPastReading(idx){
-  const r=pastReadingsStore[idx];
-  if(!r||r.picks.some(p=>archivedJournalIds().has(p.bookId)))return;
-  fourState={question:r.question,picks:r.picks};
+function deleteSelectedReadings(){
+  if(READONLY||!document.getElementById('pastReadings').classList.contains('active')||!selectedPastReadings.size)return;
+  const selected=new Set(selectedPastReadings);
+  const before=activeReadingRecords(),archived=archivedJournalIds();
+  if(!before){tap(ui('לא ניתן לגשת לקריאות השמורות במכשיר הזה.'));return;}
+  const ids=new Set(before.filter(r=>selected.has(r.id)&&readingIsVisible(r,archived)).map(r=>r.id));
+  if(!ids.size)return;
+  if(!confirm(ui('למחוק את הקריאות שנבחרו? מספר הקריאות: {count}. אי אפשר לבטל את המחיקה.').replace('{count}',String(ids.size))))return;
+  const fresh=activeReadingRecords(),latestArchived=archivedJournalIds();
+  if(!fresh){tap(ui('לא ניתן לגשת לקריאות השמורות במכשיר הזה.'));return;}
+  const keep=fresh.filter(r=>!ids.has(r.id)||!readingIsVisible(r,latestArchived));
+  if(keep.length===fresh.length){showPastReadings();return;}
+  if(!writeStore(OWNER_READINGS_KEY,keep)){tap(ui('לא ניתן לשמור במכשיר'));return;}
+  showPastReadings();
+  tap(ui('הקריאות שנבחרו נמחקו'));
+}
+function openPastReading(id){
+  const r=activeReadingRecords()?.find(r=>r.id===id);
+  if(!r||!readingIsVisible(r))return;
+  fourState={question:r.question,picks:r.picks,savedReadingId:r.id};
   renderFourResult();
-  // change back button target
   document.querySelector('#fourReading .back').onclick=()=>showScreen('pastReadings');
   showScreen('fourReading');
 }
@@ -4384,7 +4486,7 @@ function collectBackup(){
     app:'sole-collage-era',
     date:new Date().toISOString(),
     books:custom,
-    readings:pastReadingsStore,
+    readings:READONLY?[]:activeReadingRecords()??[],
     log:log,
     usage:usage,
     customBooks:cbooks
@@ -4437,7 +4539,10 @@ function importBackup(ev){
           b.cards.sort(function(x,y){ return x.no-y.no; });
         });
       }
-      if(d.readings) pastReadingsStore = d.readings;
+      if(d.readings){
+        const readings=validatedReadings(d.readings,true);
+        if(!readings||!writeStore(OWNER_READINGS_KEY,readings)){tap(ui('לא ניתן לשמור במכשיר'));return;}
+      }
       if(d.log){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(d.log)); }catch(x){} }
       if(d.usage){ try{ localStorage.setItem(USE_KEY, JSON.stringify(d.usage)); }catch(x){} }
 
