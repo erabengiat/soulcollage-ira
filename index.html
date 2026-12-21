@@ -502,6 +502,13 @@
   .btn{display:block;width:100%;background:var(--teal);color:var(--cream);border:none;border-radius:10px;padding:15px;font-family:'Varela Round',sans-serif;font-size:21px;cursor:pointer;transition:transform .1s,background .15s;margin-bottom:12px;}
   #booksCreate[hidden],#booksCreateButton[hidden],#booksCreateForm[hidden],.collection-first-card[hidden]{display:none;}
   .collection-first-card{max-width:320px;margin-inline:auto;}
+  #booksCreateButton{min-width:0;min-height:90px;aspect-ratio:3/4;margin:0;border:1px dashed currentColor;background:transparent;color:var(--teal);font-size:clamp(16px,4.2vw,20px);}
+  #booksCreateButton:focus-visible,.collection-rename:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
+  .collection-rename{border:0;background:none;padding:5px 3px;min-height:40px;color:var(--teal);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;}
+  .collection-rename[hidden],.collection-delete[hidden]{display:none;}
+  .collection-actions:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;padding:0 14px 24px;}
+  .collection-delete{border:0;background:none;padding:5px 3px;min-height:40px;color:var(--clay);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;}
+  .collection-delete:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
   .btn:active{transform:scale(.98);}
   .btn.secondary{background:none;color:var(--teal);border:1.5px solid rgba(36,79,94,.35);}
   .btn.clay{background:var(--clay);}
@@ -970,13 +977,40 @@
  body.readonly #cover .cover-enter{margin-top:0;}
 }
 
-#viewerHelp,#viewerHelp .viewer-help-body {text-align:center;}
-#viewerHelp .viewer-help-logo {width:70px;height:70px;margin:0 auto 14px;}
-#viewerHelp .viewer-help-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;}
-#viewerHelp .viewer-help-choices .btn{margin:0;padding:8px 5px;min-height:44px;font-size:16px;text-align:center;}
-#viewerHelp .viewer-help-choices .btn[aria-pressed="true"]{background:var(--teal);color:var(--cream);}
+/* Reuse the existing centered brand artwork without overlapping controls. */
+  .screen.active:not(:is(#cover,#home,#slideshow,#cardEdit,#addCard)){position:relative;}
+  .screen.active:not(:is(#cover,#home,#slideshow))::before,
+  #slideshow.active .slideshow-body::before{
+    content:"";width:var(--screen-logo-size,52px);height:var(--screen-logo-size,52px);
+    border-radius:50%;background:url('logo.png') center/cover no-repeat;
+    pointer-events:none;
+  }
+  .screen.active:not(:is(#cover,#home,#slideshow,#cardDetail,#cardEdit,#addCard))::before{
+    position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  }
+  :is(#cardDetail,#cardEdit,#addCard).screen.active::before{
+    --screen-logo-size:clamp(26px,5.5dvh,42px);
+    flex:none;align-self:center;margin:calc(4px + env(safe-area-inset-top,0px)) auto 0;
+  }
+  #slideshow.active .slideshow-body{
+    --screen-logo-size:clamp(26px,8dvh,46px);
+    --slide-brand-space:calc(var(--screen-logo-size) + 16px + env(safe-area-inset-top,0px));
+    height:100dvh;padding:var(--slide-brand-space) 8px 8px;box-sizing:border-box;
+  }
+  #slideshow.active .slideshow-body::before{
+    position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  }
+  #slideshow.active .slide-img{max-height:calc(100dvh - var(--slide-brand-space) - 8px);}
+#help,#viewerHelp{--help-text-align:left;}
+#help .help-body,#viewerHelp .help-body{width:min(100%,700px);margin-inline:auto;padding:12px clamp(14px,3vw,26px) 24px;text-align:var(--help-text-align);}
+:is(#help,#viewerHelp) .help-choices{display:grid;gap:4px;margin-bottom:14px;}
+:is(#help,#viewerHelp) .help-choices .help-guide{display:flex;direction:ltr;align-items:center;gap:10px;min-height:44px;width:100%;margin:0;padding:8px 9px;border:0;border-radius:6px;background:transparent;color:var(--teal);text-align:var(--help-text-align);font-size:17px;}
+:is(#help,#viewerHelp) .help-guide svg{width:21px;height:21px;flex:0 0 21px;color:var(--clay);}
+:is(#help,#viewerHelp) .help-guide:is(:hover,[aria-pressed="true"]){background:rgba(36,79,94,.08);}
+:is(#help,#viewerHelp) .help-guide:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+:is(#help,#viewerHelp) :is(#guideBox,#viewerGuideContent,.g-txt,.detail-section-label){text-align:var(--help-text-align);}
+#help #guideBox .g-row,#viewerHelp .viewer-guide-row{border:0;background:transparent;padding:8px 0;margin-bottom:9px;}
 #viewerGuideContent > h3{font-family:'Varela Round',sans-serif;color:var(--clay);font-size:20px;margin:0 0 8px;}
-#viewerHelp .viewer-guide-row{border-radius:12px;background:rgba(255,255,255,.5);padding:10px 12px;margin-bottom:9px;}
 #viewerHelp .viewer-guide-row .g-ico{display:inline-grid;margin:0 auto 3px;}
 #viewerHelp .viewer-guide-row h4{font-size:17px;color:var(--teal);margin:0 0 3px;}
 #viewerHelp .viewer-guide-row p{line-height:1.35;}
@@ -1124,6 +1158,13 @@ const UI_EN={
   "קישור לצפייה בלבד": "View-only link",
   "הוספת אוסף חדש": "Add a collection",
   "הוספת אוסף": "Add a collection",
+  "שינוי שם": "Rename",
+  "מחיקת אוסף": "Delete collection",
+  "שם חדש לאוסף": "New collection name",
+  'למחוק את האוסף הריק "{name}"? אי אפשר לבטל את המחיקה.': 'Delete the empty collection "{name}"? This can’t be undone.',
+  "שם האוסף שונה": "Collection renamed",
+  "האוסף נמחק": "Collection deleted",
+  "האוסף השתנה. סגרו את המסך ופתחו אותו מחדש.": "The collection has changed. Close and reopen it.",
   "הוספת קלף לאוסף": "Add a card",
   "ניהול אוספים": "Manage collections",
   "אוספים בארכיון": "Archived collections",
@@ -1497,15 +1538,14 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- BOOKS -->
   <div class="screen" id="books">
     <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>האוספים</h2><span class="sub-count" id="booksCount"></span></div>
+    <div class="books" id="booksGrid"><button id="booksCreateButton" class="btn" type="button" aria-expanded="false" aria-controls="booksCreateForm" onclick="setBooksCreateOpen(true)" hidden>הוספת אוסף</button></div>
     <div id="booksCreate" class="add-form" style="max-width:480px;margin-inline:auto;padding-bottom:0" hidden>
-      <button id="booksCreateButton" class="btn clay" type="button" aria-expanded="false" aria-controls="booksCreateForm" onclick="setBooksCreateOpen(true)">הוספת אוסף</button>
       <form id="booksCreateForm" onsubmit="submitBooksCreate(event)" onkeydown="if(event.key==='Escape'){event.preventDefault();setBooksCreateOpen(false,true);}" hidden>
         <div class="field"><label for="booksCreateName">שם האוסף החדש</label><input id="booksCreateName" type="text" dir="auto" placeholder="שם האוסף..." required></div>
         <button class="btn clay" type="submit">יצירת אוסף</button>
         <button class="btn secondary" type="button" onclick="setBooksCreateOpen(false,true)">ביטול</button>
       </form>
     </div>
-    <div class="books" id="booksGrid"></div>
     <div class="footer">בחרו אוסף כדי לצפות בקלפים שבו</div>
   </div>
 
@@ -1513,6 +1553,10 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <div class="screen" id="bookCards">
     <div class="subhead"><button class="back" onclick="showScreen('books')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2 id="bookTitle">ספר</h2><span class="sub-count" id="bookCardCount"></span><button class="journal-plus" id="journalPageAdd" type="button" aria-label="הוספת קלף חדש" title="הוספת קלף חדש" onclick="showAddCard(openJournalId)" hidden>+</button></div>
     <div class="cards" id="cardsGrid"></div>
+    <div class="collection-actions" id="collectionActions" hidden>
+      <button id="bookRename" class="collection-rename" type="button" onclick="renameCustomCollection(openJournalId)" hidden>שינוי שם</button>
+      <button id="emptyCollectionDelete" class="collection-delete" type="button" onclick="deleteEmptyCustomCollection(openJournalId)" hidden>מחיקת אוסף</button>
+    </div>
   </div>
 
   <!-- CARD DETAIL -->
@@ -1735,24 +1779,25 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- HELP & BACKUP -->
   <div class="screen" id="viewerHelp">
     <div class="subhead"><h2>עזרה בתצוגה בלבד</h2></div>
-    <div class="viewer-help-body">
-      <div class="brand-mark viewer-help-logo" role="img" aria-label="סול קולאז׳ של עירא"></div>
-      <div class="viewer-help-choices">
-        <button class="btn secondary" type="button" lang="he" dir="rtl" data-ui-content data-guide-kind="short" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('short','he')">מדריך מקוצר</button>
-        <button class="btn secondary" type="button" lang="he" dir="rtl" data-ui-content data-guide-kind="full" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('full','he')">מדריך מפורט</button>
-        <button class="btn secondary" type="button" lang="en" dir="ltr" data-ui-content data-guide-kind="short" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('short','en')">Quick guide</button>
-        <button class="btn secondary" type="button" lang="en" dir="ltr" data-ui-content data-guide-kind="full" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('full','en')">Full guide</button>
+    <div class="viewer-help-body help-body">
+      <div class="help-choices">
+        <button class="btn help-guide" type="button" data-guide-kind="short" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('short','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מקוצר</span></button>
+        <button class="btn help-guide" type="button" data-guide-kind="full" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('full','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מפורט</span></button>
+        <button class="btn help-guide" type="button" data-guide-kind="short" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('short','en')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="en" dir="ltr" data-ui-content>Quick guide</span></button>
+        <button class="btn help-guide" type="button" data-guide-kind="full" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('full','en')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="en" dir="ltr" data-ui-content>Full guide</span></button>
       </div>
       <article id="viewerGuideContent"></article>
     </div>
   </div>
   <div class="screen" id="help">
     <div class="subhead"><h2>עזרה</h2></div>
-    <div class="add-form">
-      <button class="btn secondary" lang="he" dir="rtl" data-ui-content onclick="showGuide('short','he')">מדריך מקוצר</button>
-      <button class="btn secondary" lang="he" dir="rtl" data-ui-content onclick="showGuide('full','he')">מדריך מפורט</button>
-      <button class="btn secondary" lang="en" dir="ltr" data-ui-content onclick="showGuide('short','en')">Quick guide</button>
-      <button class="btn secondary" lang="en" dir="ltr" data-ui-content onclick="showGuide('full','en')">Full guide</button>
+    <div class="add-form help-body">
+      <div class="help-choices">
+        <button class="btn help-guide" type="button" onclick="showGuide('short','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מקוצר</span></button>
+        <button class="btn help-guide" type="button" onclick="showGuide('full','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מפורט</span></button>
+        <button class="btn help-guide" type="button" onclick="showGuide('short','en')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="en" dir="ltr" data-ui-content>Quick guide</span></button>
+        <button class="btn help-guide" type="button" onclick="showGuide('full','en')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="en" dir="ltr" data-ui-content>Full guide</span></button>
+      </div>
       <section id="legacyMigrationTools" hidden>
       <div class="detail-section-label">מוזיקה</div>
       <div class="note-box" style="font-size:15.5px;margin-bottom:18px;line-height:1.7">
@@ -1927,7 +1972,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.28';
+const APP_VERSION = 'v81.29';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -2259,8 +2304,8 @@ function setBooksCreateOpen(open,restoreFocus=false){
   const allowed=detailSuitEditingAllowed();
   const active=document.getElementById('books').classList.contains('active');
   open=Boolean(open&&allowed&&active);
-  panel.hidden=!allowed;
-  trigger.hidden=open;
+  panel.hidden=!open;
+  trigger.hidden=!allowed||open;
   trigger.setAttribute('aria-expanded',String(open));
   form.hidden=!open;
   if(open)input.focus();
@@ -2284,7 +2329,7 @@ function submitBooksCreate(event){
   openBook(journal.id);
 }
 function renderBooks(){
-  setBooksCreateOpen(false);
+  const add=document.getElementById('booksCreateButton');
   const g=document.getElementById('booksGrid');g.innerHTML='';
   const _bc=document.getElementById('booksCount');
   const visible=visibleBooks();
@@ -2295,14 +2340,88 @@ function renderBooks(){
     el.innerHTML=`<div class="book-cover" style="background:linear-gradient(150deg,${b.color},${shade(b.color,-18)});">${cover}<span class="book-num">${b.id}</span><span class="name" dir="auto">${englishSafe(showJournal(b.name))}</span></div><div class="book-meta">${b.cards.length}${ui(' קלפים')}</div>`;
     g.appendChild(el);
   });
+  g.appendChild(add);
+  setBooksCreateOpen(false);
   attachImgLoaders(g);
 }
 let openJournalId=null;
+const CUSTOM_BOOK_ID_FLOOR='soulcollage-ira-custom-book-id-high-water';
+
+function readCustomCollection(id){
+  if(!canAddCardsToCollection(id))return null;
+  const book=visibleBooks().find(b=>b.id===id);
+  const saved=readStore(BOOKS_KEY,[]);
+  if(!Array.isArray(saved)||saved.filter(record=>record?.id===id).length!==1)return null;
+  const record=saved.find(entry=>entry?.id===id);
+  if(record.name!==book.name)return null;
+  return {book,saved};
+}
+function renameCustomCollection(id){
+  if(!document.getElementById('bookCards').classList.contains('active')||openJournalId!==id)return;
+  const initial=readCustomCollection(id);
+  if(!initial)return;
+  const oldName=initial.book.name;
+  const answer=prompt(ui('שם חדש לאוסף'),oldName);
+  if(answer===null)return;
+  const name=answer.trim();
+  if(!name){tap(ui('נא להזין שם לאוסף'));return;}
+  if(name===oldName)return;
+  const fresh=readCustomCollection(id);
+  if(!fresh||fresh.book!==initial.book||fresh.book.name!==oldName){
+    tap(ui('האוסף השתנה. סגרו את המסך ופתחו אותו מחדש.'));
+    return;
+  }
+  if(!writeStore(BOOKS_KEY,fresh.saved.map(record=>record?.id===id?{...record,name}:record))){
+    tap(ui('לא ניתן לשמור במכשיר'));return;
+  }
+  fresh.book.name=name;
+  openBook(id);
+  tap(ui('שם האוסף שונה'));
+}
+function emptyCustomCollection(id){
+  const info=readCustomCollection(id);
+  if(!info||info.book.cards.length)return null;
+  const added=readStore(ADDED_KEY,[]);
+  const deleted=readStore(DELETED_KEY,[]);
+  if(!Array.isArray(added)||!Array.isArray(deleted))return null;
+  if(added.some(card=>card?.book===id&&!deleted.includes(card.no)))return null;
+  return info;
+}
+function deleteEmptyCustomCollection(id){
+  if(!document.getElementById('bookCards').classList.contains('active')||openJournalId!==id)return;
+  const initial=emptyCustomCollection(id);
+  if(!initial)return;
+  const name=initial.book.name;
+  if(!confirm(ui('למחוק את האוסף הריק "{name}"? אי אפשר לבטל את המחיקה.').replace('{name}',()=>name)))return;
+  const fresh=emptyCustomCollection(id);
+  if(!fresh||fresh.book!==initial.book||fresh.book.name!==name){
+    tap(ui('האוסף השתנה. סגרו את המסך ופתחו אותו מחדש.'));
+    return;
+  }
+  const floor=Number(readStore(CUSTOM_BOOK_ID_FLOOR,0))||0;
+  if(!writeStore(CUSTOM_BOOK_ID_FLOOR,Math.max(floor,id))||
+     !writeStore(BOOKS_KEY,fresh.saved.filter(record=>record?.id!==id))){
+    tap(ui('לא ניתן לשמור במכשיר'));return;
+  }
+  books=books.filter(book=>book.id!==id);
+  undoStack=undoStack.filter(action=>action.bookId!==id&&!(action.type==='createBook'&&action.id===id));
+  openJournalId=null;
+  renderCounter();
+  showScreen('books');
+  tap(ui('האוסף נמחק'));
+}
+function updateCollectionActions(id){
+  const allowed=canAddCardsToCollection(id);
+  document.getElementById('collectionActions').hidden=!allowed;
+  document.getElementById('bookRename').hidden=!allowed;
+  document.getElementById('emptyCollectionDelete').hidden=!allowed||!emptyCustomCollection(id);
+}
 function openBook(id){
   const b=visibleBooks().find(x=>x.id===id);
   if(!b)return;
   openJournalId=id;
   document.getElementById('journalPageAdd')?.toggleAttribute('hidden',!canAddCardsToCollection(id));
+  updateCollectionActions(id);
   document.getElementById('bookTitle').textContent=showJournal(b.name);
   document.getElementById('bookCardCount').textContent=b.cards.length+ui(' קלפים');
 
@@ -3058,12 +3177,14 @@ function openPastReading(idx){
 /* ---- ADD CARD ---- */
 let addImgData=null, addPageJournalId=null, addImageRequest=0;
 function canAddCardsToCollection(id){
-  return detailSuitEditingAllowed()&&visibleBooks().some(b=>b.id===id&&b.userCreated===true);
+  if(!detailSuitEditingAllowed()||!visibleBooks().some(b=>b.id===id&&b.userCreated===true))return false;
+  const saved=readStore(BOOKS_KEY,[]);
+  return Array.isArray(saved)&&saved.some(record=>record?.id===id);
 }
 function showAddCard(journalId=null){
   if(!detailSuitEditingAllowed())return;
   if(journalId!==null&&!canAddCardsToCollection(journalId))return;
-  const eligible=visibleBooks().filter(b=>b.userCreated===true);
+  const eligible=visibleBooks().filter(b=>canAddCardsToCollection(b.id));
   if(!eligible.length){
     showScreen('books');
     setBooksCreateOpen(true);
@@ -3395,7 +3516,8 @@ function toggleEditingAllowed(){ setEditingAllowed(!editingAllowed()); }
 function applyEditLock(){
   const lock=!editingAllowed();
   if(!detailSuitEditingAllowed())setBooksCreateOpen(false);
-  else document.getElementById('booksCreate').hidden=false;
+  else if(document.getElementById('booksCreateForm').hidden)document.getElementById('booksCreateButton').hidden=false;
+  updateCollectionActions(openJournalId);
   const collectionAdd=document.getElementById('journalPageAdd');
   if(collectionAdd)collectionAdd.hidden=!canAddCardsToCollection(openJournalId);
   const firstCard=document.getElementById('emptyCollectionAdd');
@@ -3669,7 +3791,8 @@ function usageSummary(){
 /* --- create a new journal --- */
 function makeJournal(name){
   if(!detailSuitEditingAllowed())return null;
-  const id=books.reduce((m,b)=>Math.max(m,b.id),0)+1;
+  const floor=Number(readStore(CUSTOM_BOOK_ID_FLOOR,0))||0;
+  const id=books.reduce((m,b)=>Math.max(m,b.id),floor)+1;
   const saved=readStore(BOOKS_KEY,[]);
   if(!Array.isArray(saved)||!writeStore(BOOKS_KEY,[...saved,{id,name}]))return null;
   const colors=BOOK_COLORS.slice(0,12);
