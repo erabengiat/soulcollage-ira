@@ -967,6 +967,17 @@ body.readonly #viewerCoverHelp:focus-visible{outline:2px solid var(--teal);outli
  body.readonly #cover .cover-count{margin:3px 0 0;}
  body.readonly #cover .cover-enter{margin-top:0;}
 }
+
+#viewerHelp,#viewerHelp .viewer-help-body {text-align:center;}
+#viewerHelp .viewer-help-logo {width:70px;height:70px;margin:0 auto 14px;}
+#viewerHelp .viewer-help-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+#viewerHelp .viewer-help-choices .btn{margin:0;padding:8px 5px;min-height:44px;font-size:16px;text-align:center;}
+#viewerHelp .viewer-help-choices .btn[aria-pressed="true"]{background:var(--teal);color:var(--cream);}
+#viewerGuideContent > h3{font-family:'Varela Round',sans-serif;color:var(--clay);font-size:20px;margin:0 0 8px;}
+#viewerHelp .viewer-guide-row{border-radius:12px;background:rgba(255,255,255,.5);padding:10px 12px;margin-bottom:9px;}
+#viewerHelp .viewer-guide-row .g-ico{display:inline-grid;margin:0 auto 3px;}
+#viewerHelp .viewer-guide-row h4{font-size:17px;color:var(--teal);margin:0 0 3px;}
+#viewerHelp .viewer-guide-row p{line-height:1.35;}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1665,10 +1676,14 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <div class="screen" id="viewerHelp">
     <div class="subhead"><h2>עזרה בתצוגה בלבד</h2></div>
     <div class="viewer-help-body">
-      <p class="note-box">פתחי יומן ובחרי קלף. שני החיצים עוברים בין הקלפים ביומן.</p>
-      <p class="note-box">לחצי פעמיים על תמונת הקלף כדי להגדיל אותה. לחיצה אחת מחזירה לתצוגת הקלף.</p>
-      <p class="note-box">לשינוי שפה, חזרי לדף הכניסה ובחרי עברית או English בתפריט הקטן למעלה משמאל.</p>
-      <p class="note-box">הקישור מיועד לצפייה בלבד. אי אפשר לערוך קלפים או לגשת להגדרות ולגיבויים.</p>
+      <div class="brand-mark viewer-help-logo" role="img" aria-label="סול קולאז׳ של עירא"></div>
+      <div class="viewer-help-choices">
+        <button class="btn secondary" type="button" lang="he" dir="rtl" data-ui-content data-guide-kind="short" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('short','he')">מדריך מקוצר</button>
+        <button class="btn secondary" type="button" lang="he" dir="rtl" data-ui-content data-guide-kind="full" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('full','he')">מדריך מפורט</button>
+        <button class="btn secondary" type="button" lang="en" dir="ltr" data-ui-content data-guide-kind="short" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('short','en')">Quick guide</button>
+        <button class="btn secondary" type="button" lang="en" dir="ltr" data-ui-content data-guide-kind="full" data-guide-lang="en" aria-pressed="false" onclick="showViewerGuide('full','en')">Full guide</button>
+      </div>
+      <article id="viewerGuideContent"></article>
     </div>
   </div>
   <div class="screen" id="help">
@@ -1855,7 +1870,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.15';
+const APP_VERSION = 'v81.16';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -3866,6 +3881,31 @@ const GUIDE_ROWS=[
     "The version appears at the bottom of the welcome screen and main menu. If you see an older version, reopen the app while connected to the internet."
   ]
 ];
+const VIEWER_GUIDE_ROWS=[
+ ['home','כניסה ושפה','בדף הכניסה בחרו עברית או English למעלה משמאל, ואז לחצו על ״כניסה לאוסף״. מהתפריט הראשי, החץ העגול מחזיר לדף הכניסה.','Get started and choose a language','On the welcome page, choose Hebrew or English at the top left, then tap “Enter the collection.” The round arrow on the main menu returns to the welcome page.'],
+ ['books','היומנים','בחרו יומן ולחצו על קלף כדי לפתוח אותו.','Journals','Choose a journal and tap a card to open it.'],
+ ['card','דפדוף, הגדלה וסמלים','במסך הקלף, החיצים משמאל עוברים בין קלפים באותו יומן, והבית מימין מחזיר לתפריט. לחצו פעמיים על התמונה כדי להגדיל אותה ופעם אחת כדי לסגור. ״רשימת הסמלים בקלף״ נמצאת מתחת לתיאור.','Browse, enlarge and explore symbols','On a card, the two arrows on the left move through that journal. The Home button on the right returns to the menu. Double-tap the image to enlarge it and tap once to close it. “Card symbols” is below the description.'],
+ ...GUIDE_ROWS.filter(r=>['search','draw','slideshow','four','past','update'].includes(r[0])),
+ ['info','מה אפשר לעשות בקישור?','הקישור מיועד לצפייה. אי אפשר לשנות את הקלפים של עירא, לפתוח הגדרות או לגשת לגיבויים.','What can I do with this link?','This link is for viewing. You cannot edit Ira’s cards or access settings and backups.']
+];
+function showViewerGuide(kind,language){
+ if(!READONLY||!['short','full'].includes(kind)||!['he','en'].includes(language))return;
+ const box=document.getElementById('viewerGuideContent');if(!box)return;
+ const en=language==='en',short=kind==='short';
+ const title=en?(short?'Quick guide':'Full guide'):(short?'מדריך מקוצר':'מדריך מפורט');
+ const wanted=new Set(['home','books','card','search','draw','slideshow']);
+ const rows=short?VIEWER_GUIDE_ROWS.filter(r=>wanted.has(r[0])):VIEWER_GUIDE_ROWS;
+ box.setAttribute('lang',language);box.dir=en?'ltr':'rtl';
+ const h=document.createElement('h3');h.textContent=title;box.replaceChildren(h);
+ for(const row of rows){
+   const section=document.createElement('section');section.className='viewer-guide-row';
+   const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.innerHTML=guideIcon(row[0]);
+   const name=document.createElement('h4');name.textContent=row[en?3:1];
+   const desc=document.createElement('p');desc.textContent=row[en?4:2];
+   section.append(icon,name,desc);box.append(section);
+ }
+ document.querySelectorAll('#viewerHelp [data-guide-kind]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.guideKind===kind&&btn.dataset.guideLang===language)));
+}
 const QUICK_GUIDE_KEYS=new Set(['home','slideshow','books','search','draw','card','settings']);
 
 const GUIDE_SHOTS={
@@ -4179,6 +4219,7 @@ function showScreen(id,track=true,journalTile=null){
     resetScroll();
   }
   updateCardNavigation(id);
+  if(id==='viewerHelp'&&!document.getElementById('viewerGuideContent')?.childElementCount)showViewerGuide('short',isEnglish()?'en':'he');
   if(id==='cardDetail'){
     requestAnimationFrame(fitCardDetailPage);
   }else if(id==='cardSymbols'){
