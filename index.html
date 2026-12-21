@@ -4055,7 +4055,7 @@ const GUIDE_SHOTS={
 function guideMedia(key,en){
   let html=(GUIDE_SHOTS[key]||[]).map(([name,he,english,w,h])=>{
     const caption=en?english:he, title=en?'Open full-size screenshot':'פתיחת צילום מסך בגודל מלא';
-    const current=['welcome','menu','card'].includes(name);
+    const current=['welcome','menu','card','journals','search'].includes(name);
     const imageWidth=current?460:w, imageHeight=current?880:h;
     const path='guide/'+name+(current?(en?'-guide-en':'-guide-he'):'')+'.jpg';
     return '<figure class="guide-shot"><a href="'+path+'" target="_blank" rel="noopener" aria-label="'+title+': '+caption+'"><img src="'+path+'" alt="'+caption+'" width="'+imageWidth+'" height="'+imageHeight+'" loading="lazy" decoding="async"></a><figcaption>'+caption+'</figcaption></figure>';
