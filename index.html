@@ -924,6 +924,49 @@
   color:var(--teal);font-size:14px;line-height:1.25;
 }
 #cover .cover-footer time {font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+  #viewerHelpButton[hidden]{display:none!important;}
+  body.readonly #home {position:relative;}
+  body.readonly #viewerHelpButton:not([hidden]){
+    position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));
+    width:48px;height:48px;display:grid;place-items:center;z-index:45;
+    border:0;border-radius:50%;background:var(--teal);color:var(--cream);box-shadow:0 3px 10px var(--card-shadow);
+    font:700 15px/1 'Assistant',sans-serif;cursor:pointer;
+  }
+  body.readonly #viewerHelpButton:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  #viewerHelp .viewer-help-body{width:min(100%,700px);margin-inline:auto;padding:12px clamp(14px,3vw,26px) 24px;}
+  body.readonly #home .topbar{padding-block:8px 2px;}
+  body.readonly #home .home-logo{width:clamp(44px,9dvh,76px);height:clamp(44px,9dvh,76px);}
+  body.readonly #home .home-menu{min-height:0;flex:1 1 auto;}
+  body.readonly #home .home-meta{padding-block:3px 6px;}
+  @media (max-height:620px){
+    body.readonly #home .home-menu{gap:4px;padding-block:4px;}
+    body.readonly #home .group{padding-block:2px;}
+    body.readonly #home .group-title{font-size:16px;padding-block:0;}
+    body.readonly #home .group-row{padding-block:2px;}
+    body.readonly #home .disc,body.readonly #home .tile.small .disc{width:42px;height:42px;min-width:42px;min-height:42px;}
+    body.readonly #home .tile-label{font-size:14px;}
+  }
+  @media (max-height:450px) and (min-width:480px){
+    body.readonly #home .home-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;}
+  }
+
+#viewerCoverHelp[hidden]{display:none!important;}
+body.readonly #viewerCoverHelp:not([hidden]){
+ position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(46px + env(safe-area-inset-top,0px));z-index:51;
+ width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:var(--cream);
+ font:700 14px/1 'Assistant',sans-serif;cursor:pointer;box-shadow:0 2px 9px var(--card-shadow);
+}
+body.readonly #viewerCoverHelp:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+@media(max-height:640px){
+ body.readonly #cover .cover-wrap{gap:5px;padding-block:12px 35px;}
+ body.readonly #cover .cover-mark{width:52px;height:52px;}
+ body.readonly #cover .cover-thanks{padding-block:6px;}
+ body.readonly #cover .cover-thanks p{font-size:13px;line-height:1.22;}
+ body.readonly #cover .cover-thanks-h{font-size:15px;margin-bottom:3px;}
+ body.readonly #cover .cover-count{margin:3px 0 0;}
+ body.readonly #cover .cover-enter{margin-top:0;}
+}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -942,6 +985,13 @@ const UI_EN={
   "של עירא": "by Ira",
   "סול קולאז' של עירא": "Ira’s SoulCollage",
   "תודות": "Acknowledgments",
+  "עזרה": "Help",
+  "עזרה בתצוגה בלבד": "Read-only help",
+  "פתחי יומן ובחרי קלף. שני החיצים עוברים בין הקלפים ביומן.": "Open a journal and select a card. The two arrows move between cards in that journal.",
+  "לחצי פעמיים על תמונת הקלף כדי להגדיל אותה. לחיצה אחת מחזירה לתצוגת הקלף.": "Double-tap the card picture to enlarge it. Tap once to return to the card.",
+  "לשינוי שפה, חזרי לדף הכניסה ובחרי עברית או English בתפריט הקטן למעלה משמאל.": "To change language, return to the welcome page and choose Hebrew or English from the small menu at the top left.",
+  "הקישור מיועד לצפייה בלבד. אי אפשר לערוך קלפים או לגשת להגדרות ולגיבויים.": "This link is for viewing only. You cannot edit cards or access settings and backups.",
+
   "תודה לסינה פרוסט מייסדת שיטת סול קולאז' ולמיכל שהם שביב המנחה שלי.": "Thank you to Seena Frost, founder of SoulCollage, and to my facilitator, Michal Shoham Shaviv.",
   "תודה לכל האמנים, צלמים, עיתונים, חוברות, ספרים ששימשו אותי ביצירת הקלפים.": "Thank you to the artists, photographers, newspapers, magazines, and books that helped inspire these cards.",
   "תודה חמה ומיוחדת לשמי בן זוגי על העידוד להגשים חלום למציאות — ביצירת האפליקציה.": "A warm thank-you to my partner, Shemi, for encouraging me to make this app and turn a dream into reality.",
@@ -1316,6 +1366,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   
   <!-- COVER -->
   <div class="screen active" id="cover">
+    <button id="viewerCoverHelp" type="button" onclick="showScreen('viewerHelp')" hidden>עזרה</button>
     <div class="language-choice" dir="ltr" data-language-choice>
       <select id="languageChoice" aria-label="שפת האפליקציה" onchange="chooseLanguage(this.value)">
         <option value="he" lang="he">עברית</option><option value="en" lang="en">English</option>
@@ -1341,6 +1392,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   </div>
 
   <div class="screen" id="home">
+    <button id="viewerHelpButton" type="button" onclick="showScreen('viewerHelp')" hidden>עזרה</button>
     <div class="topbar"><div class="home-logo"></div></div>
     <div class="home-menu">
     <div class="group g-view">
@@ -1610,6 +1662,15 @@ if (!READONLY && 'serviceWorker' in navigator) {
   </div>
 
   <!-- HELP & BACKUP -->
+  <div class="screen" id="viewerHelp">
+    <div class="subhead"><h2>עזרה בתצוגה בלבד</h2></div>
+    <div class="viewer-help-body">
+      <p class="note-box">פתחי יומן ובחרי קלף. שני החיצים עוברים בין הקלפים ביומן.</p>
+      <p class="note-box">לחצי פעמיים על תמונת הקלף כדי להגדיל אותה. לחיצה אחת מחזירה לתצוגת הקלף.</p>
+      <p class="note-box">לשינוי שפה, חזרי לדף הכניסה ובחרי עברית או English בתפריט הקטן למעלה משמאל.</p>
+      <p class="note-box">הקישור מיועד לצפייה בלבד. אי אפשר לערוך קלפים או לגשת להגדרות ולגיבויים.</p>
+    </div>
+  </div>
   <div class="screen" id="help">
     <div class="subhead"><h2>עזרה וגיבוי</h2></div>
     <div class="add-form">
@@ -1794,7 +1855,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.14';
+const APP_VERSION = 'v81.15';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -4016,10 +4077,11 @@ function importBackup(ev){
 
 
 /* ================= READ-ONLY (viewer) MODE ================= */
-const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','cardSymbols','search','thumbs','slideMenu','slideshow','fourReading','pastReadings']);
+const VIEWER_SCREENS=new Set(['cover','home','books','bookCards','cardDetail','cardSymbols','search','thumbs','slideMenu','slideshow','fourReading','pastReadings','viewerHelp']);
 function applyReadOnly(){
   if(!READONLY)return;
   document.body.classList.add('readonly');
+  for(const id of ['viewerHelpButton','viewerCoverHelp'])document.getElementById(id).hidden=false;
   document.querySelectorAll('#home .bottom-row,#home [onclick="showAddCard()"],#installBar,.journal-plus').forEach(e=>e.remove());
   document.querySelectorAll('.screen').forEach(e=>{if(!VIEWER_SCREENS.has(e.id))e.remove();});
   document.querySelectorAll('#home .group-row').forEach(row=>{
