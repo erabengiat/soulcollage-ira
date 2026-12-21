@@ -831,6 +831,71 @@
   html[lang="en"] .detail-card-number{direction:rtl;}
   html[lang="en"] :is(.detail-note-header,.detail-section-label,.tile-label){overflow-wrap:normal;}
   :is(#detailHead,#symbolsCardTitle,#detailNote,#editName,#editNote,#fourQ){unicode-bidi:plaintext;}
+  /* Roomier layout for tablets and larger windows; phones keep their layout. */
+  @media (min-width: 600px) {
+    :root { --app-max-width: 1120px; --tablet-gutter: clamp(18px, 3vw, 34px); }
+    .app { max-width: var(--app-max-width); }
+    #homeFab { right: max(14px, calc((100vw - var(--app-max-width))/2 + 14px), env(safe-area-inset-right,0px)); }
+    #detailNextCard:not([hidden]) { left: max(14px, calc((100vw - var(--app-max-width))/2 + 14px), env(safe-area-inset-left,0px)); }
+    .app:has(#cover.active) { max-width: var(--app-max-width); }
+    #cover .cover-wrap { width:100%; max-width:720px; padding-inline:var(--tablet-gutter); }
+    #cover .cover-thanks p { font-size:clamp(17px,2.3vw,20px); }
+    #home .home-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,900px); margin-inline:auto; padding:12px var(--tablet-gutter); gap:clamp(16px,3vw,30px); align-content:center; align-items:stretch; }
+    #home .home-menu > * { border:1px solid rgba(36,79,94,.16); border-radius:16px; padding:14px 8px; background:rgba(255,255,255,.27); }
+    #home .group-row.two { max-width:none; }
+    #home .home-menu .bottom-row { align-content:center; }
+    #home .disc, #home .tile.small .disc { min-width:56px; min-height:56px; }
+    #home .tile-label { font-size:17px; }
+
+    #booksGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2.3vw,24px); padding-inline:var(--tablet-gutter); }
+    #cardsGrid { padding-inline:var(--tablet-gutter) !important; }
+    #cardsGrid .journal-card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    #cardsGrid .journal-card-grid--wide { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #cardsGrid .journal-card-image { height:auto !important; min-height:0 !important; aspect-ratio:3/4; }
+    #cardsGrid .journal-card-image img { width:100% !important; height:100% !important; object-fit:contain; }
+    #cardsGrid .journal-card-grid--wide .journal-card-image { aspect-ratio:4/3; }
+
+    #search .add-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; column-gap:16px; padding-inline:var(--tablet-gutter); }
+    #search :is(#searchCount,#searchGrid) { grid-column:1/-1; }
+    #search #searchGrid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; padding-inline:0 !important; gap:16px !important; }
+    #search #searchGrid img { object-fit:contain !important; }
+
+    #cardDetail .detail:not(.fullscreen) { padding-inline:var(--tablet-gutter); }
+    #cardDetail .detail:not(.fullscreen) .detail-img { max-height:var(--card-fit-photo,58dvh); }
+    #cardDetail .note-box { font-size:18px; padding:11px 14px; }
+    #cardDetail #openCardSymbols { min-height:44px; font-size:17px; }
+    #cardDetail .detail-card-number { padding-inline:var(--tablet-gutter); }
+    #cardSymbols .symbol-body { max-width:820px; padding-inline:var(--tablet-gutter); }
+    #cardSymbols .symbol-photo { max-height:54dvh; }
+    #cardSymbols .symbol-list { font-size:18px; }
+
+    .reading-area, .reading-list { padding-inline:var(--tablet-gutter); }
+    #slideMenu .slide-picker { max-width:500px; }
+  }
+  @media (min-width: 900px) {
+    #booksGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #cardsGrid .journal-card-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #cardsGrid .journal-card-grid--wide { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #search #searchGrid { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+    .reading-cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  @media (min-width: 720px) and (orientation: landscape) and (min-height: 440px) {
+    #cardDetail .detail:not(.fullscreen):has(> .detail-img) {
+      display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+      grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+      column-gap:var(--tablet-gutter); padding-block:12px;
+    }
+    #cardDetail .detail:not(.fullscreen) > .detail-img {
+      grid-area:1/1/7/2; place-self:center; width:100%; height:100%;
+      min-height:0; max-height:100%; margin:0; box-shadow:none;
+    }
+    #cardDetail #detailPosition { grid-area:1/2; }
+    #cardDetail .detail-meta-line { grid-area:2/2; }
+    #cardDetail .fld-note-label { grid-area:3/2; }
+    #cardDetail .detail:not(.fullscreen) #detailNote { grid-area:4/2; align-self:start; max-height:100%; }
+    #cardDetail #openCardSymbols { grid-area:5/2; }
+    #cardDetail .draw-again { grid-area:6/2; }
+  }
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1689,7 +1754,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.9';
+const APP_VERSION = 'v81.10';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=label;}
@@ -2046,6 +2111,7 @@ function openBook(id){
 
   // --- two sections: portrait (לאורך) and wide (לרוחב) ---
   const tallWrap=document.createElement('div');
+  tallWrap.className='journal-card-grid';
 
   const wideTitle=document.createElement('div');
   wideTitle.textContent=ui('קלפים לרוחב');
@@ -2053,6 +2119,7 @@ function openBook(id){
   wideTitle.style.display='none';
 
   const wideWrap=document.createElement('div');
+  wideWrap.className='journal-card-grid journal-card-grid--wide';
 
   g.appendChild(tallWrap);
   g.appendChild(wideTitle);
@@ -2063,7 +2130,7 @@ function openBook(id){
     const el=document.createElement('div');
     el.style.cssText='width:100%;margin-bottom:16px;cursor:pointer;';
     el.innerHTML=
-      '<div style="width:100%;height:30vh;min-height:190px;background:#EDE3D0;border-radius:0;'+
+      '<div class="journal-card-image" style="width:100%;height:30vh;min-height:190px;background:#EDE3D0;border-radius:0;'+
       'box-shadow:0 3px 10px rgba(42,58,71,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;">'+
         (c.img?'<img src="'+c.img+'" style="max-width:100%;max-height:100%;width:auto;height:auto;display:block;">':'')+
       '</div>'+
@@ -2168,7 +2235,7 @@ function fitCardDetailPage(){
   const note=body?.querySelector('#detailNote');
   if(!body||!note)return;
   page.style.removeProperty('--card-fit-photo');
-  if(img?.naturalWidth){
+  if(img?.naturalWidth && getComputedStyle(body).display!=='grid'){
     const imageHeight=img.getBoundingClientRect().height;
     const bodyBottom=body.getBoundingClientRect().bottom;
     const lastBottom=body.lastElementChild.getBoundingClientRect().bottom;
