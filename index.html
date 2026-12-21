@@ -197,6 +197,27 @@
   .slide-music-credit{position:fixed;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px;z-index:10000;max-width:36%;padding:3px 5px;font-size:11px;line-height:1.3;color:#fff;background:#25231f;border-radius:3px;text-align:start;}
   .slide-music-credit a{color:#fff;text-decoration:underline;}
   .settings-music-credit{margin:4px 0 14px;font-size:13px;line-height:1.5;}
+  .help-video-panel{margin:0 0 16px;}
+  .help-video-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto;}
+  .help-video-choice{font:inherit;color:inherit;border:0;padding:0;background:none;text-align:center;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch;line-height:1.3;}
+  .help-video-choice:focus-visible{outline:2px solid var(--teal,#428476);outline-offset:3px;}
+  .help-video-thumb{display:grid;place-items:center;aspect-ratio:16/9;background:#151515;color:white;font-size:clamp(22px,5vw,34px);border-radius:8px;}
+  .help-video-player{max-width:640px;margin:12px auto 0;}
+  .help-video-player[hidden]{display:none;}
+  .help-guide-video{display:block;width:100%;background:#151515;max-height:60dvh;aspect-ratio:16/9;}
+  .help-video-credit{font-size:12px;text-align:center;direction:ltr;}
+
+:is(#help,#viewerHelp) .help-body{--help-text-align:center;text-align:center;}
+:is(#help,#viewerHelp) .help-choices{direction:rtl;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;max-width:640px;margin:0 auto 14px;}
+:is(#help,#viewerHelp) .help-choices .help-guide{justify-content:center;min-width:0;gap:6px;}
+:is(#help,#viewerHelp) .help-choices .help-guide span{overflow-wrap:anywhere;}
+
+
+  .music-credit-en,html[lang="en"] .music-credit-he{display:none;}
+  html[lang="en"] .music-credit-en{display:inline;}
+  .slide-music-credit{position:fixed;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px;z-index:10000;max-width:36%;padding:3px 5px;font-size:11px;line-height:1.3;color:#fff;background:#25231f;border-radius:3px;text-align:start;}
+  .slide-music-credit a{color:#fff;text-decoration:underline;}
+  .settings-music-credit{margin:4px 0 14px;font-size:13px;line-height:1.5;}
   .music-btn svg{width:22px;height:22px;}
   .music-btn .mute-x{display:none;}
   .music-btn.muted{opacity:.45;}
@@ -921,6 +942,8 @@
   #cardDetail .card-detail-header button:disabled {opacity:.48;cursor:default;}
   #cardDetail .card-detail-header button:focus-visible {outline:2px solid var(--teal);outline-offset:2px;}
   #cardDetail .card-detail-header svg {width:22px;height:22px;}
+  #cardDetail #detailDrawAgain:not([hidden]){width:auto;height:var(--card-detail-action-size);min-width:var(--card-detail-action-size);display:inline-flex;align-items:center;background:transparent;color:var(--teal);border-radius:5px;padding:0 7px;font-family:'Varela Round',sans-serif;font-size:clamp(13px,3.7vw,16px);font-weight:700;white-space:nowrap;}
+
   #cardDetail .card-detail-header {
     grid-template-columns:auto minmax(0,1fr) auto;
     grid-template-areas:"pages . home" "title title title";
@@ -1567,7 +1590,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- CARD DETAIL -->
   <div class="screen" id="cardDetail">
     <div class="subhead card-detail-header">
-      <button id="detailDrawAgain" type="button" aria-label="שליפה נוספת" title="שליפה נוספת" onclick="drawOne()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4v5h-5M20 9a8 8 0 1 0 0 6"/></svg></button>
+      <button id="detailDrawAgain" type="button" aria-label="שליפה נוספת" title="שליפה נוספת" onclick="drawOne()" hidden><span id="detailDrawAgainText" dir="auto">שליפה נוספת</span></button>
       <button id="detailHome" type="button" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></button>
       <div class="detail-title-group"><h2 id="detailHead" dir="auto"></h2></div>
       <div class="detail-pagers" id="detailPagers">
@@ -1788,6 +1811,16 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <div class="screen" id="viewerHelp">
     <div class="subhead"><h2>עזרה בתצוגה בלבד</h2></div>
     <div class="viewer-help-body help-body">
+      <section class="help-video-panel" data-ui-content aria-label="סרטוני הדרכה · Video guides">
+        <div class="help-video-choices" dir="rtl">
+          <button type="button" aria-expanded="false" class="help-video-choice" lang="he" data-help-video="viewer-he"><span class="help-video-thumb" aria-hidden="true">▶</span><span dir="rtl">סרטון הדרכה בעברית</span></button>
+          <button type="button" aria-expanded="false" class="help-video-choice" lang="en" data-help-video="viewer-en"><span class="help-video-thumb" aria-hidden="true">▶</span><span dir="ltr">English video guide</span></button>
+        </div>
+        <div class="help-video-player" hidden>
+          <video class="help-guide-video" controls playsinline preload="none" tabindex="0"></video><p class="help-video-missing" hidden><a target="_blank" rel="noopener noreferrer">פתיחת הסרטון בנפרד · Open video separately</a></p>
+          <p class="help-video-credit"><a rel="noopener noreferrer" target="_blank" href="https://commons.wikimedia.org/wiki/File:Jason_Shaw_-_SOLO_ACOUSTIC_GUITAR.ogg">Solo Acoustic Guitar · Jason Shaw</a> · <a rel="noopener noreferrer" target="_blank" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a><span class="music-credit-he" lang="he" dir="rtl"> · מתוך ההקלטה; העוצמה והמעברים הותאמו</span><span class="music-credit-en" lang="en"> · Excerpt; level and fades adjusted</span></p>
+        </div>
+      </section>
       <div class="help-choices">
         <button class="btn help-guide" type="button" data-guide-kind="short" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('short','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מקוצר</span></button>
         <button class="btn help-guide" type="button" data-guide-kind="full" data-guide-lang="he" aria-pressed="false" onclick="showViewerGuide('full','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מפורט</span></button>
@@ -1800,6 +1833,16 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <div class="screen" id="help">
     <div class="subhead"><h2>עזרה</h2></div>
     <div class="add-form help-body">
+      <section class="help-video-panel" data-ui-content aria-label="סרטוני הדרכה · Video guides">
+        <div class="help-video-choices" dir="rtl">
+          <button type="button" aria-expanded="false" class="help-video-choice" lang="he" data-help-video="owner-he"><span class="help-video-thumb" aria-hidden="true">▶</span><span dir="rtl">סרטון הדרכה בעברית</span></button>
+          <button type="button" aria-expanded="false" class="help-video-choice" lang="en" data-help-video="owner-en"><span class="help-video-thumb" aria-hidden="true">▶</span><span dir="ltr">English video guide</span></button>
+        </div>
+        <div class="help-video-player" hidden>
+          <video class="help-guide-video" controls playsinline preload="none" tabindex="0"></video><p class="help-video-missing" hidden><a target="_blank" rel="noopener noreferrer">פתיחת הסרטון בנפרד · Open video separately</a></p>
+          <p class="help-video-credit"><a rel="noopener noreferrer" target="_blank" href="https://commons.wikimedia.org/wiki/File:Jason_Shaw_-_SOLO_ACOUSTIC_GUITAR.ogg">Solo Acoustic Guitar · Jason Shaw</a> · <a rel="noopener noreferrer" target="_blank" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a><span class="music-credit-he" lang="he" dir="rtl"> · מתוך ההקלטה; העוצמה והמעברים הותאמו</span><span class="music-credit-en" lang="en"> · Excerpt; level and fades adjusted</span></p>
+        </div>
+      </section>
       <div class="help-choices">
         <button class="btn help-guide" type="button" onclick="showGuide('short','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מקוצר</span></button>
         <button class="btn help-guide" type="button" onclick="showGuide('full','he')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span lang="he" dir="rtl" data-ui-content>מדריך מפורט</span></button>
@@ -1979,7 +2022,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.35';
+const APP_VERSION = 'v81.37';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -2544,6 +2587,7 @@ function updateCardNavigation(id){
   redraw.hidden=!singleDraw;
   redraw.setAttribute('aria-label',ui('שליפה נוספת'));
   redraw.title=ui('שליפה נוספת');
+  document.getElementById('detailDrawAgainText').textContent=redraw.title;
   const next=document.getElementById('detailNextCard');
   const prev=document.getElementById('detailPrevCard');
   const home=document.getElementById('detailHome');
@@ -4246,6 +4290,40 @@ function guideMedia(key,en){
   return html;
 }
 
+// Keep owner Help in the same responsive app column as the other screens.
+const ownerHelpScreen=document.getElementById('help');
+if(ownerHelpScreen)document.querySelector('.app')?.appendChild(ownerHelpScreen);
+const HELP_VIDEO_SOURCES=Object.freeze({
+  'owner-he':'help-video/ira-he.mp4','owner-en':'help-video/ira-en.mp4',
+  'viewer-he':'help-video/ira-he.mp4','viewer-en':'help-video/ira-en.mp4'
+});
+function closeHelpVideos(){
+  document.querySelectorAll('.help-video-panel').forEach(panel=>{
+    const player=panel.querySelector('.help-video-player'),video=panel.querySelector('video');
+    const fallback=panel.querySelector('.help-video-missing');fallback.hidden=true;fallback.querySelector('a').removeAttribute('href');
+    video.pause();
+    if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
+    video.removeAttribute('aria-label');
+    player.hidden=true;
+    panel.querySelectorAll('[data-help-video]').forEach(button=>button.setAttribute('aria-expanded','false'));
+  });
+}
+document.querySelectorAll('[data-help-video]').forEach(button=>button.addEventListener('click',()=>{
+  const src=HELP_VIDEO_SOURCES[button.dataset.helpVideo];
+  if(!src)return;
+  const panel=button.closest('.help-video-panel'), player=panel.querySelector('.help-video-player'),video=panel.querySelector('video');
+  if(!player.hidden&&video.getAttribute('src')===src){video.focus();if(video.paused)video.play().catch(()=>{});return;}
+  closeHelpVideos();
+  const lang=button.lang==='en'?'en':'he';
+  video.lang=lang;
+  video.setAttribute('aria-label',lang==='en'?'English video guide':'סרטון הדרכה בעברית');
+  const fallback=panel.querySelector('.help-video-missing');
+  fallback.querySelector('a').href=src;
+  video.onerror=()=>{if(video.getAttribute('src')===src)fallback.hidden=false;};
+  video.src=src;player.hidden=false;button.setAttribute('aria-expanded','true');
+  video.focus();video.play().catch(()=>{});
+}));
+
 function showGuide(kind,language='he'){
   if(READONLY)return;
   const short=kind==='short', en=language==='en';
@@ -4428,6 +4506,7 @@ function goBackOneScreen(){
   showScreen(screenTrail.pop()||'home',false);
 }
 function showScreen(id,track=true,journalTile=null){
+  if(id!=='help'&&id!=='viewerHelp'&&document.querySelector('.help-video-player:not([hidden])'))closeHelpVideos();
   if(READONLY&&!VIEWER_SCREENS.has(id))return;
   const target=document.getElementById(id);
   if(!target)return;
