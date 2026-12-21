@@ -950,6 +950,7 @@
   #search :is(#searchMode,#searchName,#searchSuit){border:0;border-radius:0;background:transparent;min-width:0;min-height:44px;padding:5px 5px;font-size:clamp(14px,4vw,18px);}
   #search :is(#searchMode,#searchName){border-bottom:1px solid rgba(36,79,94,.45);}
   #search :is(#searchMode,#searchName,#searchSuit):focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  #search :is(#searchTextField,#searchSuitField)[hidden]{display:none;}
   #cardDetail #detailDrawAgain:not([hidden]){width:auto;height:var(--card-detail-action-size);min-width:var(--card-detail-action-size);display:inline-flex;align-items:center;background:transparent;color:var(--teal);border-radius:5px;padding:0 7px;font-family:'Varela Round',sans-serif;font-size:clamp(13px,3.7vw,16px);font-weight:700;white-space:nowrap;}
 
   #cardDetail .card-detail-header {
@@ -1170,7 +1171,10 @@ const UI_EN={
   "התקנה": "Install",
   "לא עכשיו": "Not now",
   "תמונות ממוזערות": "Thumbnails",
-  "סוג החיפוש": "Search method",
+  "סוג חיפוש": "Search method",
+  "לפי שם": "By name",
+  "לפי מספר": "By number",
+  "לפי סדרה": "By suit",
   "לפי מילת מפתח": "By keyword",
   "לפי שם הקלף": "By card name",
   "לפי מספר קלף": "By card number",
@@ -1179,7 +1183,7 @@ const UI_EN={
   "הקלידו מילת מפתח...": "Enter a keyword...",
   "לפי אוסף": "Filter by collection",
   "כל האוספים": "All collections",
-  "לפי סדרה": "Filter by suit",
+  "סדרה לחיפוש": "Filter by suit",
   "כל הסדרות": "All suits",
   "חזרה למסך הקודם": "Go back",
   "חזרה למסך הפתיחה": "Back to welcome",
@@ -1731,17 +1735,17 @@ if (!READONLY && 'serviceWorker' in navigator) {
     <div class="add-form">
       <div class="search-controls">
         <div class="search-keyword-stack">
-          <div class="field"><label for="searchMode">סוג החיפוש</label>
+          <div class="field"><label for="searchMode">סוג חיפוש</label>
             <select id="searchMode" onchange="searchModeChanged()">
-              <option value="key">לפי מילת מפתח</option>
-              <option value="name">לפי שם הקלף</option>
-              <option value="num">לפי מספר קלף</option>
+              <option value="name">לפי שם</option>
+              <option value="num">לפי מספר</option>
               <option value="recent">נוסף לאחרונה</option>
+              <option value="suit">לפי סדרה</option>
             </select>
           </div>
-          <div class="field"><label for="searchName">טקסט לחיפוש</label><input type="text" id="searchName" dir="auto" placeholder="הקלידו מילת מפתח..." oninput="runSearch()"></div>
+          <div class="field" id="searchTextField"><label for="searchName">טקסט לחיפוש</label><input type="text" id="searchName" dir="auto" placeholder="הקלידו חלק משם הקלף..." oninput="runSearch()"></div>
         </div>
-        <div class="field search-suit-field"><label for="searchSuit">לפי סדרה</label><select id="searchSuit" onchange="runSearch()"><option value="">כל הסדרות</option></select></div>
+        <div class="field search-suit-field" id="searchSuitField" hidden><label for="searchSuit">סדרה לחיפוש</label><select id="searchSuit" onchange="runSearch()" disabled><option value="">כל הסדרות</option></select></div>
       </div>
       <div class="sub-count" id="searchCount" style="margin:4px 2px 10px;"></div>
       <div id="searchGrid"></div>
@@ -2033,7 +2037,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.41';
+const APP_VERSION = 'v81.42';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -3384,17 +3388,20 @@ function openSearch(){
 function searchModeChanged(){
   const m=document.getElementById('searchMode').value;
   const inp=document.getElementById('searchName');
+  const textMode=m==='name'||m==='num';
+  document.getElementById('searchTextField').hidden=!textMode;
+  inp.disabled=!textMode;
+  document.getElementById('searchSuitField').hidden=m!=='suit';
+  document.getElementById('searchSuit').disabled=m!=='suit';
   if(m==='num'){ inp.placeholder=ui('הקלידו מספר קלף, למשל 218'); inp.setAttribute('inputmode','numeric'); }
-  else if(m==='recent'){ inp.placeholder=ui('(לא נדרש טקסט)'); inp.removeAttribute('inputmode'); }
-  else if(m==='name'){ inp.placeholder=ui('הקלידו חלק משם הקלף...'); inp.removeAttribute('inputmode'); }
-  else { inp.placeholder=ui('הקלידו מילת מפתח...'); inp.removeAttribute('inputmode'); }
+  else { inp.placeholder=ui('הקלידו חלק משם הקלף...'); inp.removeAttribute('inputmode'); }
   runSearch();
 }
 
 function runSearch(){
   const q=(document.getElementById('searchName').value||'').trim();
-  const mode=(document.getElementById('searchMode')||{value:'key'}).value;
-  const suit=document.getElementById('searchSuit').value;
+  const mode=(document.getElementById('searchMode')||{value:'name'}).value;
+  const suit=mode==='suit'?document.getElementById('searchSuit').value:'';
   let all=allCardsWithImg();
 
   if(mode==='recent'){
@@ -3405,11 +3412,10 @@ function runSearch(){
       all = exact.length ? exact : all.filter(c=>String(c.no).indexOf(q)!==-1);
     }
     all=all.slice().sort((a,b)=>a.no-b.no);
-  }else if(q){
+  }else if(mode==='name'&&q){
     const needle=q.toLocaleLowerCase(appLanguage);
     all=all.filter(c=>{
       const fields=[c.name,cardTitle(c)];
-      if(mode!=='name')fields.push(c.note,englishText(c.note));
       return fields.some(value=>String(value??'').toLocaleLowerCase(appLanguage).includes(needle));
     });
   }
