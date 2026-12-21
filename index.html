@@ -944,11 +944,19 @@
   #cardDetail .card-detail-header svg {width:22px;height:22px;}
   #search .search-controls{grid-column:1/-1;display:grid;grid-template:"details methods" auto/minmax(0,1fr) minmax(0,1fr);direction:ltr;align-items:start;gap:10px;min-width:0;width:min(100%,760px);margin-inline:auto;}
   html[lang="he"] #search :is(.search-methods,.search-details){direction:rtl;}
-  #search .search-methods{grid-area:methods;min-width:0;margin:0;border:1px solid rgba(36,79,94,.30);border-radius:8px;padding:5px 7px 7px;}
+  #search .search-methods{grid-area:methods;min-width:0;margin:0;border:0;padding:3px 0 5px;}
   #search .search-methods legend{font-family:'Varela Round',sans-serif;font-size:clamp(13px,3.5vw,17px);color:var(--teal);padding:0 4px;}
   #search .search-method-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
-  #search .search-method{background:none;border:0;min-height:44px;padding:2px;color:var(--teal);font:inherit;font-size:clamp(12px,3.5vw,16px);line-height:1.15;overflow-wrap:anywhere;cursor:pointer;}
-  #search .search-method[aria-pressed="true"]{font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+  #search .search-method{background:#e9e4d6;border:0;border-radius:6px;min-height:44px;padding:2px;color:var(--teal);font:inherit;font-size:clamp(12px,3.5vw,16px);line-height:1.15;overflow-wrap:anywhere;cursor:pointer;}
+  #search .search-method[aria-pressed="true"]{font-weight:700;color:#1c4434;background:#dcebe0;border-radius:6px;}
+  @media(max-width:480px){
+    #search .search-controls{grid-template:"methods" auto "details" auto/minmax(0,1fr);gap:6px;}
+    #search .search-details{padding-top:0;}
+    #search .search-details:not(:has(.field:not([hidden]))){display:none;}
+    #search .search-methods{padding-inline:5px;}
+    #search .search-method-buttons{grid-template-columns:1fr;gap:3px;}
+    #search .search-method{font-size:clamp(12px,3.6vw,15px);padding-inline:8px;overflow-wrap:normal;}
+  }
   #search .search-details{grid-area:details;min-width:0;padding-top:12px;}
   #search .search-controls .field{min-width:0;margin:0;}
   #search .search-controls .field label{margin-bottom:3px;font-size:clamp(14px,4vw,17px);}
@@ -1744,8 +1752,8 @@ if (!READONLY && 'serviceWorker' in navigator) {
           <legend>סוג חיפוש</legend>
           <div class="search-method-buttons">
             <button type="button" class="search-method" data-mode="key" aria-pressed="true" onclick="setSearchType('key')">לפי טקסט</button>
-            <button type="button" class="search-method" data-mode="recent" aria-pressed="false" onclick="setSearchType('recent')">נוסף לאחרונה</button>
             <button type="button" class="search-method" data-mode="suit" aria-pressed="false" onclick="setSearchType('suit')">לפי סדרה</button>
+            <button type="button" class="search-method" data-mode="recent" aria-pressed="false" onclick="setSearchType('recent')">נוסף לאחרונה</button>
           </div>
         </fieldset>
         <div class="search-details">
@@ -2043,7 +2051,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.43';
+const APP_VERSION = 'v81.44';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -2603,7 +2611,7 @@ function returnToJournal(){
 function updateCardNavigation(id){
   const journal=id==='cardDetail'?currentJournalCards():null;
   const singleDraw=id==='cardDetail'&&currentCard?.drawn===true;
-  document.getElementById('detailPagers').hidden=singleDraw;
+  document.getElementById('detailPagers').hidden=singleDraw||(id==='cardDetail'&&currentCard?.from==='search');
   const redraw=document.getElementById('detailDrawAgain');
   redraw.hidden=!singleDraw;
   redraw.setAttribute('aria-label',ui('שליפה נוספת'));
@@ -3387,7 +3395,7 @@ function openSearch(){
   const ss=document.getElementById('searchSuit');
   if(ss.options.length<=1){ SUITS.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o);}); }
   for(const o of Array.from(ss.options).slice(1))o.textContent=showSuit(o.value);
-  searchModeChanged();
+  setSearchType('key');
   showScreen('search');
 }
 
@@ -4111,9 +4119,9 @@ const GUIDE_ROWS=[
   [
     "search",
     "חיפוש קלף",
-    "חפשו לפי מילה בשם או בתיאור, שם, מספר קלף, או ״נוסף לאחרונה״. אפשר לסנן לפי אוסף וסדרה.",
+    "בחרו ״לפי טקסט״ והקלידו בשדה הריק מילה משם הקלף או מתיאורו. אם תקלידו מספר קלף קיים, יוצג הקלף המדויק. ב״נוסף לאחרונה״ אין צורך להקליד דבר; ב״לפי סדרה״ בחרו סדרה מתוך הרשימה.",
     "Find a card",
-    "Search by keyword in the name or description, by name, by card number, or by recently added cards. You can filter by collection and suit."
+    "Choose “By text” and type a word from the card’s name or description into the empty field. Enter an existing card number to find that exact card. “Recently added” needs no input. Under “By suit,” select a suit from the list."
   ],
   [
     "draw",
@@ -4237,8 +4245,8 @@ const GUIDE_SHOTS={
   "search": [
     [
       "search",
-      "דוגמה לחיפוש לפי שם או תיאור",
-      "An example search by name or description",
+      "דוגמה לחיפוש לפי טקסט",
+      "Example of a text search",
       299,
       495
     ]
@@ -4292,7 +4300,7 @@ function guideMedia(key,en){
     const caption=en?english:he, title=en?'Open full-size screenshot':'פתיחת צילום מסך בגודל מלא';
     const current=['welcome','menu','card','journals','search'].includes(name);
     const imageWidth=current?460:w, imageHeight=current?880:h;
-    const path='guide/'+name+(current?(en?'-guide-en':'-guide-he'):'')+'.jpg';
+    const path=name==='search'?'guide/search-steps-v43-'+(en?'en':'he')+'.jpg':'guide/'+name+(current?(en?'-guide-en':'-guide-he'):'')+'.jpg';
     return '<figure class="guide-shot"><a href="'+path+'" target="_blank" rel="noopener" aria-label="'+title+': '+caption+'"><img src="'+path+'" alt="'+caption+'" width="'+imageWidth+'" height="'+imageHeight+'" loading="lazy" decoding="async"></a><figcaption>'+caption+'</figcaption></figure>';
   }).join('');
   if(key==='card'){
@@ -4312,8 +4320,8 @@ function guideMedia(key,en){
 const ownerHelpScreen=document.getElementById('help');
 if(ownerHelpScreen)document.querySelector('.app')?.appendChild(ownerHelpScreen);
 const HELP_VIDEO_SOURCES=Object.freeze({
-  'owner-he':'help-video/ira-he.mp4','owner-en':'help-video/ira-en.mp4',
-  'viewer-he':'help-video/ira-he.mp4','viewer-en':'help-video/ira-en.mp4'
+  'owner-he':'help-video/ira-he-search43.mp4','owner-en':'help-video/ira-en-search43.mp4',
+  'viewer-he':'help-video/ira-he-search43.mp4','viewer-en':'help-video/ira-en-search43.mp4'
 });
 function closeHelpVideos(){
   document.querySelectorAll('.help-video-panel').forEach(panel=>{
