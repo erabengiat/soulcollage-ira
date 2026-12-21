@@ -1922,7 +1922,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.21';
+const APP_VERSION = 'v81.22';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
@@ -3851,9 +3851,9 @@ const GUIDE_ROWS=[
   [
     "home",
     "פתיחה וחזרה",
-    "בדף הפתיחה לחצו על ״כניסה לאוסף״. החץ העגול בצד ימין מחזיר למסך הקודם; מהתפריט הראשי הוא מחזיר לפתיחה.",
+    "בדף הפתיחה בוחרים שפה מימין, ולוחצים על ״כניסה לאוסף״. כפתור ״עזרה״ משמאל פותח את המדריכים. החץ העגול בצד ימין מחזיר למסך הקודם; מהתפריט הראשי הוא מחזיר לפתיחה.",
     "Open and go back",
-    "On the welcome screen, tap “Enter the collection.” The round arrow at the top right returns to the previous screen. From the main menu, it returns to the welcome screen."
+    "On the welcome screen, choose the language on the right and tap “Enter the collection.” Help is on the left. The round arrow at the top right returns to the previous screen. From the main menu, it returns to the welcome screen."
   ],
   [
     "slideshow",
@@ -3886,9 +3886,9 @@ const GUIDE_ROWS=[
   [
     "card",
     "דף קלף ורשימת סמלים",
-    "לחיצה כפולה על התמונה מגדילה אותה; לחיצה אחת סוגרת את ההגדלה. בתיאור ארוך גוללים בתוך התיאור. מתחתיו לחצו על ״רשימת הסמלים בקלף״. לא לכל קלף יש רשימה. מספר העמוד מהיומן והתאריך מופיעים בתחתית כשיש נתונים.",
+    "החיצים משמאל מדפדפים בקלפי היומן, והבית מימין מחזיר לתפריט. לחיצה כפולה על התמונה מגדילה אותה; לחיצה אחת סוגרת את ההגדלה. בתיאור ארוך גוללים בתוך התיאור. מתחתיו לחצו על ״רשימת הסמלים בקלף״. לא לכל קלף יש רשימה. מספר העמוד מהיומן והתאריך מופיעים בתחתית כשיש נתונים.",
     "Card details and symbols",
-    "Double-tap the image to enlarge it, then tap once to close it. Scroll within a long description. Tap “Card symbols” below the description. Not every card has a symbol list. The journal page number and date appear at the bottom when available."
+    "The arrows on the left move between cards in the journal; the Home button on the right returns to the menu. Double-tap the image to enlarge it, then tap once to close it. Scroll within a long description. Tap “Card symbols” below the description. Not every card has a symbol list. The journal page number and date appear at the bottom when available."
   ],
   [
     "four",
@@ -3914,9 +3914,9 @@ const GUIDE_ROWS=[
   [
     "settings",
     "הגדרות וקישור לצפייה",
-    "בתפריט הרגיל פתחו ״הגדרות״. תחת ״שיתוף לצפייה בלבד״ בחרו וואטסאפ, מייל או העתקת קישור. בקישור המשותף מופיעים ששת הכפתורים הראשיים, ללא עריכת קלפים, הגדרות, עזרה וגיבוי. בהגדרות של האפליקציה הרגילה אפשר גם ליצור יומן ולשנות את המוזיקה במצגת.",
+    "בתפריט הרגיל פתחו ״הגדרות״. תחת ״שיתוף לצפייה בלבד״ בחרו וואטסאפ, מייל או העתקת קישור. בקישור המשותף מופיעים ששת הכפתורים הראשיים, עם כפתור ״עזרה״, אבל בלי עריכת קלפים, הגדרות או גיבוי. בהגדרות של האפליקציה הרגילה אפשר גם ליצור יומן ולשנות את המוזיקה במצגת.",
     "Settings and the shared link",
-    "In the regular app, open Settings. Under “Share view-only access,” choose WhatsApp, Email, or Copy link. The shared view shows the six main buttons, without card editing, Settings, Help, or Backup. In the regular app, Settings also lets you create a journal and change the slideshow music preference."
+    "In the regular app, open Settings. Under “Share view-only access,” choose WhatsApp, Email, or Copy link. The shared view shows the six main buttons, with a Help button, but without card editing, Settings, or Backup. In the regular app, Settings also lets you create a journal and change the slideshow music preference."
   ],
   [
     "backup",
@@ -4051,13 +4051,15 @@ const GUIDE_SHOTS={
 function guideMedia(key,en){
   let html=(GUIDE_SHOTS[key]||[]).map(([name,he,english,w,h])=>{
     const caption=en?english:he, title=en?'Open full-size screenshot':'פתיחת צילום מסך בגודל מלא';
-    const path='guide/'+name+'.jpg';
-    return '<figure class="guide-shot"><a href="'+path+'" target="_blank" rel="noopener" aria-label="'+title+': '+caption+'"><img src="'+path+'" alt="'+caption+'" width="'+w+'" height="'+h+'" loading="lazy" decoding="async"></a><figcaption>'+caption+'</figcaption></figure>';
+    const current=['welcome','menu','card'].includes(name);
+    const imageWidth=current?460:w, imageHeight=current?880:h;
+    const path='guide/'+name+(current?(en?'-guide-en':'-guide-he'):'')+'.jpg';
+    return '<figure class="guide-shot"><a href="'+path+'" target="_blank" rel="noopener" aria-label="'+title+': '+caption+'"><img src="'+path+'" alt="'+caption+'" width="'+imageWidth+'" height="'+imageHeight+'" loading="lazy" decoding="async"></a><figcaption>'+caption+'</figcaption></figure>';
   }).join('');
   if(key==='card'){
     const title=en?'Play: enlarge and close a card (5 seconds)':'הדגמה: הגדלת קלף וסגירת התמונה (5 שניות)';
     const steps=en?'Double-tap the card photo to enlarge it. Tap once to return to the same card.':'לחצו פעמיים על תמונת הקלף כדי להגדיל אותה. לחצו פעם אחת כדי לחזור לאותו קלף.';
-    html+='<details class="guide-demo"><summary>'+title+'</summary><p>'+steps+'</p><video controls playsinline muted preload="none" poster="guide/card.jpg" width="632" height="740" aria-label="'+title+'"><source src="guide/zoom-demo.mp4" type="video/mp4"></video></details>';
+    html+='<details class="guide-demo"><summary>'+title+'</summary><p>'+steps+'</p><video controls playsinline muted preload="none" poster="guide/card-'+(en?'guide-en':'guide-he')+'.jpg" width="632" height="740" aria-label="'+title+'"><source src="guide/zoom-demo.mp4" type="video/mp4"></video></details>';
   }
   if(key==='settings'){
     const title=en?'Highlight the two sharing buttons':'הדגשה: איפה נמצאים כפתורי השיתוף';
