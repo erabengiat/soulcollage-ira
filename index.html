@@ -980,19 +980,19 @@ body.readonly #viewerCoverHelp:focus-visible{outline:2px solid var(--teal);outli
 #viewerHelp .viewer-guide-row p{line-height:1.35;}
 
 #cover .viewer-language-face {display:none;}
-body.readonly #cover .language-choice {
+#cover .language-choice {
  left:auto;right:max(12px,env(safe-area-inset-right,0px));
  top:max(6px,env(safe-area-inset-top,0px));
 }
-body.readonly #cover .language-choice > svg {display:none;}
-body.readonly #cover .language-choice select{
+#cover .language-choice > svg {display:none;}
+#cover .language-choice select{
  position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;font-size:16px;
 }
-body.readonly #cover .viewer-language-face{
+#cover .viewer-language-face{
  display:inline-flex;align-items:center;gap:7px;direction:ltr;min-height:44px;padding:0 6px;
  color:var(--teal);font-size:16px;font-weight:600;pointer-events:none;
 }
-body.readonly #cover .language-choice:has(select:focus-visible) .viewer-language-face{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px;}
+#cover .language-choice:has(select:focus-visible) .viewer-language-face{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px;}
 html[lang="en"] .viewer-language-he,html:not([lang="en"]) .viewer-language-en{display:none;}
 #cover .viewer-language-face svg{position:static;width:auto;height:auto;}
 #cover .viewer-language-face .language-flag{width:22px;height:16px;flex:none;}
@@ -1002,6 +1002,26 @@ body.readonly #viewerCoverHelp:not([hidden]){top:max(6px,env(safe-area-inset-top
 #cover .cover-thanks .cover-credit-en{display:none;}
 html[lang="en"] #cover .cover-thanks .cover-credit-he{display:none;}
 html[lang="en"] #cover .cover-thanks .cover-credit-en{display:block;}
+
+html[lang="he"] #cover .viewer-language-face{direction:rtl;}
+body:has(#cover.active,#home.active),body:has(#cover.active,#home.active) .app{min-height:100dvh;}
+@media(max-height:720px){
+ body:not(.readonly) #cover .cover-wrap{gap:6px;padding-block:12px 36px;}
+ body:not(.readonly) #cover .cover-mark{width:clamp(48px,12dvh,78px);height:clamp(48px,12dvh,78px);}
+ body:not(.readonly) #cover .cover-thanks{padding-block:7px;}
+ body:not(.readonly) #cover .cover-thanks p{font-size:clamp(13px,2.1dvh,16px);line-height:1.24;}
+ body:not(.readonly) #home .topbar{padding-block:8px 2px;}
+ body:not(.readonly) #home .home-logo{width:clamp(44px,9dvh,70px);height:clamp(44px,9dvh,70px);}
+ body:not(.readonly) #home .home-menu{gap:4px;padding-block:4px;min-height:0;flex:1 1 auto;}
+ body:not(.readonly) #home .home-menu > *{padding-block:2px;}
+ body:not(.readonly) #home .group-title{font-size:16px;padding-block:0;}
+ body:not(.readonly) #home .group-row{padding-block:2px;}
+ body:not(.readonly) #home .disc,body:not(.readonly) #home .tile.small .disc{width:42px;height:42px;min-width:42px;min-height:42px;}
+ body:not(.readonly) #home .tile-label{font-size:14px;}
+}
+@media(max-height:450px) and (min-width:480px){
+ body:not(.readonly) #home .home-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;}
+}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1901,7 +1921,7 @@ const LUPA_PAGES = Object.freeze({
   13:Object.freeze({"1367":6,"1368":5,"1369":3,"1370":2,"1371":4,"1372":8,"1373":9,"1374":10,"1375":7,"1376":11,"1377":13,"1378":14,"1379":15,"1380":16,"1381":17,"1382":18,"1383":19,"1384":20,"1385":22,"1386":23,"1387":24,"1388":25,"1389":26,"1390":21,"1391":27,"1392":28,"1393":29,"1394":30,"1395":32,"1396":31,"1397":35,"1398":33,"1399":34,"1400":56,"1401":37,"1402":36,"1403":39,"1404":48,"1405":52,"1406":43,"1407":45,"1408":53,"1409":49,"1410":41,"1411":50,"1412":54,"1413":51,"1414":47,"1415":55,"1416":57,"1417":59,"1418":60,"1419":63,"1420":61,"1421":85,"1422":67,"1423":64,"1424":70,"1425":65,"1426":71,"1427":72,"1428":73,"1429":76,"1430":74,"1431":75,"1432":77,"1433":78,"1434":79,"1435":80,"1436":69,"1437":81,"1438":82,"1439":84,"1440":86,"1441":87,"1442":83,"1443":89,"1444":91,"1445":92,"1446":94,"1447":95,"1448":93,"1449":98,"1450":99,"1451":96,"1452":101,"1453":97,"1454":102,"1455":103,"1456":104,"1457":105,"1458":106,"1459":107}),
   14:Object.freeze({"1460":38,"1461":2,"1462":5,"1463":4,"1464":39,"1465":6,"1466":41,"1467":40,"1468":8,"1469":9,"1470":3,"1471":10,"1472":11,"1473":7,"1474":42,"1475":43,"1476":44,"1477":45,"1478":14,"1479":12,"1480":15,"1481":25,"1482":13,"1483":18,"1484":19,"1485":22,"1486":23,"1487":17,"1488":16,"1489":20,"1490":21,"1491":36,"1492":26,"1493":34,"1494":35,"1495":27,"1496":29,"1497":30,"1498":31,"1499":32,"1500":33,"1501":46,"1502":47,"1503":49,"1504":51,"1505":52,"1506":53,"1507":54,"1508":55,"1509":56,"1510":58,"1511":59,"1512":57,"1513":60,"1514":62,"1515":61,"1516":63,"1517":64,"1518":66,"1519":67,"1520":68,"1521":69,"1522":65,"1523":72,"1524":75,"1525":70,"1526":71,"1527":74,"1528":76,"1529":78,"1530":77,"1531":80,"1532":81,"1533":82,"1534":79,"1535":83,"1536":84,"1537":90,"1538":91,"1539":85,"1540":86,"1541":87,"1542":93,"1543":99,"1544":89,"1545":97,"1546":92,"1547":94,"1548":100,"1549":103,"1550":101,"1551":104,"1552":105,"1553":106,"1554":107,"1555":108,"1556":109,"1557":110})
 });
-const APP_VERSION = 'v81.18';
+const APP_VERSION = 'v81.19';
 function renderVersionLabels(){
   const label=(isEnglish()?'Version ':'גרסה ')+APP_VERSION.slice(1)+' · 12/26';
   for(const id of ['appVersion','coverVersion']){const el=document.getElementById(id);if(el)el.textContent=id==='coverVersion'?label.split(' · ')[0]:label;}
