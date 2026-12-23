@@ -1,0 +1,127 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C6HNwWFEMP50AG+G8lXxdK+NPS2rqPxu7T1vSBMISOw='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>גיבוי בטוח לסול קולאז׳</title><style>body{font-family:system-ui,sans-serif;background:#f8f5ef;color:#253a35;line-height:1.65;margin:0}main{max-width:34rem;margin:auto;padding:2rem 1.25rem}h1{font-size:1.85rem}label{display:block;padding:.6rem;font-size:1.15rem}button{margin-top:1rem;font:inherit;font-weight:700;background:#2f6752;color:white;border:0;border-radius:10px;padding:.8rem 1.2rem;width:100%;cursor:pointer}button:disabled{opacity:.5}#status{padding:1rem 0;font-weight:600}a{color:#2f6752}</style></head><body><main><h1>גיבוי בטוח לסול קולאז׳ של עירא</h1><p>נשמור עותק של העריכות המקומיות, הקלפים החדשים והקריאות שבמכשיר הזה. הגיבוי נשאר אצלך בהורדות. הוא לא מוחק דבר ולא שולח דבר לאינטרנט.</p><p>פתחי את הדף באותו דפדפן שבו את עובדת עם הקלפים.</p><fieldset><legend>באיזה מכשיר את נמצאת?</legend><label><input type="radio" name="device" value="computer"> מחשב</label><label><input type="radio" name="device" value="phone"> טלפון</label><label><input type="radio" name="device" value="tablet"> אייפד</label></fieldset><button id="download">שמירת קובץ גיבוי</button><p id="status" aria-live="polite"></p><p>אל תמחקי נתוני דפדפן ואל תשחזרי את הקובץ.</p></main><script>/* Local-only migration rehearsal. No network or writes to app storage. */
+const KEYS = Object.freeze([
+  'cardEdits','addedCards','deletedCards','customBooks',
+  'soulcollage-ira-archived-journals','soulcollage-ira-owner-readings-v1'
+]);
+const SOURCE='soulcollage-ira-local-snapshot/v1';
+const encoder=new TextEncoder();
+const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const positive=x=>Number.isSafeInteger(x)&&x>0;
+const stable=x=>Array.isArray(x)?'['+x.map(stable).join(',')+']':obj(x)?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}':JSON.stringify(x);
+const same=(a,b)=>stable(a)===stable(b);
+const assert=(ok,why)=>{if(!ok)throw Error(why)};
+async function snapshot(storage,device,at=new Date().toISOString()){
+  assert(['computer','phone','tablet'].includes(device),'Choose the device');
+  const raw=Object.fromEntries(KEYS.map(k=>[k,storage.getItem(k)]));
+  // Read a second time; if another tab changed anything, fail rather than capture a torn snapshot.
+  assert(KEYS.every(k=>raw[k]===storage.getItem(k)),'Storage changed during capture; retry');
+  const body={format:SOURCE,device,at,raw};
+  return {body,sha256:await hash(stable(body))};
+}
+async function verify(file){
+  assert(obj(file)&&obj(file.body)&&file.body.format===SOURCE,'Invalid backup format');
+  assert(['computer','phone','tablet'].includes(file.body.device),'Unknown device');
+  assert(obj(file.body.raw)&&Object.keys(file.body.raw).length===KEYS.length&&KEYS.every(k=>own(file.body.raw,k)),'Missing backup keys');
+  assert(file.sha256===await hash(stable(file.body)),'Backup checksum mismatch');
+  const out={};
+  for(const k of KEYS){
+    const r=file.body.raw[k]; assert(r===null||typeof r==='string','Invalid raw value');
+    try {out[k]=r===null?(k==='cardEdits'?{}:[]):JSON.parse(r)}catch{throw Error('Unreadable stored data: '+k)}
+    assert(k==='cardEdits'?obj(out[k]):Array.isArray(out[k]),'Unexpected storage shape: '+k);
+  }
+  const fields=['name','note','suit','book','img'];
+  const textFields=['name','note','suit','img'];
+  function checkCard(x) {
+    assert(obj(x)&&positive(x.book),'Invalid card record');
+    for(const f of textFields) if(own(x,f)) assert(typeof x[f]==='string','Invalid card field '+f);
+    for(const f of Object.keys(x))assert(fields.includes(f)||f==='no','Unknown card field; review export before importing');
+  }
+  for(const [k,v] of Object.entries(out.cardEdits)){assert(/^[1-9]\d*$/.test(k)&&positive(Number(k)),'Invalid card number');checkCard(v)}
+  for(const v of out.addedCards){checkCard(v);assert(positive(v.no),'Invalid added card number')}
+  for(const k of ['deletedCards','soulcollage-ira-archived-journals'])assert(out[k].every(positive),'Invalid identifier list: '+k);
+  assert(out.customBooks.every(x=>obj(x)&&positive(x.id)&&typeof x.name==='string'),'Invalid collection record');
+  assert(out['soulcollage-ira-owner-readings-v1'].every(x=>obj(x)&&typeof x.id==='string'&&x.id.length>0&&Array.isArray(x.picks)&&x.picks.length===4),'Invalid reading record; retain raw backup');
+  return {device:file.body.device,sha256:file.sha256,data:out};
+}
+function bucket(map,k,value,device){
+  if(!map.has(k))map.set(k,[]);
+  const variants=map.get(k);
+  const existing=variants.find(x=>same(x.value,value));
+  if(existing){if(!existing.devices.includes(device))existing.devices.push(device)}
+  else variants.push({value,devices:[device]});
+}
+const counts=d=>({edits:Object.keys(d.cardEdits).length,added:d.addedCards.length,deleted:d.deletedCards.length,customBooks:d.customBooks.length,archived:d['soulcollage-ira-archived-journals'].length,readings:d['soulcollage-ira-owner-readings-v1'].length});
+async function review(files,baseline=[]){
+  const verified=await Promise.all(files.map(verify));
+  // Reject two different exports for same device; never choose based on timestamps.
+  const byDevice=new Map;
+  for(const v of verified){const old=byDevice.get(v.device);assert(!old||old.sha256===v.sha256,'Two different exports from same device: choose explicitly');byDevice.set(v.device,v)}
+  assert(baseline.every(x=>obj(x)&&positive(x.no)),'Invalid baseline');
+  const base=new Map(baseline.map(x=>[x.no,x])); assert(base.size===baseline.length,'Duplicate baseline card numbers');
+  const edits=new Map,adds=new Map,deletes=new Map,collections=new Map,archive=new Map,readings=new Map;
+  for(const {device,data:d} of byDevice.values()){
+    for(const [key,row] of Object.entries(d.cardEdits)){
+      const k=Number(key);for(const field of ['book','name','note','suit','img']){
+        if(own(row,field)) bucket(edits,k+':'+field,row[field],device);
+      }
+    }
+    for(const row of d.addedCards)bucket(adds,row.no,row,device);
+    for(const k of d.deletedCards)bucket(deletes,k,true,device);
+    for(const row of d.customBooks)bucket(collections,row.id,row,device);
+    for(const k of d['soulcollage-ira-archived-journals'])bucket(archive,k,true,device);
+    for(const row of d['soulcollage-ira-owner-readings-v1'])bucket(readings,row.id,row,device);
+  }
+  const fields=[...edits].map(([key,variants])=>{
+    const [n,field]=key.split(':');const no=Number(n),row=base.get(no);
+    const diffs=variants.filter(v=>!row||!same(v.value,row[field]));
+    return {no,field,baseline:row?.[field]??null,variants,proposed:(!diffs.length?'unchanged':diffs.length===1&&row?'single_value_review':'conflict_review'),requiredReview:diffs.length>0||!row};
+  });
+  const added=await Promise.all([...adds].map(async ([no,variants])=>({
+    no,collision:base.has(no)||variants.length>1,
+    variants:await Promise.all(variants.map(async v=>({...v,candidateId:'new:'+no+':'+await hash(stable(v.value))}))),requiredReview:true
+  })));
+  const toRows=(m,key)=>[...m].map(([id,variants])=>({[key]:id,variants,requiredReview:true}));
+  return {
+    format:'soulcollage-ira-migration-review/v1',mode:'review-only',
+    devices:[...byDevice.values()].map(v=>({device:v.device,sha256:v.sha256,counts:counts(v.data)})),
+    fields,added,deletions:toRows(deletes,'no'),collections:toRows(collections,'id'),
+    archived:toRows(archive,'id'),readings:toRows(readings,'id'),
+    // No automatic storage mutations or publication; defaults must be reviewed.
+    readyToApply:false
+  };
+}
+function summary(d){return counts(d)}
+
+const status=document.getElementById('status');
+const btn=document.getElementById('download');
+const expectedOrigin='https://erabengiat.github.io';
+const expectedPath='/soulcollage-ira/migration-backup.html';
+const validOrigin=location.origin===expectedOrigin&&location.pathname===expectedPath;
+if(!validOrigin){
+  status.textContent='יש לפתוח את דף הגיבוי מהכתובת המקורית של סול קולאז׳.';
+  btn.disabled=true;
+} else {
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;status.textContent='מכינה עותק מקומי בלבד…';
+    try{
+      const device=document.querySelector('input[name="device"]:checked')?.value;
+      if(!device)throw Error('בחרי באיזה מכשיר את נמצאת.');
+      const file=await snapshot(localStorage,device);
+      const blob=new Blob([JSON.stringify(file)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='soulcollage-sync-backup-'+device+'-'+file.body.at.slice(0,10)+'.json';
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      try{
+        const d=await verify(file);
+        const c=summary(d.data);
+        status.textContent='הקובץ הוכן להורדה. במכשיר זה נמצאו '+c.edits+' קלפים עם עריכות, '+c.added+' קלפים חדשים, '+c.deleted+' סימוני מחיקה, '+c.customBooks+' אוספים מקומיים, '+c.archived+' אוספים בארכיון ו-'+c.readings+' קריאות. בדקי שקובץ הגיבוי נמצא בהורדות. לא נשלח דבר.';
+      }catch{status.textContent='העותק הגולמי הוכן להורדה, אך חלק מהנתונים דורשים בדיקה. שמרי את הקובץ ללא שינוי; אל תנסי לשחזר אותו.'}
+    }catch(e){status.textContent='לא הוכן גיבוי: '+e.message}
+    finally{btn.disabled=false}
+  })
+}
+</script></body></html>
