@@ -3289,10 +3289,10 @@ function renderFourStart(){
       </button>
     </div>
     <div class="mic-status" id="micStatus"></div>
-    <details class="question-bank" id="fourQuestionBank">
+    ${READONLY?'':`    <details class="question-bank" id="fourQuestionBank">
       <summary>${bankTitle}</summary>
       <div class="question-bank-panel"><p class="question-bank-help">${bankNote}</p><ul class="question-bank-list">${bankItems}</ul></div>
-    </details>
+    </details>`}
     <button class="btn" onclick="doFourDraw()">שליפת ארבעה קלפים</button>
     <button class="btn secondary" onclick="showScreen('home')">ביטול</button>`;
 }
