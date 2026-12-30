@@ -2964,10 +2964,26 @@ function paintSymbolRows(items){
   list.replaceChildren();
   for(const item of items){
     const li=document.createElement('li'),label=document.createElement('span'),p=document.createElement('p');
-    label.className='symbol-label';label.dir='auto';p.dir='auto';label.textContent=englishText(item.name);p.textContent=englishText(item.meaning);
+    label.className='symbol-label';label.dir='auto';p.dir='auto';label.textContent=item.reviewed?item.name+':':englishText(item.name);p.textContent=item.reviewed?item.meaning:englishText(item.meaning);
     li.append(label,p);
     list.append(li);
   }
+}
+const publicReviewedSymbolCache=new Map();
+async function loadPublicReviewedSymbols(card){
+ const book=books.find(b=>b.cards.some(c=>c.no===card.no&&c.img===card.img));
+ if(!book)return null;
+ const key=String(book.id)+':'+String(card.no);
+ if(!publicReviewedSymbolCache.has(key)){
+   const url='https://ira-soulcollage-view-updates.enjoyablespool18.chatgpt.site/api/symbols/'+book.id+'/'+card.no;
+   publicReviewedSymbolCache.set(key,fetch(url,{credentials:'omit',cache:'no-store'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('symbols unavailable');return r.json();}).catch(e=>{publicReviewedSymbolCache.delete(key);throw e;}));
+ }
+ const row=await publicReviewedSymbolCache.get(key);
+ if(!row)return null;
+ if(row.photoSha){if(!card.img?.startsWith('data:image/')||await viewerPhotoDigest(card.img)!==row.photoSha)return null;}
+ else if(card.img!==imgURL(card.no))return null;
+ const list=row[isEnglish()?'en':'he'];
+ return Array.isArray(list)&&list.length?list.map(([name,meaning])=>({name,meaning,reviewed:true})):null;
 }
 function showCardSymbols(card){
   const generation=++symbolScreenGeneration;
@@ -2983,6 +2999,17 @@ function showCardSymbols(card){
   status.textContent=ui('טוענת את הרשימה…');
   paintSymbolRows([]);
   showScreen('cardSymbols');
+  if(READONLY){
+    loadPublicReviewedSymbols(card).then(rows=>{
+      if(generation!==symbolScreenGeneration||!document.getElementById('cardSymbols').classList.contains('active'))return;
+      if(rows?.length){status.textContent='';paintSymbolRows(rows);}
+      else status.textContent=ui('עדיין אין לקלף הזה רשימת סמלים בדוקה.');
+    }).catch(()=>{
+      if(generation!==symbolScreenGeneration||!document.getElementById('cardSymbols').classList.contains('active'))return;
+      status.textContent=isEnglish()?'The symbol list could not load. Try again.':'לא ניתן לטעון את רשימת הסמלים. נסו שוב.';
+    });
+    return;
+  }
   Promise.all([loadCardSymbolsIndex(),loadCardVisualSymbolsIndex()]).then(([index,visual])=>{
     if(generation!==symbolScreenGeneration||!document.getElementById('cardSymbols').classList.contains('active'))return;
     const curated=!card.img?.startsWith('data:')&&Object.hasOwn(index,String(card.no))?index[String(card.no)]:null;
@@ -3013,6 +3040,7 @@ function showCardSymbols(card){
     paintSymbolRows(draft);
   });
 }
+
 
 function setDetailSuitExpanded(open,restoreFocus=false){
   const trigger=document.getElementById('detailSuit');
