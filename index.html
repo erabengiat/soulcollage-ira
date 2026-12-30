@@ -1626,6 +1626,7 @@ if (!READONLY && 'serviceWorker' in navigator) {
   <!-- BOOKS -->
   <div class="screen" id="books">
     <div class="subhead"><button class="back" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button><h2>האוספים</h2><span class="sub-count" id="booksCount"></span></div>
+    <div class="footer">בחרו אוסף כדי לצפות בקלפים שבו</div>
     <div class="books" id="booksGrid"><button id="booksCreateButton" class="btn" type="button" aria-expanded="false" aria-controls="booksCreateForm" onclick="setBooksCreateOpen(true)" hidden>הוספת אוסף</button></div>
     <div id="booksCreate" class="add-form" style="max-width:480px;margin-inline:auto;padding-bottom:0" hidden>
       <form id="booksCreateForm" onsubmit="submitBooksCreate(event)" onkeydown="if(event.key==='Escape'){event.preventDefault();setBooksCreateOpen(false,true);}" hidden>
@@ -1634,7 +1635,6 @@ if (!READONLY && 'serviceWorker' in navigator) {
         <button class="btn secondary" type="button" onclick="setBooksCreateOpen(false,true)">ביטול</button>
       </form>
     </div>
-    <div class="footer">בחרו אוסף כדי לצפות בקלפים שבו</div>
   </div>
 
   <!-- CARDS IN BOOK -->
