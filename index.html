@@ -1132,6 +1132,32 @@ body:has(#cover.active,#home.active),body:has(#cover.active,#home.active) .app{m
  body:not(.readonly) #home .home-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;}
 }
 #cover .viewer-language-face .viewer-language-en.language-flag{width:24px;height:12px;}
+/* Quiet navigation in every viewer screen, with a comfortable touch area. */
+:root {--viewer-quiet-nav-size:clamp(26px,4.8dvh,34px);}
+body.readonly #homeFab,
+body.readonly #home #viewerHelpButton:not([hidden]),
+body.readonly #cover #viewerCoverHelp:not([hidden]),
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain) {
+ width:44px;height:44px;min-width:44px;min-height:44px;
+ background:transparent;box-shadow:none;isolation:isolate;
+}
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain){position:relative;}
+body.readonly #homeFab::before,
+body.readonly #home #viewerHelpButton:not([hidden])::before,
+body.readonly #cover #viewerCoverHelp:not([hidden])::before,
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain)::before{
+ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:var(--viewer-quiet-nav-size);height:var(--viewer-quiet-nav-size);
+ border-radius:50%;background:var(--teal);z-index:-1;pointer-events:none;
+}
+body.readonly #cardDetail .card-detail-header #detailHome::before{background:#793F48;}
+body.readonly #homeFab svg,
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain) svg{
+ width:clamp(15px,2.55dvh,18px);height:clamp(15px,2.55dvh,18px);
+}
+body.readonly #home #viewerHelpButton:not([hidden]),body.readonly #cover #viewerCoverHelp:not([hidden]){font-size:11px;}
+body.readonly #cardDetail #detailCollection:not([hidden]){font-size:12px;}
+body.readonly #cardDetail #detailCollection:not([hidden]) svg,body.readonly .subhead .back svg{width:16px;height:16px;}
 </style>
   <meta name="theme-color" content="#244F5E">
   <meta name="apple-mobile-web-app-capable" content="yes">
