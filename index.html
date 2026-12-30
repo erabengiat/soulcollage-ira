@@ -1137,22 +1137,22 @@ body:has(#cover.active,#home.active),body:has(#cover.active,#home.active) .app{m
 body.readonly #homeFab,
 body.readonly #home #viewerHelpButton:not([hidden]),
 body.readonly #cover #viewerCoverHelp:not([hidden]),
-body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain) {
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome) {
  width:44px;height:44px;min-width:44px;min-height:44px;
  background:transparent;box-shadow:none;isolation:isolate;
 }
-body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain){position:relative;}
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome){position:relative;}
 body.readonly #homeFab::before,
 body.readonly #home #viewerHelpButton:not([hidden])::before,
 body.readonly #cover #viewerCoverHelp:not([hidden])::before,
-body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain)::before{
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome)::before{
  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
  width:var(--viewer-quiet-nav-size);height:var(--viewer-quiet-nav-size);
  border-radius:50%;background:var(--teal);z-index:-1;pointer-events:none;
 }
 body.readonly #cardDetail .card-detail-header #detailHome::before{background:#793F48;}
 body.readonly #homeFab svg,
-body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome,#detailDrawAgain) svg{
+body.readonly #cardDetail .card-detail-header :is(#detailPrevCard,#detailNextCard,#detailHome) svg{
  width:clamp(15px,2.55dvh,18px);height:clamp(15px,2.55dvh,18px);
 }
 body.readonly #home #viewerHelpButton:not([hidden]),body.readonly #cover #viewerCoverHelp:not([hidden]){font-size:11px;}
