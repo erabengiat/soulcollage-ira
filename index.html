@@ -956,7 +956,7 @@
   html[lang="he"] #search :is(.search-methods,.search-details){direction:rtl;}
   #search .search-methods{grid-area:methods;min-width:0;margin:0;border:0;padding:3px 0 5px;}
   #search .search-methods legend{font-family:'Varela Round',sans-serif;font-size:clamp(13px,3.5vw,17px);color:var(--teal);padding:0 4px;}
-  #search .search-method-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
+  #search .search-method-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;}
   #search .search-method{background:#e9e4d6;border:0;border-radius:6px;min-height:44px;padding:2px;color:var(--teal);font:inherit;font-size:20px;line-height:1.2;overflow-wrap:normal;cursor:pointer;}
   #search .search-method[aria-pressed="true"]{font-weight:700;color:#1c4434;background:#dcebe0;border-radius:6px;}
   @media(max-width:480px){
@@ -1170,6 +1170,7 @@ body.readonly #cardDetail #detailCollection:not([hidden]) svg,body.readonly .sub
 
 <script>
 const UI_EN={
+  "לפי דימוי":"By image", "דימוי לחיפוש":"Image to find",
   "טוען את האוסף…": "Loading the collection…",
   "רגע אחד, הקלפים בדרך": "The cards will be ready in a moment",
   "סול קולאז'": "SoulCollage",
@@ -1823,10 +1824,11 @@ if (!READONLY && 'serviceWorker' in navigator) {
             <button type="button" class="search-method" data-mode="key" aria-pressed="true" onclick="setSearchType('key')">לפי טקסט</button>
             <button type="button" class="search-method" data-mode="suit" aria-pressed="false" onclick="setSearchType('suit')">לפי סדרה</button>
             <button type="button" class="search-method" data-mode="recent" aria-pressed="false" onclick="setSearchType('recent')">נוסף לאחרונה</button>
+            <button type="button" class="search-method" data-mode="image" aria-pressed="false" onclick="setSearchType('image')">לפי דימוי</button>
           </div>
         </fieldset>
         <div class="search-details">
-          <div class="field" id="searchTextField"><label for="searchName">טקסט לחיפוש</label><input type="text" id="searchName" dir="auto" oninput="runSearch()"></div>
+          <div class="field" id="searchTextField"><label id="searchNameLabel" for="searchName">טקסט לחיפוש</label><input type="text" id="searchName" dir="auto" oninput="runSearch()"></div>
           <div class="field search-suit-field" id="searchSuitField" hidden><label for="searchSuit">סדרה לחיפוש</label><select id="searchSuit" onchange="runSearch()" disabled><option value="">כל הסדרות</option></select></div>
         </div>
       </div>
@@ -3593,6 +3595,57 @@ function openThumbs(){
 }
 
 /* ---- SEARCH ---- */
+let viewerImageIndexPromise=null,viewerSearchGeneration=0;
+function loadViewerImageIndex(){
+ if(!viewerImageIndexPromise)viewerImageIndexPromise=fetch('https://ira-soulcollage-view-updates.enjoyablespool18.chatgpt.site/api/image-search',{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('image index unavailable');return r.json()}).then(x=>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('invalid index');return x}).catch(e=>{viewerImageIndexPromise=null;throw e});
+ return viewerImageIndexPromise;
+}
+async function viewerPhotoDigest(img){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(img))),v=>v.toString(16).padStart(2,'0')).join('');}
+function normalizeImageWords(value){return String(value||'').toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+const IMAGE_ALIASES=[
+ ['חתול','חתולה','חתולים','חתולות','חתלתול','חתלתולים','חתלתולה','cat','cats','kitten','kittens','kitty','kitties','feline','חתוליים','חתול בר','wild cat','wildcat','wildcats'],
+ ['תוכי','תוכים','תוכית','parrot','parrots','macaw','macaws','parakeet','parakeets','budgie','budgies','cockatoo','cockatoos','קקדו','ארה'],
+ ['ירח','הירח','לבנה','moon','moons','lunar','crescent moon','סהר'],
+ ['באסט','באסטת','bast','bastet'],
+ ['לביאה','לביאות','lioness','lionesses'],
+ ['אריה','אריות','lion','lions'],
+ ['נמר','נמרה','נמרים','נמרות','leopard','leopards'],
+ ['עין','עיניים','עיני','eye','eyes'],
+ ['פרפר','פרפרים','butterfly','butterflies'],
+ ['ציפור','ציפורים','bird','birds'],
+ ['כלב','כלבה','כלבים','כלבות','dog','dogs','puppy','puppies']
+].map(a=>a.map(normalizeImageWords));
+function variantsOfImageWord(w){
+  const result=new Set([w]);
+  if(/^[א-ת]+$/.test(w)){
+    let t=w;for(let i=0;i<2&&t.length>3&&/^[והבלמכש]/.test(t);i++){t=t.slice(1);result.add(t);}
+  }else if(/^[a-z]+$/.test(w)){
+    if(w.length>4&&w.endsWith('ies'))result.add(w.slice(0,-3)+'y');
+    if(w.length>3&&w.endsWith('s'))result.add(w.slice(0,-1));
+  }
+  return result;
+}
+function imagePhraseMatches(label,query){
+  const ls=normalizeImageWords(label).split(' '),qs=query.split(' ');
+  for(let i=0;i<=ls.length-qs.length;i++){
+    if(qs.every((q,k)=>[...variantsOfImageWord(ls[i+k])].some(x=>variantsOfImageWord(q).has(x))))return true;
+  }return false;
+}
+function imageSearchNeedles(q){
+  const normalized=normalizeImageWords(q);
+  if(!normalized)return [];
+  const group=IMAGE_ALIASES.find(g=>g.some(x=>imagePhraseMatches(x,normalized)&&imagePhraseMatches(normalized,x)));
+  return group||[normalized];
+}
+function imageLabelsMatch(labels,needles){return needles.length>0&&labels.some(label=>needles.some(q=>imagePhraseMatches(label,q)));}
+
+async function matchesViewerImage(index,card,needles){
+ const row=index[String(card.bookId)+':'+String(card.no)];
+ if(!row||!Array.isArray(row.labels)||!imageLabelsMatch(row.labels,needles))return false;
+ if(row.photoSha)return typeof card.img==='string'&&card.img.startsWith('data:image/')&&await viewerPhotoDigest(card.img)===row.photoSha;
+ return card.img===imgURL(card.no);
+}
+
 function openSearch(){
   const ss=document.getElementById('searchSuit');
   if(ss.options.length<=1){ SUITS.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o);}); }
@@ -3602,7 +3655,7 @@ function openSearch(){
 }
 
 function setSearchType(mode){
-  if(!['recent','suit','key'].includes(mode))return;
+  if(!['recent','suit','key','image'].includes(mode))return;
   document.getElementById('searchMode').value=mode;
   document.querySelectorAll('#search .search-method').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
   searchModeChanged();
@@ -3610,7 +3663,8 @@ function setSearchType(mode){
 function searchModeChanged(){
   const m=document.getElementById('searchMode').value;
   const inp=document.getElementById('searchName');
-  const textMode=m==='key';
+  const textMode=m==='key'||m==='image';
+  document.getElementById('searchNameLabel').textContent=ui(m==='image'?'דימוי לחיפוש':'טקסט לחיפוש');
   document.getElementById('searchTextField').hidden=!textMode;
   inp.disabled=!textMode;
   document.getElementById('searchSuitField').hidden=m!=='suit';
@@ -3618,13 +3672,27 @@ function searchModeChanged(){
   runSearch();
 }
 
-function runSearch(){
+async function runSearch(){
+  const generation=++viewerSearchGeneration;
   const q=(document.getElementById('searchName').value||'').trim();
   const mode=(document.getElementById('searchMode')||{value:'key'}).value;
   const suit=mode==='suit'?document.getElementById('searchSuit').value:'';
   let all=allCardsWithImg();
 
-  if(mode==='recent'){
+  if(mode==='image'&&q){
+    const count=document.getElementById('searchCount'),grid=document.getElementById('searchGrid');
+    count.textContent=isEnglish()?'Searching images…':'מחפשת דימויים…'; grid.innerHTML='';
+    try{
+      const index=await loadViewerImageIndex(),needles=imageSearchNeedles(q);
+      const matches=await Promise.all(all.map(c=>matchesViewerImage(index,c,needles)));
+      if(generation!==viewerSearchGeneration)return;
+      all=all.filter((_,i)=>matches[i]);
+    }catch{
+      if(generation!==viewerSearchGeneration)return;
+      count.textContent=isEnglish()?'Image search could not load. Try again.':'לא ניתן לטעון את חיפוש הדימויים. נסו שוב.';
+      return;
+    }
+  }else if(mode==='recent'){
     all=all.slice().sort((a,b)=>b.no-a.no).slice(0,60);
   }else if(mode==='key'&&q){
     const exact=/^[0-9]+$/.test(q)?all.filter(c=>String(c.no)===q):[];
@@ -3649,6 +3717,7 @@ function runSearch(){
   });
   attachImgLoaders(g);
 }
+
 
 
 /* ================= PUBLISHING EDITS TO GITHUB =================
@@ -4352,9 +4421,9 @@ const GUIDE_ROWS=[
   [
     "search",
     "חיפוש קלף",
-    "בחרו ״לפי טקסט״ והקלידו בשדה הריק מילה משם הקלף או מתיאורו. אם תקלידו מספר קלף קיים, יוצג הקלף המדויק. ב״נוסף לאחרונה״ אין צורך להקליד דבר; ב״לפי סדרה״ בחרו סדרה מתוך הרשימה.",
+    "בחרו ״לפי טקסט״ והקלידו בשדה הריק מילה משם הקלף או מתיאורו. אם תקלידו מספר קלף קיים, יוצג הקלף המדויק. ב״לפי דימוי״ חפשו דימוי חזותי שתועד מתוך הקלפים, למשל חתול, ירח או תוכי. ב״נוסף לאחרונה״ אין צורך להקליד דבר; ב״לפי סדרה״ בחרו סדרה מתוך הרשימה.",
     "Find a card",
-    "Choose “By text” and type a word from the card’s name or description into the empty field. Enter an existing card number to find that exact card. “Recently added” needs no input. Under “By suit,” select a suit from the list."
+    "Choose “By text” and type a word from the card’s name or description into the empty field. Enter an existing card number to find that exact card. “By image” looks for visual elements recorded from the cards’ artwork, such as a cat, moon, or parrot. “Recently added” needs no input. Under “By suit,” select a suit from the list."
   ],
   [
     "draw",
