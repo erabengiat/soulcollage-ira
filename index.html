@@ -1553,6 +1553,14 @@ function chooseLanguage(language){
   updateMusicBtn();
 }
 const READONLY = window.__VIEW_ONLY__ === true || new URLSearchParams(location.search).get('view') === '1';
+// The public link is an alias of the maintained read-only viewer. The legacy private entry is unchanged.
+if (new URLSearchParams(location.search).get('view') === '1') {
+  const dest = new URL('https://ira-soulcollage-view-updates.enjoyablespool18.chatgpt.site/view/');
+  const requested=new URLSearchParams(location.search).get('lang');
+  if(requested==='he'||requested==='en')dest.searchParams.set('lang',requested);
+  else if(isEnglish())dest.searchParams.set('lang','en');
+  location.replace(dest.href);
+}
 if(!READONLY){
   const manifest=document.createElement('link');
   manifest.rel='manifest';
